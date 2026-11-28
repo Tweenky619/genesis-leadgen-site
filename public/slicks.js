@@ -70,7 +70,7 @@
   function load(set){
     cur = set;
     ttl.textContent = SETS[set].name; mode(true);
-    shBtn.style.display = (set === "flyer" && CPV) ? "" : "none";
+    shBtn.style.display = (set === "flyer") ? "" : "none";
     var h = ""; for (var i = 1; i <= SETS[set].n; i++){ var f = (i < 10 ? "0" : "") + i;
       h += '<div class="sl"><img ' + (i <= 2 ? "" : 'loading="lazy" ') + 'src="slicks/sets/' + (SETS[set].dir || set) + "/" + f + '.jpg?v=5" alt="' + SETS[set].name + ' slide ' + i + '"></div>'; }
     Z = { s: 1, x: 0, y: 0, img: null }; stage.style.overflowX = ""; stage.innerHTML = h; stage.scrollLeft = 0; upd();
