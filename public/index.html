@@ -1679,7 +1679,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1795900330";
+  window.LG_BUILD = "1795900498";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2777,7 +2777,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<a class="qr-link" href="' + QR_FORM_URL + '" target="_blank" rel="noopener">\ud83d\udcf2 Open QR booking form</a>' +
         '</div>' : '') +
       (window.SLX ? SLX.forLead(l) : '') +
-      reminderHtml(l) + slickShareHtml(l) +
+      reminderHtml(l) +
       buildQuickActions(l) +
       buildFollowUp(l) +
       '<div id="detailPhotosWrap" style="display:none;margin-bottom:16px;"><div class="form-section-title">Photos of concern areas</div><div class="photo-grid" id="detailPhotos"></div><button type="button" class="share-photos" id="sharePhotosBtn">&#128228; Share photos</button></div>' +
@@ -3135,25 +3135,6 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return { proj: ps.length ? ps.join(" & ") : "home", box: ps.length ? ps.map(function(x){ return x.replace(/\b\w/g, function(c){ return c.toUpperCase(); }); }).join(", ") : "Exterior",
       date: dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), time: l.appt_time || "" };
   }
-  // share the SoCal leave-behind slick (front + back) with a written text; preview only until approved (?slxpreview=1)
-  function slickShareOn(){ try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
-  function slickShareHtml(l){
-    if (!window.LG_SOCAL || !slickShareOn()) return "";
-    return '<div class="slx-row"><button type="button" class="slx-go" style="background:#14212B" data-slick-share="' + esc(l.id) + '">\ud83d\udce4 Share slick</button></div>';
-  }
-  function slickText(l){ var nm = (l && l.first_name || "").trim(); return "Hi" + (nm ? " " + nm : "") + ", it's Art with SoCal Contractors Exchange. Great meeting you today! Here's our flyer. Scan the QR code for any other projects. Talk soon!"; }
-  document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest("[data-slick-share]"); if (!b) return;
-    var l = leads.find(function(x){ return x.id === b.getAttribute("data-slick-share"); }); var txt = slickText(l);
-    Promise.all(["01", "02"].map(function(n, i){ return fetch("slicks/sets/flyer/" + n + ".jpg?v=4").then(function(r){ return r.blob(); }).then(function(bl){ return new File([bl], "SoCal-flyer-" + (i ? "back" : "front") + ".jpg", { type: "image/jpeg" }); }); }))
-      .then(function(files){
-        if (navigator.canShare && navigator.canShare({ files: files, text: txt })){
-          try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){}); } catch(err){}
-          return navigator.share({ files: files, text: txt }).then(function(){ if (l){ addLog(l, "Shared slick"); save(); } });
-        }
-        files.forEach(function(f){ window.open(URL.createObjectURL(f), "_blank"); });
-      }).catch(function(){});
-  });
   function reminderHtml(l){
     var HC = !!window.LG_MINE; if (!window.LG_SOCAL && !HC) return "";   // SoCal app: SoCal flyer; Home Connector: its own appointment card
     if (!l.phone) return "";
@@ -4946,7 +4927,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=29"></script>
 <script src="sync.js?v=7"></script>
-<script src="slicks.js?v=18"></script>
+<script src="slicks.js?v=19"></script>
 <div id="wlSetup">
   <div class="wl-wrap">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img id="wlHdrImg" src="/goldenbee-hc-icon-v3.png" alt="" style="width:40px;height:40px;border-radius:50%"><div id="wlHdrName" style="font-size:11px;font-weight:800;letter-spacing:.18em;color:#7d838c">GOLDENBEE MALAJ HOME CONNECTOR</div></div>

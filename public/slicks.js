@@ -24,6 +24,7 @@
     "#slx .bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;flex:0 0 auto}" +
     "#slx .ttl{flex:1;font-weight:900;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#E2672B}" +
     "#slx .nl{border:0;width:40px;height:40px;border-radius:20px;padding:0;font-size:26px;font-weight:600;line-height:1;background:#1e2a35;color:#fff}" +
+    "#slx .sh{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#E2672B;color:#14212B;white-space:nowrap}" +
     "#slx .back{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#1e2a35;color:#F3EFE7}" +
     "#slx .pick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:16px 20px calc(env(safe-area-inset-bottom) + 20px);align-content:center;overflow:auto}" +
     "#slx .sq{aspect-ratio:1;border:0;border-radius:6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:20px;color:#14212B;font-family:inherit}" +
@@ -47,7 +48,7 @@
     ".slx-go{flex:1 1 auto;border:0;border-radius:6px;padding:12px 14px;font-weight:800;font-size:15px;background:#14212B;color:#fff}";
   document.head.appendChild(css);
   var root = document.createElement("div"); root.id = "slx"; root.hidden = true;
-  root.innerHTML = '<div class="bar"><button class="back">\u25c0 Sets</button><div class="ttl">Damage slicks</div><div class="cnt"></div><button class="nl" aria-label="Add">+</button><button class="x" aria-label="Close">\u2715</button></div>' +
+  root.innerHTML = '<div class="bar"><button class="back">\u25c0 Sets</button><div class="ttl">Damage slicks</div><div class="cnt"></div><button class="sh" aria-label="Share flyer" style="display:none">\ud83d\udce4 Share</button><button class="nl" aria-label="Add">+</button><button class="x" aria-label="Close">\u2715</button></div>' +
     '<div class="pick">' + ORDER.map(function(k){ var t = SETS[k]; return '<button class="sq" data-set="' + k + '" style="background:' + t.bg + '"><i>' + t.ic + '</i><span><b>' + t.name + '</b><small>' + t.sub + '</small></span></button>'; }).join("") + '</div>' +
     '<div class="stage"></div>';
   document.body.appendChild(root);
@@ -61,14 +62,15 @@
     for (var j = 0; j < rows.length; j++){ var p = rows[j]; if (fx >= p[1] && fx <= p[1] + p[3] && fy >= p[2] && fy <= p[2] + p[4]) return p; }
     return null;
   }
-  var stage = root.querySelector(".stage"), cnt = root.querySelector(".cnt"), pick = root.querySelector(".pick"), ttl = root.querySelector(".ttl"), back = root.querySelector(".back"), cur = null;
+  var stage = root.querySelector(".stage"), cnt = root.querySelector(".cnt"), pick = root.querySelector(".pick"), ttl = root.querySelector(".ttl"), back = root.querySelector(".back"), shBtn = root.querySelector(".sh"), cur = null;
   function mode(slides){ pick.style.display = slides ? "none" : ""; stage.style.display = slides ? "" : "none"; back.style.display = slides ? "" : "none"; cnt.style.display = slides ? "" : "none"; }
-  function picker(){ cur = null; stage.innerHTML = ""; ttl.textContent = "Damage slicks"; mode(false); }
+  function picker(){ shBtn.style.display = "none"; cur = null; stage.innerHTML = ""; ttl.textContent = "Damage slicks"; mode(false); }
   function idx(){ return Math.round(stage.scrollLeft / Math.max(1, stage.clientWidth)); }
   function upd(){ if (cur) cnt.textContent = (idx() + 1) + " / " + SETS[cur].n; }
   function load(set){
     cur = set;
     ttl.textContent = SETS[set].name; mode(true);
+    shBtn.style.display = (set === "flyer" && CPV) ? "" : "none";
     var h = ""; for (var i = 1; i <= SETS[set].n; i++){ var f = (i < 10 ? "0" : "") + i;
       h += '<div class="sl"><img ' + (i <= 2 ? "" : 'loading="lazy" ') + 'src="slicks/sets/' + (SETS[set].dir || set) + "/" + f + '.jpg?v=5" alt="' + SETS[set].name + ' slide ' + i + '"></div>'; }
     Z = { s: 1, x: 0, y: 0, img: null }; stage.style.overflowX = ""; stage.innerHTML = h; stage.scrollLeft = 0; upd();
@@ -119,6 +121,15 @@
     var ph = photoAt(e); if (ph){ lastTap = 0; var fi = F.querySelector("img"); fi.src = "slicks/photos/" + ph[0] + ".jpg?v=1"; fi.alt = ph[5] || ""; F.hidden = false; return; } var w = stage.clientWidth; if (e.clientX < w * 0.25) go(-1); else if (e.clientX > w * 0.75) go(1); });
   root.querySelectorAll(".sq").forEach(function(t){ t.onclick = function(){ load(t.getAttribute("data-set")); }; });
   back.onclick = picker;
+  // share the flyer (front + back) from the slicks, with a short text (preview only until approved)
+  shBtn.onclick = function(){
+    var txt = "Hi, it's Art with SoCal Contractors Exchange. Great meeting you today! Here's our flyer. Scan the QR code for any other projects. Talk soon!";
+    Promise.all(["01", "02"].map(function(n, i){ return fetch("slicks/sets/flyer/" + n + ".jpg?v=4").then(function(r){ return r.blob(); }).then(function(bl){ return new File([bl], "SoCal-flyer-" + (i ? "back" : "front") + ".jpg", { type: "image/jpeg" }); }); }))
+      .then(function(files){
+        if (navigator.canShare && navigator.canShare({ files: files, text: txt })) return navigator.share({ files: files, text: txt });
+        files.forEach(function(f){ window.open(URL.createObjectURL(f), "_blank"); });
+      }).catch(function(){});
+  };
   root.querySelector(".nl").onclick = function(){ close(); var b = document.getElementById("newBtnTop") || document.getElementById("newBtnFab"); if (b) b.click(); };
   window.addEventListener("resize", function(){ if (cur) upd(); });
   document.addEventListener("keydown", function(e){ if (root.hidden || !cur && e.key !== "Escape") return; if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
