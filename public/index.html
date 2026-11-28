@@ -32,6 +32,7 @@
     today:   '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/>',
     list:    '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="17" r="1" fill="currentColor"/>',
     pin:     '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    slots:   '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9.2 9v11M14.8 9v11M3.5 14.5h17"/>',
     sun:     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
     id:      '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.5c.6-1.4 1.6-2 2.7-2s2.1.6 2.7 2"/><path d="M14 10h4M14 13.5h3"/>',
     card:    '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
@@ -49,6 +50,7 @@
     today:  '<path fill-rule="evenodd" d="M7 2.5h2V4h6V2.5h2V4h1.5A2.5 2.5 0 0 1 21 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-12A2.5 2.5 0 0 1 5.5 4H7zM5 9v9.5c0 .3.2.5.5.5h13c.3 0 .5-.2.5-.5V9zm7 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>',
     list:   '<rect x="3" y="5" width="3.2" height="3.2" rx="1"/><rect x="8.5" y="5.4" width="12.5" height="2.4" rx="1.2"/><rect x="3" y="10.4" width="3.2" height="3.2" rx="1"/><rect x="8.5" y="10.8" width="12.5" height="2.4" rx="1.2"/><rect x="3" y="15.8" width="3.2" height="3.2" rx="1"/><rect x="8.5" y="16.2" width="12.5" height="2.4" rx="1.2"/>',
     pin:    '<path fill-rule="evenodd" d="M12 2a7 7 0 0 1 7 7c0 5.3-7 12.5-7 12.5S5 14.3 5 9a7 7 0 0 1 7-7zm0 4.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>',
+    slots:  '<path fill-rule="evenodd" d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3zM5 9v4.5h3.5V9zm5.5 0v4.5h3V9zm5 0v4.5H19V9zM5 15.5V19h3.5v-3.5zm5.5 0V19h3v-3.5zm5 0V19H19v-3.5z"/>',
     sun:    '<circle cx="12" cy="12" r="4.6"/><path d="M11 1.5h2v3.2h-2zM11 19.3h2v3.2h-2zM1.5 11h3.2v2H1.5zM19.3 11h3.2v2h-3.2zM4.2 5.6l1.4-1.4 2.3 2.3-1.4 1.4zM16.1 17.5l1.4-1.4 2.3 2.3-1.4 1.4zM4.2 18.4l2.3-2.3 1.4 1.4-2.3 2.3zM16.1 6.5l2.3-2.3 1.4 1.4-2.3 2.3z"/>'
   };
   window.hcIcon = function(n, size){
@@ -227,6 +229,14 @@
   .slot-b .lead-row{margin-bottom:6px;}
   .slot-n{font-size:12px;font-weight:800;color:#b45309;margin:0 0 4px 2px;}
   .slot-open{border:1.5px dashed var(--border);border-radius:12px;padding:9px 14px;color:var(--text-muted);font-size:14px;}
+  button.sb-open{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);font:inherit;font-size:14px;color:var(--text-muted);cursor:pointer;text-align:left;}
+  button.sb-open span{color:var(--accent);font-weight:700;font-size:13px;}
+  .sb-past{opacity:.55;} .sb-past .slot-open{background:var(--card);}
+  .sb-days{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+  .sb-day{flex:0 0 auto;min-width:74px;border:1.5px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;cursor:pointer;}
+  .sb-day b{font-size:14px;} .sb-day span{font-size:12px;color:var(--text-muted);}
+  .sb-day i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--accent);margin-top:3px;} .sb-day em{font-style:normal;font-size:11.5px;color:var(--text-muted);}
+  .sb-day.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset;}
   .day-box{background:#fff;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
   .day-box .dh{font-weight:800;color:var(--brand);font-size:15px;display:flex;justify-content:space-between;gap:8px;}
   .day-box .dh span{font-weight:600;color:var(--text-muted);font-size:13px;}
@@ -1717,7 +1727,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       <button type="button" data-nav="today" class="on"><i data-ic="today"></i><span>Today <span class="n" id="hcNToday">0</span></span></button>
       <button type="button" data-nav="leads"><i data-ic="list"></i><span>Leads</span></button>
       <button type="button" data-nav="map"><i data-ic="pin"></i><span>Map</span></button>
-      <button type="button" data-nav="solar"><i data-ic="sun"></i><span>Solar <span class="n" id="hcNSolar">0</span></span></button>
+      <button type="button" data-nav="slots"><i data-ic="slots"></i><span>Slots <span class="n" id="hcNSlots">0</span></span></button>
     </nav>
 
     <!-- FORM VIEW (add/edit) -->
@@ -2341,7 +2351,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["today","\ud83d\udcc5 Today", function(l){ return isTodayLead(l); }],
     ["tomorrow","\ud83c\udf05 Tomorrow", function(l){ return l.appt_date === nextWorkISO() && isConfirmedSt(statusOf(l)); }],
     ["new","New", function(l){ return statusOf(l)==="New"; }],
-    ["solar","\u2600\ufe0f Solar", function(l){ return SOLAR_ON && (l.solar_consult === "Me" || solarFit(l).fit); }],
+    ["slots","Slots", function(l){ return MINE && l.appt_date === slotDay && SLOT_ST.indexOf(statusOf(l)) !== -1; }],
     ["booked","Booked", function(l){ var s=statusOf(l); return s==="Appt Set"||s==="Sent to Monday"||s==="Confirmed"||s==="Reset"||s==="Rolled"||s==="Rep Reset"||s==="Confirm NA"; }],
     ["reset","🔁 Reset (No Demo)", function(l){ var s=statusOf(l); return s==="No Show"||s==="Call to Cancel"||s==="No Mr./Mrs."||s==="Blow Out"||s==="Bad Number"; }],
     ["miss","♻️ Rehash (Demo, No Sale)", function(l){ return statusOf(l)==="Pitch & Miss"; }],
@@ -2354,7 +2364,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["windows","🪟 Windows", function(l){ return hasProduct(l, /window/i); }],
     ["all","All", function(){ return true; }]
   ];
-  if(!SOLAR_ON){ TABS = TABS.filter(function(t){ return t[0] !== "solar"; }); }
+  if(!MINE){ TABS = TABS.filter(function(t){ return t[0] !== "slots"; }); }
   if(MINE){ TABS.unshift(["hctoday","\ud83c\udfe0 Today", function(l){ return isDue(l) || l.appt_date === todayISO() || (l.appt_date === nextWorkISO() && BOOKED_ST.indexOf(statusOf(l)) !== -1); }]); }
   if(WL){   // white-label: product tabs come from the company's own product list
     var allT = TABS.pop();
@@ -2397,6 +2407,40 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     chip(pending, "waiting on outcome", "warn");
     return '<div class="day-box"><div class="dh">\ud83d\udcc5 Today \u00b7 ' + fmtIsoDate(todayISO()) + ' <span>' + list.length + ' appointment' + (list.length === 1 ? '' : 's') + '</span></div><div class="dchips">' + (chips.join("") || '<span class="dchip">No appointments today</span>') + '</div></div>';
   }
+  // ---- Slots board (Home Connector): open and booked appointment slots, day by day ----
+  var SLOT_ST = ["Appt Set","Sent to Monday","Confirmed","Reset","Rolled","Rep Reset","Confirm NA"];
+  var slotDay = null;
+  function slotDays(){ var o = [], d = new Date(); for(var i = 0; o.length < 7 && i < 14; i++){ var iso = isoOf(d), w = SCHEDULE[DAYS[d.getDay()]]; if(w) o.push(iso); d.setDate(d.getDate() + 1); } return o; }
+  function slotTimes(iso){ var w = SCHEDULE[DAYS[new Date(iso + "T12:00:00").getDay()]]; return w ? slotsFor(w) : []; }
+  function slotBooked(iso){ return leads.filter(function(l){ return l.appt_date === iso && SLOT_ST.indexOf(statusOf(l)) !== -1; }); }
+  function slotOpenCount(iso){ var b = slotBooked(iso), t = slotTimes(iso), n = new Date(), nowM = iso === todayISO() ? n.getHours() * 60 + n.getMinutes() : -1; return t.filter(function(x){ var m = timeMins(x); return m + 30 > nowM && !b.some(function(l){ return Math.floor(timeMins(l.appt_time) / 30) * 30 === m; }); }).length; }
+  function slotBoardHtml(){
+    var days = slotDays(); if(!slotDay || days.indexOf(slotDay) === -1) slotDay = days[0];
+    var strip = '<div class="sb-days">' + days.map(function(iso){
+      var d = new Date(iso + "T12:00:00"), n = slotBooked(iso).length, open = slotOpenCount(iso);
+      return '<button type="button" class="sb-day' + (iso === slotDay ? ' on' : '') + '" data-sday="' + iso + '"><b>' + (iso === todayISO() ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" })) + '</b><span>' + d.toLocaleDateString("en-US", { month: "numeric", day: "numeric" }) + '</span><i>' + n + ' booked</i><em>' + open + ' open</em></button>';
+    }).join("") + '</div>';
+    var times = slotTimes(slotDay), booked = slotBooked(slotDay), used = {}, open = 0, rows = "";
+    var now = new Date(), nowM = slotDay === todayISO() ? now.getHours() * 60 + now.getMinutes() : -1;
+    times.forEach(function(t){
+      var m = timeMins(t), inSlot = booked.filter(function(l){ return Math.floor(timeMins(l.appt_time) / 30) * 30 === m; });
+      inSlot.forEach(function(l){ used[l.id] = 1; });
+      var past = m + 30 <= nowM; if(!inSlot.length && !past) open++;
+      rows += '<div class="slot' + (past ? ' sb-past' : '') + '"><div class="slot-t">' + t.replace(" ", "<br>") + '</div><div class="slot-b">' +
+        (inSlot.length ? (inSlot.length > 1 ? '<div class="slot-n">' + inSlot.length + ' booked</div>' : '') + inSlot.map(leadRowHtml).join("")
+          : past ? '<div class="slot-open">Passed</div>' : '<button type="button" class="slot-open sb-open" data-stime="' + t + '">Open <span>+ Book this slot</span></button>') + '</div></div>';
+    });
+    var rest = booked.filter(function(l){ return !used[l.id]; });
+    if(rest.length){ rows += '<div class="slot"><div class="slot-t">Other</div><div class="slot-b">' + rest.map(leadRowHtml).join("") + '</div></div>'; }
+    var dn = new Date(slotDay + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+    var head = '<div class="day-box"><div class="dh">' + hcIcon("slots", 16) + ' ' + (slotDay === todayISO() ? "Today" : dn) + ' \u00b7 ' + fmtIsoDate(slotDay) + ' <span>' + booked.length + ' booked</span></div><div class="dchips"><span class="dchip ok"><b>' + booked.length + '</b> booked</span><span class="dchip warn"><b>' + open + '</b> open</span></div></div>';
+    return strip + head + (times.length ? rows : '<div class="empty">No appointment hours set for ' + dn + '.</div>');
+  }
+  function bookSlot(iso, t){
+    openNewForm();
+    var dEl = document.getElementById("f_appt_date"); dEl.value = iso; onApptDate();
+    buildTimeOptions(t); document.getElementById("f_appt_time").value = t;
+  }
   // Tomorrow laid out as 10 AM - 6 PM spots
   function slotsHtml(list){
     var out = "", used = {};
@@ -2434,23 +2478,27 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   // ---- Home Connector bottom tabs: Today · Leads (View drop-down) · Map · Solar ----
   var hcNavTab = "today", hcLeadsView = "all";
   function hcPaint(){
-    var navTab = currentTab === "hctoday" ? "today" : currentTab === "solar" ? "solar" : "leads";
+    var navTab = currentTab === "hctoday" ? "today" : currentTab === "slots" ? "slots" : "leads";
     hcNavTab = navTab;
     Array.prototype.forEach.call(document.querySelectorAll("#hcNav [data-nav]"), function(b){ b.classList.toggle("on", b.getAttribute("data-nav") === navTab); });
     document.documentElement.classList.toggle("hc-leads", navTab === "leads");
-    var tToday = TABS.filter(function(t){ return t[0] === "hctoday"; })[0], tSolar = TABS.filter(function(t){ return t[0] === "solar"; })[0];
+    var tToday = TABS.filter(function(t){ return t[0] === "hctoday"; })[0];
     document.getElementById("hcNToday").textContent = tToday ? leads.filter(tToday[2]).length : 0;
-    document.getElementById("hcNSolar").textContent = tSolar ? leads.filter(tSolar[2]).length : 0;
+    document.getElementById("hcNSlots").textContent = slotOpenCount(slotDays()[0] || todayISO());
     var sel = document.getElementById("hcView");
-    sel.innerHTML = TABS.filter(function(t){ return t[0] !== "hctoday" && t[0] !== "solar"; }).map(function(t){ return '<option value="' + t[0] + '"' + (t[0] === currentTab ? " selected" : "") + '>' + esc(String(t[1]).replace(/<[^>]*>/g, "").replace(/[\u2190-\u2BFF\u2600-\u27BF\uFE0F]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, "").trim()) + " (" + leads.filter(t[2]).length + ")</option>"; }).join("");
+    sel.innerHTML = TABS.filter(function(t){ return t[0] !== "hctoday" && t[0] !== "slots"; }).map(function(t){ return '<option value="' + t[0] + '"' + (t[0] === currentTab ? " selected" : "") + '>' + esc(String(t[1]).replace(/<[^>]*>/g, "").replace(/[\u2190-\u2BFF\u2600-\u27BF\uFE0F]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, "").trim()) + " (" + leads.filter(t[2]).length + ")</option>"; }).join("");
   }
   if(MINE){
     document.getElementById("hcNav").addEventListener("click", function(e){
       var b = e.target.closest("[data-nav]"); if(!b) return; var n = b.getAttribute("data-nav");
       if(n === "map"){ document.getElementById("leadMapBtn").click(); return; }
-      currentTab = n === "today" ? "hctoday" : n === "solar" ? "solar" : hcLeadsView; renderList(); window.scrollTo(0, 0);
+      currentTab = n === "today" ? "hctoday" : n === "slots" ? "slots" : hcLeadsView; renderList(); window.scrollTo(0, 0);
     });
     document.getElementById("hcView").addEventListener("change", function(){ hcLeadsView = currentTab = this.value; renderList(); });
+    document.getElementById("listContainer").addEventListener("click", function(e){
+      var d = e.target.closest("[data-sday]"); if(d){ slotDay = d.getAttribute("data-sday"); renderList(); return; }
+      var o = e.target.closest("[data-stime]"); if(o){ bookSlot(slotDay, o.getAttribute("data-stime")); }
+    });
     document.body.classList.add("hc-on-list");
   }
   function renderList(){
@@ -2480,6 +2528,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     document.getElementById("headerSubtitle").textContent =
       leads.length + (leads.length === 1 ? " Lead" : " Leads") + " Captured";
 
+    if(currentTab === "slots" && !q){ container.innerHTML = slotBoardHtml(); bindLeadRows(container, false); return; }
     if(filtered.length === 0 && !q && (currentTab === "today" || currentTab === "tomorrow") && leads.length){
       container.innerHTML = dayBanner(currentTab, []) + (currentTab === "tomorrow" ? slotsHtml([]) : "");
       return;
