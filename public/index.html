@@ -1679,7 +1679,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1795900765";
+  window.LG_BUILD = "1795906222";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2365,6 +2365,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["all","All", function(){ return true; }]
   ];
   if(!MINE){ TABS = TABS.filter(function(t){ return t[0] !== "slots"; }); }
+  // Saturdays: also see Monday's schedule (preview until approved: ?slxpreview=1)
+  var MON_PV = false; try { MON_PV = localStorage.getItem("slx_preview") === "1"; } catch(e){}
+  if(new Date().getDay() === 6 && MON_PV){
+    var ti = TABS.findIndex(function(t){ return t[0] === "tomorrow"; });
+    TABS.splice(ti + 1, 0, ["monday","\ud83d\udcc5 Monday", function(l){ return l.appt_date === addDaysISO(2) && isConfirmedSt(statusOf(l)); }]);
+  }
   if(MINE){ TABS.unshift(["hctoday","\ud83c\udfe0 Today", function(l){ return isDue(l) || l.appt_date === todayISO() || (l.appt_date === nextWorkISO() && BOOKED_ST.indexOf(statusOf(l)) !== -1); }]); }
   if(WL){   // white-label: product tabs come from the company's own product list
     var allT = TABS.pop();
@@ -2384,6 +2390,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   function isTodayLead(l){ return l.appt_date === todayISO() || hadOutcomeToday(l); }
   function nextWorkISO(){ var d = new Date(); d.setDate(d.getDate() + 1); if(d.getDay() === 0 && !(typeof SCHEDULE !== "undefined" && SCHEDULE.Sunday)){ d.setDate(d.getDate() + 1); } return isoOf(d); }
+  function tabDayISO(tab){ return tab === "monday" ? addDaysISO(2) : nextWorkISO(); }
+  function isDayTab(tab){ return tab === "tomorrow" || tab === "monday"; }
   function nextWorkLabel(){ var n = nextWorkISO(); return n === addDaysISO(1) ? "Tomorrow" : new Date(n + "T12:00").toLocaleDateString("en-US", { weekday: "long" }); }
   function timeMins(t){ var m = String(t || "").match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return 9999; var h = +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0); return h * 60 + +m[2]; }
   var BOOKED_ST = ["Appt Set","Sent to Monday","Confirmed","Reset","Rolled","Rep Reset","Confirm NA","New","Contacted","No Answer"];
@@ -2391,9 +2399,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function dayBanner(tab, list){
     var chips = [];
     function chip(n, label, cls){ if(n){ chips.push('<span class="dchip ' + (cls || '') + '"><b>' + n + '</b> ' + label + '</span>'); } }
-    if(tab === "tomorrow"){
+    if(isDayTab(tab)){
       chip(list.length, "confirmed", "ok");
-      return '<div class="day-box"><div class="dh">\ud83c\udf05 ' + nextWorkLabel() + ' \u00b7 ' + fmtIsoDate(nextWorkISO()) + '</div><div class="dchips">' + (chips.join("") || '<span class="dchip">Nothing confirmed yet</span>') + '</div></div>';
+      return '<div class="day-box"><div class="dh">' + (tab === "monday" ? '\ud83d\udcc5 Monday' : '\ud83c\udf05 ' + nextWorkLabel()) + ' \u00b7 ' + fmtIsoDate(tabDayISO(tab)) + '</div><div class="dchips">' + (chips.join("") || '<span class="dchip">Nothing confirmed yet</span>') + '</div></div>';
     }
     var c = {}; list.forEach(function(l){ var st = statusOf(l); c[st] = (c[st] || 0) + 1; });
     var money = list.filter(function(l){ return statusOf(l) === "Sold"; }).reduce(function(a, l){ return a + (Number(l.sale_amount) || 0); }, 0);
@@ -2442,9 +2450,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     buildTimeOptions(t); document.getElementById("f_appt_time").value = t;
   }
   // Tomorrow laid out as 10 AM - 6 PM spots
-  function slotsHtml(list){
+  function slotsHtml(list, iso){
     var out = "", used = {};
-    var tw = SCHEDULE[DAYS[new Date(nextWorkISO() + "T12:00:00").getDay()]] || [10, 19];
+    var tw = SCHEDULE[DAYS[new Date((iso || nextWorkISO()) + "T12:00:00").getDay()]] || [10, 19];
     for(var m = tw[0] * 60; m <= tw[1] * 60; m += 30){
       var inSlot = list.filter(function(l){ return Math.floor(timeMins(l.appt_time) / 30) * 30 === m; });
       inSlot.forEach(function(l){ used[l.id] = 1; });
@@ -2513,7 +2521,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }).join("");
     var sorted = leads.slice().sort(function(a,b){
       if(currentTab === "due"){ return (a.next_followup||"").localeCompare(b.next_followup||""); }
-      if(currentTab === "today" || currentTab === "tomorrow"){ return timeMins(a.appt_time) - timeMins(b.appt_time); }
+      if(currentTab === "today" || isDayTab(currentTab)){ return timeMins(a.appt_time) - timeMins(b.appt_time); }
       if(currentTab === "hctoday"){ var ka = isDue(a) ? "0" : (a.appt_date || "9") + String(1e4 + timeMins(a.appt_time)), kb = isDue(b) ? "0" : (b.appt_date || "9") + String(1e4 + timeMins(b.appt_time)); return ka.localeCompare(kb); }
       if(OUTCOME_TABS.indexOf(currentTab) !== -1){ return outcomeTs(b) - outcomeTs(a); }
       return b.created_at - a.created_at;
@@ -2529,8 +2537,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       leads.length + (leads.length === 1 ? " Lead" : " Leads") + " Captured";
 
     if(currentTab === "slots" && !q){ container.innerHTML = slotBoardHtml(); bindLeadRows(container, false); return; }
-    if(filtered.length === 0 && !q && (currentTab === "today" || currentTab === "tomorrow") && leads.length){
-      container.innerHTML = dayBanner(currentTab, []) + (currentTab === "tomorrow" ? slotsHtml([]) : "");
+    if(filtered.length === 0 && !q && (currentTab === "today" || isDayTab(currentTab)) && leads.length){
+      container.innerHTML = dayBanner(currentTab, []) + (isDayTab(currentTab) ? slotsHtml([], tabDayISO(currentTab)) : "");
       return;
     }
     var th = q ? teleHits(q) : [];
@@ -2560,7 +2568,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }
 
     var banner = "";
-    if((currentTab === "today" || currentTab === "tomorrow") && !q){ banner = dayBanner(currentTab, filtered); }
+    if((currentTab === "today" || isDayTab(currentTab)) && !q){ banner = dayBanner(currentTab, filtered); }
     if(currentTab === "sold" && !q){
       var tot = filtered.reduce(function(a, l){ return a + (Number(l.sale_amount) || 0); }, 0);
       var pend = filtered.filter(function(l){ return !clearInfo(l).cleared; }).length, cxl = leads.filter(function(l){ return statusOf(l) === "Cancelled"; }).length;
@@ -2581,7 +2589,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       var ctot = filtered.reduce(function(s2, l){ return s2 + (Number(l.cancelled_amount || l.sale_amount) || 0); }, 0);
       banner = '<div class="sold-total miss-total"><span>' + filtered.length + ' cancelled</span>' + esc(fmtMoney(ctot)) + '</div>';
     }
-    container.innerHTML = banner + (currentTab === "tomorrow" && !q ? slotsHtml(filtered) : filtered.map(leadRowHtml).join(""));
+    container.innerHTML = banner + (isDayTab(currentTab) && !q ? slotsHtml(filtered, tabDayISO(currentTab)) : filtered.map(leadRowHtml).join(""));
     bindLeadRows(container, false);
   }
   function bindLeadRows(container, fromStats){
@@ -2604,7 +2612,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             (SOLAR_ON && l.solar_consult === "Me" ? '<div class="addr" style="color:#b7791f;font-weight:800;">' + hcIcon("sun", 15) + ' My solar consult</div>' : SOLAR_ON && solarFit(l).fit ? '<div class="addr" style="color:#b7791f;font-weight:700;">' + hcIcon("sun", 15) + ' Solar fit</div>' : '') +
           '</div>' +
           '<div class="meta">' +
-            ((currentTab === "today" || currentTab === "tomorrow") && l.appt_time ? '<div class="date" style="font-weight:800;color:var(--brand);font-size:15px;">' + esc(l.appt_time) + '</div>' : '<div class="date">' + fmtDate(l.created_at) + '</div>') +
+            ((currentTab === "today" || isDayTab(currentTab)) && l.appt_time ? '<div class="date" style="font-weight:800;color:var(--brand);font-size:15px;">' + esc(l.appt_time) + '</div>' : '<div class="date">' + fmtDate(l.created_at) + '</div>') +
             '<span class="badge ' + statusClass(statusOf(l)) + '">' + esc(statusOf(l)) + (statusOf(l)==="Sold" && l.sale_amount ? ' \u00b7 ' + esc(fmtMoney(l.sale_amount)) : '') + '</span>' +
             (l.contact_request && !l.contact_done ? '<div class="due" style="color:#b45309;font-weight:800;">\ud83d\udcde Contact the ' + esc(String(l.contact_request.who || "homeowner").toLowerCase()) + '</div>' : '') +
             (l.owners_gotin && !l.owners_result_at && l.appt_date === todayISO() ? '<div class="due" style="color:#166534;font-weight:800;">\u2705 Owner got in</div>' : '') +
