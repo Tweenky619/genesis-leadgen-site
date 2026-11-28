@@ -15,6 +15,18 @@ function cors(origin) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Goldback app: one-time import of customers from the old app. Private: needs the GB_INQ_KEY secret in x-gb-key.
+    if (url.pathname === "/api/gb-oldcustomers") {
+      const nh = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+      if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
+      if (!env.GB_INQ_KEY || !env.LEADS_DB) return new Response(JSON.stringify({ error: "not_configured" }), { status: 503, headers: nh });
+      const given = request.headers.get("x-gb-key") || "";
+      let diff = given.length ^ env.GB_INQ_KEY.length;
+      for (let i = 0; i < given.length && i < env.GB_INQ_KEY.length; i++) diff |= given.charCodeAt(i) ^ env.GB_INQ_KEY.charCodeAt(i);
+      if (diff !== 0) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: nh });
+      const row = await env.LEADS_DB.prepare("SELECT v FROM gb_private WHERE k = 'old_customers'").first().catch(() => null);
+      return new Response(row ? row.v : "[]", { headers: nh });
+    }
     // Goldback app: pull website-form inquiries (read-only). Needs the GB_INQ_KEY secret in the x-gb-key header.
     if (url.pathname === "/api/gb-inquiries") {
       const nh = { "Content-Type": "application/json", "Cache-Control": "no-store" };

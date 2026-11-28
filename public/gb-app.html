@@ -284,11 +284,44 @@ function rMembers(){
   el.innerHTML = '<div class="stats"><div class="stat"><b>' + D.members.length + '</b><span>Members</span></div><div class="stat"><b>' + newM + '</b><span>New this month</span></div><div class="stat"><b>' + refd + '</b><span>Referred in</span></div></div>' +
     '<input class="search" id="qM" placeholder="Search members" value="' + esc(q.members) + '">' +
     seg("fM", ["All","Savers","Collectors","Follow up"], f) +
+    (D.settings.oldCustImported ? "" : '<div class="note" id="impC" style="cursor:pointer"><b>Bring in your customers from the old app.</b> <span style="color:var(--gold2)">Import &rsaquo;</span></div>') +
     (list.length ? list.map(memberCard).join("") : '<div class="empty">' + (D.members.length ? "No one here." : "No members yet. Tap + to add your first.") + '</div>');
   bindSeg("fM", function(v){ filt.members = v; rMembers(); });
   var qi = document.getElementById("qM"); qi.oninput = function(){ q.members = qi.value; var p = qi.selectionStart; rMembers(); var n = document.getElementById("qM"); n.focus(); n.setSelectionRange(p, p); };
   el.querySelectorAll("[data-m]").forEach(function(c){ c.onclick = function(e){ if (e.target.closest("[data-act]")) return; viewMember(c.dataset.m); }; });
   el.querySelectorAll('[data-act="review"]').forEach(function(b){ b.onclick = function(){ textReview(byId(D.members, b.dataset.id)); }; });
+  var ic = document.getElementById("impC"); if (ic) ic.onclick = importOldCustomers;
+}
+// Customers from the old app are kept private on the server and load only with your access key
+function importOldCustomers(){
+  var key = localStorage.getItem("gb_inq_key");
+  if (!key){ toast("Enter your access key in Connections first."); return; }
+  toast("Loading your old customers…");
+  fetch("/api/gb-oldcustomers", { headers: { "x-gb-key": key }, cache: "no-store" }).then(function(r){
+    if (r.status === 401) throw new Error("Wrong access key. Enter it again in Connections.");
+    if (!r.ok) throw new Error("Couldn't load them. Check your connection and try again.");
+    return r.json();
+  }).then(function(list){ if (!Array.isArray(list) || !list.length) throw new Error("No old customers found."); showOldCustomers(list); })
+    .catch(function(e){ toast(e && /access key|No old|Couldn't/.test(e.message) ? e.message : "Couldn't load them. Check your connection and try again."); });
+}
+function showOldCustomers(OLD_CUST){
+  function dig(x){ return String(x || "").replace(/\D/g, "").slice(-10); }
+  function dupe(c){ return D.members.filter(function(m){ return (c.phone && dig(m.phone) === dig(c.phone)) || String(m.name || "").toLowerCase() === c.name.toLowerCase(); })[0]; }
+  openSheet(head("Import old customers") +
+    '<div class="note">These are the customers from your old app, with their past orders saved in their notes. Anyone already in Members is skipped.</div>' +
+    OLD_CUST.map(function(c){ var d = dupe(c); return '<div class="ser"><div class="sh"><b>' + esc(c.name) + '</b><span>' + (d ? "Already added" : (c.sales ? c.sales.length + (c.sales.length > 1 ? " orders" : " order") : "")) + '</span></div><div style="font-size:13px;color:var(--mut,#bbb);margin-top:4px">' + esc([c.phone, c.email, c.credit ? "Credit " + money(c.credit) : ""].filter(Boolean).join(" · ") || "No contact info") + '</div></div>'; }).join("") +
+    '<div class="btns"><button class="btn solid" id="impCGo">Import customers</button></div>');
+  document.getElementById("impCGo").onclick = function(){
+    var n = 0;
+    OLD_CUST.forEach(function(c){
+      if (dupe(c)) return;
+      var ts = new Date(c.added + "T12:00:00").getTime();
+      var notes = [c.notes, c.sales ? "Past orders (old app):\n" + c.sales.join("\n") : ""].filter(Boolean).join("\n");
+      var m = { id: uid("m_"), name: c.name, phone: c.phone || "", email: c.email || "", address: "", kind: c.kind || "Saver", states: [], prefers: "", contact: "Text", referred: "", review: "", credit: c.credit || 0, status: "Customer", next: "", source: "Old app", plan: 0, plan_start: "", notes: notes, log: [], created: ts, updated: Date.now() };
+      addLog(m, "Imported from old app"); D.members.push(m); n++;
+    });
+    D.settings.oldCustImported = todayISO(); save("settings"); save("members"); closeSheet(); render(); toast(n + " customers imported");
+  };
 }
 function memberCard(m){
   var st = memberStats(m), chips = (m.states||[]).slice(0,3).map(function(s){ return '<span class="chip">' + esc(s) + '</span>'; }).join("") + ((m.states||[]).length > 3 ? '<span class="chip">+' + (m.states.length - 3) + '</span>' : "");
