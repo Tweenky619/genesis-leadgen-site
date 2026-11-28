@@ -1679,7 +1679,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1795906400";
+  window.LG_BUILD = "1795906525";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2368,7 +2368,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   // Saturdays: also see Monday's schedule (preview until approved: ?slxpreview=1)
   var MON_PV = false; try { MON_PV = localStorage.getItem("slx_preview") === "1"; } catch(e){}
   // (no separate Monday tab: on Saturdays the Tomorrow tab jumps to Monday since Sunday appointments aren't run)
-  if(MON_PV && new Date().getDay() === 6){ TABS.forEach(function(t){ if(t[0] === "tomorrow") t[1] = "\ud83c\udf05 Monday"; }); }
+  if(new Date().getDay() === 6){ TABS.forEach(function(t){ if(t[0] === "tomorrow") t[1] = "\ud83c\udf05 Monday"; }); }
   if(MINE){ TABS.unshift(["hctoday","\ud83c\udfe0 Today", function(l){ return isDue(l) || l.appt_date === todayISO() || (l.appt_date === nextWorkISO() && BOOKED_ST.indexOf(statusOf(l)) !== -1); }]); }
   if(WL){   // white-label: product tabs come from the company's own product list
     var allT = TABS.pop();
@@ -2387,7 +2387,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return OUT_TYPES.some(function(t){ return (ev[t] || []).some(function(ts){ return ts >= a && ts < b; }); });
   }
   function isTodayLead(l){ return l.appt_date === todayISO() || hadOutcomeToday(l); }
-  function nextWorkISO(){ var d = new Date(); d.setDate(d.getDate() + 1); if(d.getDay() === 0 && (MON_PV || !(typeof SCHEDULE !== "undefined" && SCHEDULE.Sunday))){ d.setDate(d.getDate() + 1); } return isoOf(d); }
+  function nextWorkISO(){ var d = new Date(); d.setDate(d.getDate() + 1); if(d.getDay() === 0){   /* Sunday appointments aren't run: Saturday's "tomorrow" is Monday */ d.setDate(d.getDate() + 1); } return isoOf(d); }
   function tabDayISO(tab){ return tab === "monday" ? addDaysISO(2) : nextWorkISO(); }
   function isDayTab(tab){ return tab === "tomorrow" || tab === "monday"; }
   function nextWorkLabel(){ var n = nextWorkISO(); return n === addDaysISO(1) ? "Tomorrow" : new Date(n + "T12:00").toLocaleDateString("en-US", { weekday: "long" }); }
