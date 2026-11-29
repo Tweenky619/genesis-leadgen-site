@@ -146,7 +146,7 @@
     if (c("sr_senior")) L.push("Owner 65+: yes (5-day cancel)");
     var conf = [c("sr_conf") && "time confirmed verbally", c("sr_allowners") && "all owners attending", c("sr_remind") && "reminder texted and verified"].filter(Boolean);
     if (conf.length) L.push("Confirmed: " + conf.join(", "));
-    add("Conflicts / backup", v("sr_conflicts"));
+    add("Conflicts", v("sr_conflicts"));
     add("Shoes", v("sr_shoes"));
     if (v("sr_bill")) L.push("Electric bill: $" + v("sr_bill") + "/mo");
     if (v("sr_kwh")) L.push("Usage: " + v("sr_kwh") + " kWh/mo" + (c("sr_solar") ? " (net, has solar)" : ""));
