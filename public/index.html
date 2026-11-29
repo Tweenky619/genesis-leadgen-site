@@ -524,6 +524,17 @@
   .sr-snap h4{margin:0 0 8px;font-size:17px}.sr-snap ul{margin:0;padding-left:18px}.sr-snap li{margin:6px 0}.sr-snap .b{margin-top:10px;font-weight:700}
   .sr-slip{white-space:pre-wrap;border:2px dashed var(--border);border-radius:12px;padding:12px;font:14px/1.5 inherit;background:var(--card);color:var(--text);margin:0}
   .sr-btns{display:flex;gap:8px;margin:8px 0 16px}.sr-btns .btn{flex:1;text-align:center;text-decoration:none}
+  /* Sunrun mode: Sunrun navy scheme + logo while the lead form is open */
+  .srm-logo{text-align:center;margin:0 0 14px}.srm-logo img{width:110px;height:auto;border-radius:22%}
+  html.srm.lg-mine:has(#view-form.active){--bg:#0b0d22;--brand:#1b2250;--brand-dark:#0b0d22;--card:#eef0f5;--border:#c3c9d8}
+  html.srm.lg-mine:has(#view-form.active) body{background:#0b0d22}
+  html.srm.lg-mine:has(#view-form.active) #app header.topbar.topbar.topbar.topbar{background:#0b0d22!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) .yesno-toggle.active,html.srm.lg-mine:not(.dark):has(#view-form.active) .interest-toggle.active{background:#1b2250!important}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) .srm-btn[data-srmode="sunrun"]{color:#0b0d22}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) #srPanel .sr-checks label{color:#0b0d22!important;background:#eef0f5}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) .form-section-title{border-bottom-color:rgba(238,240,245,.3)!important}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) details.script{background:#eef0f5}
+
   /* Home Connector: bottom tabs instead of the filter row */
   .hc-nav,.hc-view{display:none;}
   html.wl-mine #tabs{display:none!important;}
@@ -1761,6 +1772,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       <form id="leadForm">
         <div class="form-section-title">Rep: Arturo Delgado Mora</div>
         <div class="hc-only srm-bar"><button type="button" class="srm-btn" data-srmode="hc">Home Connector</button><button type="button" class="srm-btn" data-srmode="sunrun">&#9728;&#65039; Sunrun mode</button></div>
+        <div class="hc-only srm-only srm-logo"><img src="/sunrun-logo.jpg" alt="Sunrun"></div>
         <details class="script" id="infoScript" open>
           <summary>Info script <span class="opt">(fill out the lead sheet)</span></summary>
           <div class="fs-bar"><span>Text size</span><button type="button" data-fs="-1" aria-label="Smaller text">A&minus;</button><button type="button" data-fs="1" aria-label="Bigger text">A+</button></div>
