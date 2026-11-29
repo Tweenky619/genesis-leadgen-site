@@ -1989,16 +1989,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         </div>
 
         <div class="hc-only srm-only" id="srPanel">
-          <div class="form-section-title">&#9728;&#65039; Sunrun lead sheet</div>
-          <div class="row2">
-            <div class="field"><label>Who gets this lead</label><select id="sr_rtype"><option value="sunrun">Sunrun Energy Consultant</option><option value="hc">Other contractor or rep (Home Connector)</option></select></div>
-            <div class="field"><label>Their name</label><input type="text" id="sr_rname" placeholder="Kyle Hara"></div>
+          <div hidden>
+            <select id="sr_rtype"><option value="sunrun">Sunrun Energy Consultant</option><option value="hc">Other</option></select>
+            <input type="text" id="sr_rname"><input type="tel" id="sr_rnum"><input type="text" id="sr_slots">
+            <select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
           </div>
-          <div class="field"><label>Their number <span class="opt">(saved on this phone)</span></label><input type="tel" id="sr_rnum" inputmode="tel"></div>
-          <div class="field"><label>Their open times <span class="opt">(saved, shows in the close)</span></label><input type="text" id="sr_slots" placeholder="12, 2 or 3:30"></div>
-          <div class="field"><label>Who you're talking to</label><select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
-            <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
-
           <div class="form-section-title">Commitment</div>
           <div class="sr-checks">
             <label><input type="checkbox" id="sr_allowners"> All owners will be there</label>
@@ -5111,7 +5106,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
-<script src="sunrun-mode.js?v=16"></script>
+<script src="sunrun-mode.js?v=17"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">
   <div class="wl-wrap">

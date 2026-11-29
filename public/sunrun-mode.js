@@ -187,7 +187,7 @@
     if (m.length){ e.preventDefault(); $("sr_remind_note").textContent = "Fill in the " + m.join(", ") + " first."; return; }
     updRemind(); $("sr_remind_note").textContent = "Opened in Messages. Ask: \"Did it come through?\" Then check Reminder verified.";
   });
-  function missing(){ return !names() || !v("f_address") || !v("f_appt_date") || !v("f_appt_time") || !v("sr_own"); }
+  function missing(){ return !names() || !v("f_address") || !v("f_appt_date") || !v("f_appt_time"); }
 
   function render(){
     if (!isOn()) return;
@@ -218,10 +218,10 @@
   $("sr_full_done").addEventListener("click", hideFull);
   function note(msg){ var s = $("sr_scanstatus"); s.textContent = msg; }
   $("sr_copy").addEventListener("click", function(){
-    if (missing()){ note("Fill in name, address, appointment date and time, and who you're talking to first."); return; }
+    if (missing()){ note("Fill in name, address, and appointment date and time first."); return; }
     try { navigator.clipboard.writeText($("sr_slip").textContent).then(function(){ note("Copied. Paste it to " + rname() + "."); }); } catch(e){ note("Copy blocked. Press and hold the slip to copy."); }
   });
-  $("sr_sms").addEventListener("click", function(e){ if (missing()){ e.preventDefault(); note("Fill in name, address, appointment date and time, and who you're talking to first."); } });
+  $("sr_sms").addEventListener("click", function(e){ if (missing()){ e.preventDefault(); note("Fill in name, address, and appointment date and time first."); } });
 
   // ---- bill scanner (server reads the photo; nothing is stored) ----
   function shrink(file){
