@@ -189,7 +189,7 @@ export default {
         + 'care (boolean: the bill says the customer receives the CARE or FERA discount), medical_baseline (boolean: the bill shows a Medical Baseline allowance or Medical Baseline rate; false if not shown), ev_rate (boolean: the electric rate plan is an EV plan such as EV-TOU, EV-TOU-2, EV-TOU-5; false otherwise), likely_ac (boolean: summer months (Jun-Sep) in Electric Usage History are clearly higher than spring and winter months, about 40% or more; false if flat or no history), provider (one of "SDG&E only", "San Diego Community Power", "Clean Energy Alliance", or null), '
         + 'has_solar (boolean: true if usage bars go below zero or the bill shows a Net Metering / NEM summary), nem_true_up (date string or null), nem_ytd_balance_usd (number or null), '
         + 'on_peak_share ("Low", "Medium", "High" or null: share of the orange On-Peak segment in the bars; High if about a third or more), max_demand_kw (number, Max annual demand). '
-        + 'Never include account numbers, names or addresses.';
+        + 'Never include account numbers, names or addresses. Respond by calling the bill_fields tool exactly once; if you cannot call it, reply with only the JSON object.';
       const content = pdf
         ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }]
         : imgs.map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } }));
@@ -211,7 +211,7 @@ export default {
                 nem_ytd_balance_usd: { type: ["number", "null"] }, on_peak_share: { type: ["string", "null"] }, max_demand_kw: { type: ["number", "null"] }
               }
             } }],
-            tool_choice: { type: "tool", name: "bill_fields" },
+            tool_choice: { type: "auto" },
             messages: [{ role: "user", content }]
           })
         });
