@@ -159,6 +159,20 @@
   $("leadForm").addEventListener("change", render);
   ["sr_rtype","sr_rname","sr_rnum"].forEach(function(id){ $(id).addEventListener("change", function(){ put(RT_K, v("sr_rtype")); put(RN_K, v("sr_rname")); put(NUM_K, v("sr_rnum")); }); });
 
+  function showFull(){
+    var src = $("sr_snap"), body = $("sr_full_body");
+    body.innerHTML = "";
+    Array.prototype.forEach.call(src.childNodes, function(n){ body.appendChild(n.cloneNode(true)); });
+    var full = $("sr_full"), logo = $("sr_full_logo");
+    full.classList.toggle("sunrun", isSR());
+    logo.src = isSR() ? "/sunrun-logo.jpg" : "/goldenbee-hc-logo-v4.png";
+    logo.alt = isSR() ? "Sunrun" : "Goldenbee MALAJ Home Connector";
+    full.hidden = false; document.body.style.overflow = "hidden";
+  }
+  function hideFull(){ $("sr_full").hidden = true; document.body.style.overflow = ""; }
+  $("sr_show").addEventListener("click", showFull);
+  $("sr_full_x").addEventListener("click", hideFull);
+  $("sr_full_done").addEventListener("click", hideFull);
   function note(msg){ var s = $("sr_scanstatus"); s.textContent = msg; }
   $("sr_copy").addEventListener("click", function(){
     if (missing()){ note("Fill in name, address, appointment date and time, and who you're talking to first."); return; }
