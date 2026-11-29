@@ -108,7 +108,8 @@
     items.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
     box.appendChild(ul);
     var b = document.createElement("div"); b.className = "b";
-    b.textContent = (g === "Hot" || g === "Warm")
+    var worth = kwh >= 400 || bill >= 150 || c("sr_solar") || nb > 0 || v("sr_onpeak") === "High" || (v("sr_yoy") && yoy >= 20) || c("sr_medical") || c("sr_ev") || c("sr_ac") || c("sr_pool");
+    b.textContent = worth
       ? "Worth a 45-minute look: " + rname() + (isSR() ? ", Sunrun Energy Consultant," : "") + " can show whether solar or a battery would lower this."
       : "Your usage is already fairly low, so solar may not save much. " + rname() + " can confirm in a few minutes.";
     box.appendChild(b);
