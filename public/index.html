@@ -1679,7 +1679,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1795913588";
+  window.LG_BUILD = "1795913765";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4931,7 +4931,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script src="playbook.js?v=11"></script>
 <script src="practice.js?v=59"></script>
-<script src="tele.js?v=32"></script>
+<script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">

@@ -55,7 +55,7 @@
     if (due.length) return due[0];
     var fresh = open.filter(function(c){ return !c.status; });
     if (fresh.length) return fresh[0];
-    var vmBack = false; try { vmBack = localStorage.getItem("slx_preview") === "1"; } catch(e){}
+    var vmBack = true;   // live
     if (vmBack){   // voicemails go to the back of the line: only after everyone else (new, callbacks, no-answer retries) has had a turn
       var naR = open.filter(function(c){ return c.status === "na" && (c.tries || 0) < 4 && now - (c.last || 0) > 2 * 3600e3; }).sort(function(a, b){ return (a.last || 0) - (b.last || 0); });
       if (naR.length) return naR[0];
