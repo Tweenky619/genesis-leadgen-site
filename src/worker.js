@@ -186,7 +186,7 @@ export default {
         + 'kwh_this_month (number, the big "kWh used" figure), highest_month_kwh (number, tallest bar in Electric Usage History, estimated from the axis), highest_month (3-letter month), '
         + 'yoy_change_pct (number, from "Change in daily avg kWh from last year": positive if the arrow points up, negative if down), '
         + 'electric_charges_usd (number: Electric Delivery plus CCA or Electric Generation from Summary of Current Charges; exclude gas, past balances, payments and credits), '
-        + 'care (boolean: the bill says the customer receives the CARE or FERA discount), provider (one of "SDG&E only", "San Diego Community Power", "Clean Energy Alliance", or null), '
+        + 'care (boolean: the bill says the customer receives the CARE or FERA discount), medical_baseline (boolean: the bill shows a Medical Baseline allowance or Medical Baseline rate; false if not shown), provider (one of "SDG&E only", "San Diego Community Power", "Clean Energy Alliance", or null), '
         + 'has_solar (boolean: true if usage bars go below zero or the bill shows a Net Metering / NEM summary), nem_true_up (date string or null), nem_ytd_balance_usd (number or null), '
         + 'on_peak_share ("Low", "Medium", "High" or null: share of the orange On-Peak segment in the bars; High if about a third or more), max_demand_kw (number, Max annual demand). '
         + 'Never include account numbers, names or addresses.';
@@ -208,7 +208,7 @@ export default {
       const m = text.match(/\{[\s\S]*\}/);
       if (!m) return J({ error: "unreadable" }, 422);
       let data; try { data = JSON.parse(m[0]); } catch (e) { return J({ error: "unreadable" }, 422); }
-      const keep = ["kwh_this_month","highest_month_kwh","highest_month","yoy_change_pct","electric_charges_usd","care","provider","has_solar","nem_true_up","nem_ytd_balance_usd","on_peak_share","max_demand_kw"];
+      const keep = ["medical_baseline","kwh_this_month","highest_month_kwh","highest_month","yoy_change_pct","electric_charges_usd","care","provider","has_solar","nem_true_up","nem_ytd_balance_usd","on_peak_share","max_demand_kw"];
       const clean = {}; keep.forEach(k => { if (k in data) clean[k] = data[k]; });
       return J(clean);
     }

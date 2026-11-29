@@ -199,6 +199,7 @@
       if (["Low","Medium","High"].indexOf(d.on_peak_share) > -1) $("sr_onpeak").value = d.on_peak_share;
       if (["SDG&E only","San Diego Community Power","Clean Energy Alliance"].indexOf(d.provider) > -1) $("sr_provider").value = d.provider;
       if (typeof d.care === "boolean") $("sr_care").checked = d.care;
+      if (d.medical_baseline === true) $("sr_medical").checked = true;
       if (typeof d.has_solar === "boolean") $("sr_solar").checked = d.has_solar;
       render();
       note("Filled in from the bill. Check the numbers against it.");
