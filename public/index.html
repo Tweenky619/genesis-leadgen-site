@@ -1795,6 +1795,27 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           </div>
           <div class="sr-note">Scan: shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2), account number out of frame. Upload: pick screenshots or photos they texted you (up to 3), or the bill PDF. Nothing is saved.</div>
           <div class="sr-note" id="sr_scanstatus" role="status"></div>
+          <details class="script" id="srBillOutcomes">
+            <summary>If they say&hellip; <span class="opt">(bill answers)</span></summary>
+            <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; &ldquo;Here it is&rdquo; (paper)</span>
+              <p>Tap <b>Scan bill</b>, shoot the Electric Usage History box. &ldquo;Perfect, this takes two seconds.&rdquo; Hand it back, show the snapshot.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">2 &middot; &ldquo;It's on my phone&rdquo;</span>
+              <p>&ldquo;Can you screenshot the usage page and text it to me, or forward the bill PDF?&rdquo; Use <b>Screenshot, photo or PDF</b>.</p>
+              <p class="why">Won&rsquo;t send it? &ldquo;Can you pull it up? I&rsquo;ll take a quick photo of your screen.&rdquo; Use Scan bill.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">3 &middot; &ldquo;Don't have it / spouse handles it&rdquo;</span>
+              <p>&ldquo;No problem. Roughly what did you pay last month for electric?&rdquo; Type it in Electric charges.</p>
+              <p>&ldquo;Just have it ready for Kyle and me tomorrow.&rdquo; Check <b>Bill ready</b>.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; &ldquo;Don't know how to find it&rdquo;</span>
+              <p>&ldquo;Do you have the SDG&amp;E app? Open it and tap <b>Usage</b>.&rdquo; Walk them through it, then scan their screen.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">5 &middot; &ldquo;Why do you need it?&rdquo;</span>
+              <p>&ldquo;I&rsquo;m not looking at your account number or anything personal, just how much power the house uses, so Kyle sizes it right and doesn&rsquo;t waste your time.&rdquo;</p>
+              <p class="why">Still no? &ldquo;Totally fine. What&rsquo;s your bill ballpark?&rdquo; Type it in and move on.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">6 &middot; &ldquo;It's really low&rdquo;</span>
+              <p>Scan it anyway. If it&rsquo;s truly low, no solar, no EV or AC plans: &ldquo;Your usage is already low, so solar may not save much. Here&rsquo;s my card in case anything changes.&rdquo; Don&rsquo;t book it.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">7 &middot; &ldquo;We already have solar&rdquo;</span>
+              <p>Scan it (Has solar and NEM fill in). Then: &ldquo;Your panels stop at sunset, so you&rsquo;re buying evening power at peak rates.&rdquo; Battery angle.</p></div></label>
+            <p class="why" style="margin:8px 4px 2px">Got numbers? Show the snapshot, then go straight to the assumptive close.</p>
+          </details>
           <div class="row2">
             <div class="field"><label>kWh this month</label><input type="text" id="sr_kwh" inputmode="numeric"></div>
             <div class="field"><label>Electric charges ($/mo)</label><input type="text" id="sr_bill" inputmode="decimal" placeholder="no gas"></div>
