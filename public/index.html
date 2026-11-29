@@ -512,8 +512,8 @@
   .sr-checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
   .sr-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;background:var(--card);color:var(--text)!important}
   .sr-checks input{width:auto;margin:0}
-  html.lg-mine:not(.dark) #srPanel .sr-checks label{color:#2a0a12!important;background:#f4eef0}
-  html.lg-mine:not(.dark) #srPanel .sr-note{color:#f4eef0}
+  html.lg-mine:not(.dark) :is(#srPanel,#srBill) .sr-checks label{color:#2a0a12!important;background:#f4eef0}
+  html.lg-mine:not(.dark) :is(#srPanel,#srBill) .sr-note{color:#f4eef0}
   .sr-heat{border:2px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0 16px;background:var(--card);color:var(--text)}
   .sr-heat .sr-hl{font-size:12px;opacity:.75;font-weight:600}.sr-heat .sr-hv{font-size:26px;font-weight:800}
   .sr-heat ul{margin:6px 0 0;padding-left:18px;font-size:14px}
@@ -531,7 +531,7 @@
   html.srm.lg-mine:has(#view-form.active) #app header.topbar.topbar.topbar.topbar{background:#0b0d22!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   html.srm.lg-mine:not(.dark):has(#view-form.active) .yesno-toggle.active,html.srm.lg-mine:not(.dark):has(#view-form.active) .interest-toggle.active{background:#1b2250!important}
   html.srm.lg-mine:not(.dark):has(#view-form.active) .srm-btn[data-srmode="sunrun"]{color:#0b0d22}
-  html.srm.lg-mine:not(.dark):has(#view-form.active) #srPanel .sr-checks label{color:#0b0d22!important;background:#eef0f5}
+  html.srm.lg-mine:not(.dark):has(#view-form.active) :is(#srPanel,#srBill) .sr-checks label{color:#0b0d22!important;background:#eef0f5}
   html.srm.lg-mine:not(.dark):has(#view-form.active) .form-section-title{border-bottom-color:rgba(238,240,245,.3)!important}
   html.srm.lg-mine:not(.dark):has(#view-form.active) details.script{background:#eef0f5}
 
@@ -1787,6 +1787,46 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; Bill</span>
             <p>&ldquo;Do you have your last SDG&amp;E bill, or the app on your phone? I just need one number.&rdquo; <span class="why">(Scan it below.)</span></p></div></label>
         </details>
+        <div class="hc-only srm-only" id="srBill">
+          <div class="form-section-title">Bill</div>
+          <div class="photo-btns sr-scanrow">
+            <label class="photo-add"><input type="file" id="sr_photo" accept="image/*" capture="environment" multiple hidden><span>&#128247; Scan bill</span></label>
+            <label class="photo-add"><input type="file" id="sr_file" accept="image/*,application/pdf,.pdf" multiple hidden><span>&#128196; Screenshot, photo or PDF</span></label>
+          </div>
+          <div class="sr-note">Scan: shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2), account number out of frame. Upload: pick screenshots or photos they texted you (up to 3), or the bill PDF. Nothing is saved.</div>
+          <div class="sr-note" id="sr_scanstatus" role="status"></div>
+          <div class="row2">
+            <div class="field"><label>kWh this month</label><input type="text" id="sr_kwh" inputmode="numeric"></div>
+            <div class="field"><label>Electric charges ($/mo)</label><input type="text" id="sr_bill" inputmode="decimal" placeholder="no gas"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Highest month (kWh)</label><input type="text" id="sr_highkwh" inputmode="numeric"></div>
+            <div class="field"><label>Which month</label><input type="text" id="sr_highmonth" placeholder="Sep"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Vs last year (%)</label><input type="text" id="sr_yoy" inputmode="decimal" placeholder="43 or -10"></div>
+            <div class="field"><label>On-peak 4-9 PM</label><select id="sr_onpeak"><option></option><option>Low</option><option>Medium</option><option>High</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Max demand (kW)</label><input type="text" id="sr_demand" inputmode="decimal"></div>
+            <div class="field"><label>Provider</label><select id="sr_provider"><option></option><option>SDG&amp;E only</option><option>San Diego Community Power</option><option>Clean Energy Alliance</option><option>Not sure</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>NEM balance so far ($)</label><input type="text" id="sr_nembal" inputmode="decimal"></div>
+            <div class="field"><label>NEM true-up date</label><input type="text" id="sr_nemtrue" placeholder="Apr 2, 2027"></div>
+          </div>
+          <div class="sr-checks">
+            <label><input type="checkbox" id="sr_solar"> Has solar</label>
+            <label><input type="checkbox" id="sr_care"> CARE / FERA</label>
+            <label><input type="checkbox" id="sr_medical"> Medical Baseline</label>
+            <label><input type="checkbox" id="sr_pool"> Pool/spa</label>
+            <label><input type="checkbox" id="sr_ac"> Central AC</label>
+            <label><input type="checkbox" id="sr_ev"> EV</label>
+            <label><input type="checkbox" id="sr_senior"> Owner 65+</label>
+          </div>
+          <div class="sr-note">Ask: "Do you get a discount like CARE or FERA?" &middot; "Anyone on Medical Baseline?" &middot; "Can I see your bill for the kWh number?"</div>
+
+        </div>
         <details class="script nsr" id="infoScript" open>
           <summary>Info script <span class="opt">(fill out the lead sheet)</span></summary>
           <div class="fs-bar"><span>Text size</span><button type="button" data-fs="-1" aria-label="Smaller text">A&minus;</button><button type="button" data-fs="1" aria-label="Bigger text">A+</button></div>
@@ -1906,44 +1946,6 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <div class="field"><label>Their number <span class="opt">(saved on this phone)</span></label><input type="tel" id="sr_rnum" inputmode="tel"></div>
           <div class="field"><label>Who you're talking to</label><select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
             <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
-
-          <div class="form-section-title">Bill</div>
-          <div class="photo-btns sr-scanrow">
-            <label class="photo-add"><input type="file" id="sr_photo" accept="image/*" capture="environment" multiple hidden><span>&#128247; Scan bill</span></label>
-            <label class="photo-add"><input type="file" id="sr_file" accept="image/*,application/pdf,.pdf" multiple hidden><span>&#128196; Screenshot, photo or PDF</span></label>
-          </div>
-          <div class="sr-note">Scan: shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2), account number out of frame. Upload: pick screenshots or photos they texted you (up to 3), or the bill PDF. Nothing is saved.</div>
-          <div class="sr-note" id="sr_scanstatus" role="status"></div>
-          <div class="row2">
-            <div class="field"><label>kWh this month</label><input type="text" id="sr_kwh" inputmode="numeric"></div>
-            <div class="field"><label>Electric charges ($/mo)</label><input type="text" id="sr_bill" inputmode="decimal" placeholder="no gas"></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>Highest month (kWh)</label><input type="text" id="sr_highkwh" inputmode="numeric"></div>
-            <div class="field"><label>Which month</label><input type="text" id="sr_highmonth" placeholder="Sep"></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>Vs last year (%)</label><input type="text" id="sr_yoy" inputmode="decimal" placeholder="43 or -10"></div>
-            <div class="field"><label>On-peak 4-9 PM</label><select id="sr_onpeak"><option></option><option>Low</option><option>Medium</option><option>High</option></select></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>Max demand (kW)</label><input type="text" id="sr_demand" inputmode="decimal"></div>
-            <div class="field"><label>Provider</label><select id="sr_provider"><option></option><option>SDG&amp;E only</option><option>San Diego Community Power</option><option>Clean Energy Alliance</option><option>Not sure</option></select></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>NEM balance so far ($)</label><input type="text" id="sr_nembal" inputmode="decimal"></div>
-            <div class="field"><label>NEM true-up date</label><input type="text" id="sr_nemtrue" placeholder="Apr 2, 2027"></div>
-          </div>
-          <div class="sr-checks">
-            <label><input type="checkbox" id="sr_solar"> Has solar</label>
-            <label><input type="checkbox" id="sr_care"> CARE / FERA</label>
-            <label><input type="checkbox" id="sr_medical"> Medical Baseline</label>
-            <label><input type="checkbox" id="sr_pool"> Pool/spa</label>
-            <label><input type="checkbox" id="sr_ac"> Central AC</label>
-            <label><input type="checkbox" id="sr_ev"> EV</label>
-            <label><input type="checkbox" id="sr_senior"> Owner 65+</label>
-          </div>
-          <div class="sr-note">Ask: "Do you get a discount like CARE or FERA?" &middot; "Anyone on Medical Baseline?" &middot; "Can I see your bill for the kWh number?"</div>
 
           <div class="form-section-title">Commitment</div>
           <div class="sr-checks">
