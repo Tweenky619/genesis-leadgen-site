@@ -80,6 +80,9 @@ h2 a{font-size:12px;text-transform:none;letter-spacing:0;color:var(--gold2);text
 .sh{display:flex;justify-content:space-between;margin-bottom:7px}.sh span{color:var(--gold2);font-weight:700}
 .dn{display:flex;flex-wrap:wrap;gap:5px}.dn i{font-style:normal;font-size:12px;color:var(--mute);background:var(--bg2);border-radius:7px;padding:3px 7px}.dn i b{color:var(--text)}
 .dn i.low{color:var(--red);background:rgba(224,144,126,.12)}.dn i.low b{color:var(--red)}
+#v-inventory .dn i{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:40px;padding:5px 6px}
+.gbt{height:44px;width:auto;max-width:34px;object-fit:contain;border-radius:3px;display:block}
+.gbe{height:38px;width:auto;max-width:30px;object-fit:contain;border-radius:3px;margin-right:8px}
 .ev{display:flex;gap:12px;align-items:center}
 .date{width:46px;flex:none;text-align:center;border:1px solid var(--gold);border-radius:10px;padding:4px 0}
 .date b{display:block;font-size:18px;color:var(--gold2);line-height:1.1}
@@ -823,6 +826,20 @@ function editExchange(id, whoId){
 
 // ================= INVENTORY =================
 function serTotal(s){ return Object.keys(s.counts).reduce(function(a, d){ return a + dval(d) * (s.counts[d] || 0); }, 0); }
+// Small Goldback pictures (from goldenbeemalaj.com) for each series and size
+var GB_IMG = "https://goldenbeemalaj.com/images/thumbs/";
+function gbSlug(s){
+  var n = String(s.name || "").toLowerCase().replace(/\s*alpha\b/, "").trim();
+  if (/nevada.*2026/.test(n)) return "nevada-2026";
+  if (/utah.*(2026|refresh)/.test(n)) return "utah-refresh";
+  var byName = { "utah": "utah", "nevada": "nevada", "new hampshire": "new-hampshire", "wyoming": "wyoming", "south dakota": "south-dakota", "florida": "florida", "oklahoma": "oklahoma", "arizona": "arizona", "idaho": "idaho", "california": "california" };
+  return byName[n] || "";
+}
+function gbImg(s, d, cls){
+  var g = gbSlug(s); if (!g) return "";
+  var code = d === "¼" ? "q" : d === "½" ? "h" : d;
+  return '<img class="' + (cls || "gbt") + '" loading="lazy" alt="" src="' + GB_IMG + g + "-" + code + '-0.webp" onerror="this.remove()">';
+}
 function isLow(s, d){ return (s.counts[d] || 0) < (s.min || 0); }
 function rInventory(){
   var el = document.getElementById("v-inventory"), tot = 0, low = 0, held = 0;
@@ -831,7 +848,7 @@ function rInventory(){
   el.innerHTML = '<div class="stats"><div class="stat"><b>' + gbFmt(tot) + '</b><span>GB on hand</span></div><div class="stat"><b>' + held + '</b><span>State series</span></div><div class="stat"><b>' + low + '</b><span>Running low</span></div></div>' +
     '<h2>By series <span><a href="#" id="iImp">Import</a> &nbsp; <a href="#" id="iCount">Count all</a></span></h2>' + list.map(function(s){
       var t = serTotal(s), dens = Object.keys(s.counts).sort(function(a, b){ return dval(a) - dval(b); });
-      return '<div class="ser" data-s="' + esc(s.id) + '"><div class="sh"><b>' + esc(s.name) + (s.alpha ? " α" : "") + '</b><span>' + gbFmt(t) + ' GB</span></div><div class="dn">' + dens.map(function(d){ return '<i class="' + (t > 0 && isLow(s, d) ? "low" : "") + '">' + esc(d) + ' <b>' + (s.counts[d] || 0) + '</b></i>'; }).join("") + '</div></div>';
+      return '<div class="ser" data-s="' + esc(s.id) + '"><div class="sh"><b>' + esc(s.name) + (s.alpha ? " α" : "") + '</b><span>' + gbFmt(t) + ' GB</span></div><div class="dn">' + dens.map(function(d){ return '<i class="' + (t > 0 && isLow(s, d) ? "low" : "") + '">' + gbImg(s, d) + '<span>' + esc(d) + ' <b>' + (s.counts[d] || 0) + '</b></span></i>'; }).join("") + '</div></div>';
     }).join("") +
     '<div class="note"><b>Red = below your minimum.</b> Every exchange updates the counts. Tap a series to restock or fix a count. Add Alpha printings as their own series with +.</div>';
   el.querySelectorAll("[data-s]").forEach(function(c){ c.onclick = function(){ editSeries(c.dataset.s); }; });
@@ -873,7 +890,7 @@ function editSeries(id){
   var dens = id ? Object.keys(s.counts).sort(function(a, b){ return dval(a) - dval(b); }) : DEN.all9;
   openSheet(head(id ? s.name + (s.alpha ? " α" : "") : "Add a series") +
     (id ? "" : fld("Series name", "sN", "", "text", "e.g. Florida Alpha") + opts("Printing", "sA", ["Alpha"], "") + opts("Denominations", "sD", DEN.all9, DEN.all9, true)) +
-    (id ? '<div class="note">Enter what you have now. To add a restock, use + next to a size.</div>' + dens.map(function(d){ return '<div class="row2" style="align-items:center;margin:6px 0"><span style="width:50px;color:var(--gold2);font-weight:700">' + esc(d) + ' GB</span><input class="in" style="flex:1" type="number" inputmode="numeric" min="0" data-d="' + esc(d) + '" value="' + (s.counts[d] || 0) + '"><button class="btn ghost" data-plus="' + esc(d) + '">+</button></div>'; }).join("") : "") +
+    (id ? '<div class="note">Enter what you have now. To add a restock, use + next to a size.</div>' + dens.map(function(d){ return '<div class="row2" style="align-items:center;margin:6px 0">' + gbImg(s, d, "gbe") + '<span style="width:50px;color:var(--gold2);font-weight:700">' + esc(d) + ' GB</span><input class="in" style="flex:1" type="number" inputmode="numeric" min="0" data-d="' + esc(d) + '" value="' + (s.counts[d] || 0) + '"><button class="btn ghost" data-plus="' + esc(d) + '">+</button></div>'; }).join("") : "") +
     fld("Minimum per size (red below this)", "sM", s.min, "number") +
     '<div class="btns"><button class="btn solid" id="sSave">Save</button>' + (id ? '<button class="btn danger" id="sDel">Remove series</button>' : "") + '</div>');
   bindOpts();
