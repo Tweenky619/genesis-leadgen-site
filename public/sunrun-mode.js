@@ -4,7 +4,7 @@
   var $ = function(id){ return document.getElementById(id); };
   if (!$("srPanel")) return;
   var MODE_K = "wl_sr_mode", RT_K = "wl_sr_rtype", RN_K = "wl_sr_rname", NUM_K = "wl_sr_rnum"; var SLOT_K = "wl_sr_slots";
-  var TXT = ["sr_rname","sr_rnum","sr_kwh","sr_bill","sr_highkwh","sr_highmonth","sr_yoy","sr_demand","sr_nembal","sr_nemtrue","sr_why","sr_objections","sr_conflicts"];
+  var TXT = ["sr_rname","sr_rnum","sr_kwh","sr_bill","sr_highkwh","sr_highmonth","sr_yoy","sr_demand","sr_nembal","sr_nemtrue","sr_why","sr_objections"] ;
   var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider","sr_shoes"];
   var CHK = ["sr_solar","sr_care","sr_medical","sr_pool","sr_ac","sr_ev","sr_senior","sr_allowners","sr_conf","sr_remind","sr_bills"];
   function get(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
@@ -80,7 +80,6 @@
     if (c("sr_remind")){ s += 2; plus.push("Reminder text verified"); } else minus.push("Reminder not verified");
     if (c("sr_bills")){ s += 1; plus.push("Bill ready"); }
     if (v("sr_objections")){ s -= 1; minus.push("Objections raised"); }
-    if (v("sr_conflicts")){ s -= 1; minus.push("Possible conflict"); }
     var any = v("sr_bill") || v("sr_kwh") || v("sr_why") || c("sr_conf");
     var g = !any ? "" : (s >= 8 && c("sr_allowners") && c("sr_conf")) ? "Hot" : s >= 4 ? "Warm" : "Cool";
     $("sr_heatval").textContent = g ? g + " · " + s + " pts" : "—";
@@ -146,7 +145,6 @@
     if (c("sr_senior")) L.push("Owner 65+: yes (5-day cancel)");
     var conf = [c("sr_conf") && "time confirmed verbally", c("sr_allowners") && "all owners attending", c("sr_remind") && "reminder texted and verified"].filter(Boolean);
     if (conf.length) L.push("Confirmed: " + conf.join(", "));
-    add("Conflicts", v("sr_conflicts"));
     add("Shoes", v("sr_shoes"));
     if (v("sr_bill")) L.push("Electric bill: $" + v("sr_bill") + "/mo");
     if (v("sr_kwh")) L.push("Usage: " + v("sr_kwh") + " kWh/mo" + (c("sr_solar") ? " (net, has solar)" : ""));
