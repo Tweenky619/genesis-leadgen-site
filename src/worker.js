@@ -173,7 +173,8 @@ export default {
       let body = {};
       try { body = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
       const imgs = Array.isArray(body.images) ? body.images.slice(0, 3).filter(x => typeof x === "string" && x.length < 3000000 && /^[A-Za-z0-9+/=]+$/.test(x)) : [];
-      if (!imgs.length) return J({ error: "no_image" }, 400);
+      const pdf = typeof body.pdf === "string" && body.pdf.length < 21000000 && /^[A-Za-z0-9+/=]+$/.test(body.pdf) ? body.pdf : "";
+      if (!imgs.length && !pdf) return J({ error: "no_image" }, 400);
       const day = new Date().toISOString().slice(0, 10), CAP = 80;
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_count (day TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
@@ -181,7 +182,7 @@ export default {
         if (row && row.n >= CAP) return J({ error: "limit" }, 429);
         await env.DB.prepare("INSERT INTO scan_count (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day).run();
       } catch (e) {}
-      const PROMPT = 'You read photos of San Diego Gas & Electric (SDG&E) residential bills. Return ONLY a JSON object with these keys, using null when a value is not visible: '
+      const PROMPT = 'You read photos or PDFs of San Diego Gas & Electric (SDG&E) residential bills. Return ONLY a JSON object with these keys, using null when a value is not visible: '
         + 'kwh_this_month (number, the big "kWh used" figure), highest_month_kwh (number, tallest bar in Electric Usage History, estimated from the axis), highest_month (3-letter month), '
         + 'yoy_change_pct (number, from "Change in daily avg kWh from last year": positive if the arrow points up, negative if down), '
         + 'electric_charges_usd (number: Electric Delivery plus CCA or Electric Generation from Summary of Current Charges; exclude gas, past balances, payments and credits), '
@@ -189,7 +190,9 @@ export default {
         + 'has_solar (boolean: true if usage bars go below zero or the bill shows a Net Metering / NEM summary), nem_true_up (date string or null), nem_ytd_balance_usd (number or null), '
         + 'on_peak_share ("Low", "Medium", "High" or null: share of the orange On-Peak segment in the bars; High if about a third or more), max_demand_kw (number, Max annual demand). '
         + 'Never include account numbers, names or addresses.';
-      const content = imgs.map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } }));
+      const content = pdf
+        ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }]
+        : imgs.map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } }));
       content.push({ type: "text", text: PROMPT });
       let r;
       try {

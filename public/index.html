@@ -508,7 +508,7 @@
   html.lg-mine:not(.dark) .srm-btn{background:transparent;color:#f4eef0;border-color:rgba(244,238,240,.55)}
   html.lg-mine:not(.dark):not(.srm) .srm-btn[data-srmode="hc"],html.lg-mine.srm:not(.dark) .srm-btn[data-srmode="sunrun"]{background:#f4eef0;color:#3a0d18;border-color:#f4eef0}
   .sr-note{font-size:13px;opacity:.8;margin:4px 0 10px}
-  .sr-scan{display:block;text-align:center;margin:4px 0 6px}
+  .sr-scanrow{margin:4px 0 6px}
   .sr-checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
   .sr-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;background:var(--card);color:var(--text)!important}
   .sr-checks input{width:auto;margin:0}
@@ -1882,8 +1882,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
 
           <div class="form-section-title">Bill</div>
-          <label class="photo-add sr-scan"><input type="file" id="sr_photo" accept="image/*" capture="environment" multiple hidden><span>&#128247; Scan the bill</span></label>
-          <div class="sr-note">Shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2). Keep the account number out of the frame. Photos aren't saved.</div>
+          <div class="photo-btns sr-scanrow">
+            <label class="photo-add"><input type="file" id="sr_photo" accept="image/*" capture="environment" multiple hidden><span>&#128247; Scan bill</span></label>
+            <label class="photo-add"><input type="file" id="sr_file" accept="image/*,application/pdf,.pdf" multiple hidden><span>&#128196; Screenshot, photo or PDF</span></label>
+          </div>
+          <div class="sr-note">Scan: shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2), account number out of frame. Upload: pick screenshots or photos they texted you (up to 3), or the bill PDF. Nothing is saved.</div>
           <div class="sr-note" id="sr_scanstatus" role="status"></div>
           <div class="row2">
             <div class="field"><label>kWh this month</label><input type="text" id="sr_kwh" inputmode="numeric"></div>

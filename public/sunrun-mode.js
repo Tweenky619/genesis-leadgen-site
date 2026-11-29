@@ -174,15 +174,21 @@
       return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
     });
   }
-  $("sr_photo").addEventListener("change", function(e){
+  function b64file(file){
+    return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(",")[1]); }; r.onerror = rej; r.readAsDataURL(file); });
+  }
+  function isPdf(f){ return f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""); }
+  function onFiles(e){
     var files = Array.prototype.slice.call(e.target.files || [], 0, 3); e.target.value = "";
     if (!files.length) return;
-    note("Reading the bill…");
-    Promise.all(files.map(shrink)).then(function(imgs){
-      return fetch("/api/bill-scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: imgs }) });
+    var pdf = files.filter(isPdf)[0];
+    if (pdf && pdf.size > 15 * 1024 * 1024){ note("That PDF is too big. Take a photo of the bill instead."); return; }
+    note(pdf ? "Reading the PDF…" : "Reading the bill…");
+    (pdf ? b64file(pdf).then(function(d){ return { pdf: d }; }) : Promise.all(files.map(shrink)).then(function(imgs){ return { images: imgs }; })).then(function(payload){
+      return fetch("/api/bill-scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); }).then(function(res){
       if (!res.ok){
-        note(res.status === 503 ? "The scanner isn't set up yet. Fill in the bill by hand." : res.status === 429 ? "Daily scan limit reached. Fill in by hand." : "Couldn't read that photo. Try a closer, flatter shot of the usage box.");
+        note(res.status === 503 ? "The scanner isn't set up yet. Fill in the bill by hand." : res.status === 429 ? "Daily scan limit reached. Fill in by hand." : "Couldn't read that bill. Try a closer, flatter photo of the usage box, or the PDF.");
         return;
       }
       var d = res.j || {};
@@ -195,9 +201,11 @@
       if (typeof d.care === "boolean") $("sr_care").checked = d.care;
       if (typeof d.has_solar === "boolean") $("sr_solar").checked = d.has_solar;
       render();
-      note("Filled in from the photo. Check the numbers against the bill.");
+      note("Filled in from the bill. Check the numbers against it.");
     }).catch(function(){ note("Couldn't reach the scanner. Fill in by hand."); });
-  });
+  }
+  $("sr_photo").addEventListener("change", onFiles);
+  $("sr_file").addEventListener("change", onFiles);
 
   // ---- hooks used by the app's save / edit / new-lead code ----
   window.SR = {
