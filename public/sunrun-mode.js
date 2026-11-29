@@ -221,6 +221,16 @@
     if (missing()){ note("Fill in name, address, and appointment date and time first."); return; }
     try { navigator.clipboard.writeText($("sr_slip").textContent).then(function(){ note("Copied. Paste it to " + rname() + "."); }); } catch(e){ note("Copy blocked. Press and hold the slip to copy."); }
   });
+  $("sr_share").addEventListener("click", function(){
+    if (missing()){ note("Fill in name, address, and appointment date and time first."); $("sr_scanstatus").scrollIntoView({ block: "center" }); alert0(); return; }
+    var text = $("sr_slip").textContent;
+    if (navigator.share){
+      navigator.share({ text: text }).catch(function(){});
+    } else {
+      location.href = "sms:" + v("sr_rnum").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(text);
+    }
+  });
+  function alert0(){ var b = $("sr_share"); b.style.background = "#c0392b"; setTimeout(function(){ b.style.background = ""; }, 900); }
   $("sr_sms").addEventListener("click", function(e){ if (missing()){ e.preventDefault(); note("Fill in name, address, and appointment date and time first."); } });
 
   // ---- bill scanner (server reads the photo; nothing is stored) ----
