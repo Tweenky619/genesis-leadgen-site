@@ -5,7 +5,7 @@
   if (!$("srPanel")) return;
   var MODE_K = "wl_sr_mode", RT_K = "wl_sr_rtype", RN_K = "wl_sr_rname", NUM_K = "wl_sr_rnum"; var SLOT_K = "wl_sr_slots";
   var TXT = ["sr_rname","sr_rnum","sr_kwh","sr_bill","sr_highkwh","sr_highmonth","sr_yoy","sr_demand","sr_nembal","sr_nemtrue","sr_why","sr_objections"] ;
-  var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider","sr_shoes"];
+  var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider"];
   var CHK = ["sr_solar","sr_care","sr_medical","sr_pool","sr_ac","sr_ev","sr_senior","sr_allowners","sr_conf","sr_remind","sr_bills"];
   function get(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
   function put(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -145,7 +145,6 @@
     if (c("sr_senior")) L.push("Owner 65+: yes (5-day cancel)");
     var conf = [c("sr_conf") && "time confirmed verbally", c("sr_allowners") && "all owners attending", c("sr_remind") && "reminder texted and verified"].filter(Boolean);
     if (conf.length) L.push("Confirmed: " + conf.join(", "));
-    add("Shoes", v("sr_shoes"));
     if (v("sr_bill")) L.push("Electric bill: $" + v("sr_bill") + "/mo");
     if (v("sr_kwh")) L.push("Usage: " + v("sr_kwh") + " kWh/mo" + (c("sr_solar") ? " (net, has solar)" : ""));
     if (v("sr_highkwh")) L.push("Highest month: " + v("sr_highkwh") + " kWh" + (v("sr_highmonth") ? " (" + v("sr_highmonth") + ")" : ""));
