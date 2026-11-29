@@ -520,7 +520,7 @@
   }
 
   // call history: every time this number was called (across campaigns), when, and whether you reached them (preview until approved)
-  function histOn(){ try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
+  function histOn(){ return true; }   // live
   function histHtml(c){
     if (!histOn() || !c) return "";
     var ph = digits(c.phone).slice(-10), rows = [];
