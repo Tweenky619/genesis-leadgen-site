@@ -1679,7 +1679,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1795936367";
+  window.LG_BUILD = "1795936873";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -1888,7 +1888,6 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             <button type="button" class="id-btn main" id="idShow">&#129706; Show my Sunrun ID</button>
             <label class="id-btn ghost"><input type="file" accept="image/*" id="idFile" hidden><span id="idFileLbl">Add ID photo</span></label>
           </div>
-          <a class="id-btn main" href="/sunrun.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">&#9728;&#65039; Open Sunrun lead sheet</a>
         </div>
 
         <details class="more" id="moreDetails" style="display:none">
