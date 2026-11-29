@@ -199,7 +199,21 @@ export default {
         r = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: env.SCAN_MODEL || "claude-sonnet-5-5", max_tokens: 600, messages: [{ role: "user", content }] })
+          body: JSON.stringify({
+            model: env.SCAN_MODEL || "claude-sonnet-5-5", max_tokens: 1500,
+            tools: [{ name: "bill_fields", description: "Record the values read from the SDG&E bill. Use null for anything not visible.", input_schema: {
+              type: "object",
+              properties: {
+                kwh_this_month: { type: ["number", "null"] }, highest_month_kwh: { type: ["number", "null"] }, highest_month: { type: ["string", "null"] },
+                yoy_change_pct: { type: ["number", "null"] }, electric_charges_usd: { type: ["number", "null"] }, care: { type: ["boolean", "null"] },
+                medical_baseline: { type: ["boolean", "null"] }, ev_rate: { type: ["boolean", "null"] }, likely_ac: { type: ["boolean", "null"] },
+                provider: { type: ["string", "null"] }, has_solar: { type: ["boolean", "null"] }, nem_true_up: { type: ["string", "null"] },
+                nem_ytd_balance_usd: { type: ["number", "null"] }, on_peak_share: { type: ["string", "null"] }, max_demand_kw: { type: ["number", "null"] }
+              }
+            } }],
+            tool_choice: { type: "tool", name: "bill_fields" },
+            messages: [{ role: "user", content }]
+          })
         });
       } catch (e) { return J({ error: "upstream" }, 502); }
       if (!r.ok) {
@@ -207,10 +221,15 @@ export default {
         return J({ error: "upstream", status: r.status, detail: String(detail).slice(0, 240) }, 502);
       }
       const out = await r.json().catch(() => null);
-      const text = out && Array.isArray(out.content) ? out.content.filter(b => b.type === "text").map(b => b.text).join("") : "";
-      const m = text.match(/\{[\s\S]*\}/);
-      if (!m) return J({ error: "unreadable", detail: text.slice(0, 160) }, 422);
-      let data; try { data = JSON.parse(m[0]); } catch (e) { return J({ error: "unreadable" }, 422); }
+      const blocks = out && Array.isArray(out.content) ? out.content : [];
+      const tu = blocks.find(b => b.type === "tool_use" && b.input);
+      let data = tu ? tu.input : null;
+      if (!data) {
+        const text = blocks.filter(b => b.type === "text").map(b => b.text).join("");
+        const m = text.match(/\{[\s\S]*\}/);
+        try { data = m ? JSON.parse(m[0]) : null; } catch (e) { data = null; }
+        if (!data) return J({ error: "unreadable", detail: (text || (out && out.stop_reason) || "").slice(0, 160) }, 422);
+      }
       const keep = ["ev_rate","likely_ac","medical_baseline","kwh_this_month","highest_month_kwh","highest_month","yoy_change_pct","electric_charges_usd","care","provider","has_solar","nem_true_up","nem_ytd_balance_usd","on_peak_share","max_demand_kw"];
       const clean = {}; keep.forEach(k => { if (k in data) clean[k] = data[k]; });
       return J(clean);

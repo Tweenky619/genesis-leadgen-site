@@ -252,7 +252,7 @@
         else if (j.error === "upstream" && j.status === 401) msg = "Scanner error: the API key isn't valid. Make a new key and replace it in Cloudflare.";
         else if (j.error === "upstream" && /credit|balance|billing/i.test(d)) msg = "Scanner error: no API credit on the account this key belongs to.";
         else if (j.error === "upstream") msg = "Scanner error " + (j.status || "") + ": " + (d || "Claude couldn't process it.");
-        else if (j.error === "unreadable") msg = "Couldn't read that bill. Try a closer, flatter photo of the usage box.";
+        else if (j.error === "unreadable") msg = "Couldn't read that bill. Try a closer, flatter photo of the usage box." + (d ? " (" + d + ")" : "");
         else if (j.error === "no_image") msg = "That file didn't come through. Try again or use a screenshot.";
         else msg = "Scanner error " + res.status + (d ? ": " + d : "");
         note(msg);
