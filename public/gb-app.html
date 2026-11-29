@@ -80,6 +80,7 @@ h2 a{font-size:12px;text-transform:none;letter-spacing:0;color:var(--gold2);text
 .sh{display:flex;justify-content:space-between;margin-bottom:7px}.sh span{color:var(--gold2);font-weight:700}
 .dn{display:flex;flex-wrap:wrap;gap:5px}.dn i{font-style:normal;font-size:12px;color:var(--mute);background:var(--bg2);border-radius:7px;padding:3px 7px}.dn i b{color:var(--text)}
 .dn i.low{color:var(--red);background:rgba(224,144,126,.12)}.dn i.low b{color:var(--red)}
+.gsym{display:inline-block;height:.86em;width:.86em;vertical-align:-.07em;margin-right:.06em}.gamt{white-space:nowrap}
 #v-inventory .dn i{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:40px;padding:5px 6px}
 .gbt{height:44px;width:auto;max-width:34px;object-fit:contain;border-radius:3px;display:block}
 .gbe{height:38px;width:auto;max-width:30px;object-fit:contain;border-radius:3px;margin-right:8px}
@@ -187,6 +188,9 @@ function addDays(iso, n){ var p = iso.split("-"), d = new Date(+p[0], +p[1]-1, +
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function money(n){ n = Number(n) || 0; return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function money0(n){ return "$" + Math.round(Number(n)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+// Goldback symbol (from Goldback's brand guide): goes before the amount, about 15-20% taller than the text
+var GSYM = '<svg class="gsym" viewBox="0 0 100 100" role="img" aria-label="Goldbacks"><path fill="currentColor" d="M 99.89 46.74 C 99.75 44.44 99.44 42.17 98.98 39.93 C 98.68 38.44 98.3 36.97 97.86 35.51 L 53.89 35.51 L 45.43 46.74 L 88.64 46.74 C 88.73 47.82 88.77 48.91 88.77 50 C 88.77 52.97 88.44 55.89 87.79 58.73 L 36.39 58.73 L 27.93 69.96 L 83.25 69.96 C 82.9 70.54 82.53 71.11 82.15 71.67 C 80.76 73.73 79.17 75.66 77.42 77.42 C 75.66 79.17 73.73 80.77 71.67 82.15 C 69.6 83.55 67.39 84.76 65.09 85.73 C 60.31 87.75 55.24 88.77 50 88.77 C 44.76 88.77 39.69 87.75 34.91 85.73 C 33.71 85.22 32.54 84.65 31.39 84.02 C 30.34 83.45 29.32 82.82 28.33 82.15 C 26.27 80.77 24.34 79.17 22.58 77.42 C 22.53 77.36 22.48 77.31 22.43 77.26 C 20.74 75.55 19.19 73.67 17.85 71.67 C 16.45 69.6 15.24 67.39 14.27 65.09 C 12.25 60.31 11.23 55.24 11.23 50 C 11.23 44.76 12.25 39.69 14.27 34.91 C 15.24 32.62 16.45 30.4 17.85 28.33 C 19.23 26.27 20.83 24.34 22.58 22.58 C 24.34 20.83 26.27 19.24 28.33 17.85 C 30.4 16.45 32.61 15.25 34.91 14.27 C 39.69 12.25 44.76 11.23 50 11.23 C 55.24 11.23 60.31 12.25 65.09 14.27 C 66.29 14.78 67.46 15.35 68.61 15.98 L 75.42 6.94 C 73.5 5.8 71.51 4.8 69.46 3.93 C 66.44 2.66 63.28 1.67 60.07 1.02 C 56.78 0.34 53.39 0 50 0 C 46.61 0 43.22 0.34 39.93 1.02 C 36.72 1.67 33.56 2.66 30.54 3.93 C 27.57 5.19 24.71 6.74 22.04 8.54 C 19.39 10.33 16.91 12.38 14.64 14.65 C 12.38 16.91 10.33 19.39 8.54 22.04 C 6.74 24.71 5.18 27.57 3.93 30.54 C 2.65 33.56 1.67 36.72 1.02 39.93 C 0.34 43.22 0 46.61 0 50 C 0 53.39 0.34 56.78 1.02 60.07 C 1.67 63.28 2.65 66.44 3.93 69.46 C 5.18 72.43 6.74 75.29 8.54 77.96 C 10.33 80.61 12.38 83.1 14.64 85.36 C 14.96 85.68 15.29 85.99 15.62 86.3 C 17.61 88.19 19.77 89.92 22.04 91.46 C 22.87 92.02 23.72 92.55 24.58 93.07 C 26.5 94.2 28.49 95.2 30.54 96.07 C 33.56 97.35 36.72 98.33 39.93 98.98 C 43.22 99.66 46.61 100 50 100 C 53.39 100 56.78 99.66 60.07 98.98 C 63.28 98.33 66.44 97.35 69.46 96.07 C 72.43 94.82 75.29 93.26 77.96 91.46 C 80.6 89.67 83.09 87.62 85.35 85.36 C 87.62 83.1 89.67 80.61 91.46 77.96 C 93.16 75.43 94.64 72.75 95.86 69.96 C 95.93 69.79 96 69.63 96.07 69.46 C 97.34 66.44 98.33 63.28 98.98 60.07 C 99.07 59.62 99.16 59.18 99.24 58.73 C 99.74 55.86 100 52.93 100 50 C 100 48.91 99.96 47.82 99.89 46.74"/></svg>';
+function gbAmt(n){ return '<span class="gamt">' + GSYM + gbFmt(n) + '</span>'; }
 function gbFmt(n){ n = Math.round((Number(n)||0)*100)/100; return (n % 1 ? n.toFixed(2).replace(/0$/,"") : String(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function initials(n){ var p = String(n||"?").trim().split(/\s+/); return ((p[0]||"?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
 function first(n){ return String(n||"").trim().split(/\s+/)[0] || "there"; }
@@ -445,7 +449,7 @@ function viewMember(id){
     '<div class="btns">' + (m.phone ? '<a class="btn" href="tel:' + esc(digits(m.phone)) + '">Call</a><a class="btn" href="' + esc(smsLink(m.phone, "Hi " + first(m.name) + ", it's Art from Goldenbee MALAJ. ")) + '">Text</a>' : "") +
     '<button class="btn" data-obj="' + m.id + '">Objections</button><button class="btn" id="mEx">Log exchange</button>' + (m.phone ? '<button class="btn" id="mRev">' + (m.review === "asked" ? "Text review link again" : "Text review link") + '</button>' : "") +
     (m.review === "asked" ? '<button class="btn ghost" id="mRevDone">Mark review left</button>' : "") + '<button class="btn ghost" id="mEdit">Edit</button></div>' +
-    '<div class="sum"><div class="row2"><span>Holding (from your exchanges)</span><b>' + gbFmt(st.gb) + ' GB</b></div>' + (m.credit > 0 ? '<div class="row2"><span>Open exchange credit</span><b>' + money(m.credit) + '</b></div>' : "") + (m.prefers ? '<div class="row2"><span>Prefers</span><b>' + esc(m.prefers) + '</b></div>' : "") + (m.referred ? '<div class="row2"><span>Referred by</span><b>' + esc(m.referred) + '</b></div>' : "") + (m.next ? '<div class="row2"><span>Next follow-up</span><b>' + fmtDate(m.next) + '</b></div>' : "") + '</div>' +
+    '<div class="sum"><div class="row2"><span>Holding (from your exchanges)</span><b>' + gbAmt(st.gb) + '</b></div>' + (m.credit > 0 ? '<div class="row2"><span>Open exchange credit</span><b>' + money(m.credit) + '</b></div>' : "") + (m.prefers ? '<div class="row2"><span>Prefers</span><b>' + esc(m.prefers) + '</b></div>' : "") + (m.referred ? '<div class="row2"><span>Referred by</span><b>' + esc(m.referred) + '</b></div>' : "") + (m.next ? '<div class="row2"><span>Next follow-up</span><b>' + fmtDate(m.next) + '</b></div>' : "") + '</div>' +
     (m.notes ? '<div class="note wrap">' + esc(m.notes).replace(/\n/g, "<br>") + '</div>' : "") +
     planHtml +
     (ex.length ? '<h2>Exchanges</h2>' + ex.slice(0, 6).map(exCard).join("") : "") +
@@ -715,7 +719,7 @@ function editExchange(id, whoId){
     if (d === "out" && !priceTouched){ var g0 = readItems().reduce(function(a, it){ return a + (it.s && it.d ? dval(it.d) * (it.q || 0) : 0); }, 0); if (g0 > 0) document.getElementById("xPr").value = ladderPrice(g0).toFixed(2); }
     var t = draft(); if (id) t.id = id;
     var askPrice = t.price; if (d === "out") t.price = floorPrice(t.price, exGB(t));
-    var g = exGB(t), sub = exSub(t), html = '<div class="row2"><span>Goldbacks</span><b>' + gbFmt(g) + ' GB</b></div>';
+    var g = exGB(t), sub = exSub(t), html = '<div class="row2"><span>Goldbacks</span><b>' + gbAmt(g) + '</b></div>';
     if (d === "barter") html += '<div class="row2"><span>Fair value</span><b>' + money(sub) + '</b></div>';
     else {
       html += '<div class="row2"><span>' + gbFmt(g) + ' × ' + money(t.price) + '</span><b>' + money(sub) + '</b></div>';
@@ -731,7 +735,7 @@ function editExchange(id, whoId){
       var U = unlockQty(), need = U - g, nt = U * PUB.daily, ntTax = t.taxed ? Math.round(nt * t.taxRate) / 100 : 0, nowAll = exTotal(t);
       var capped = sub >= 1999.99 - g * 0.01;
       html += '<div class="note" style="margin-top:8px"><b>Unlock the daily rate:</b> ' + (capped ? "they're at the $2,000 line. Add " + gbFmt(need) + ' more GB (' + gbFmt(U) + ' for ' + money(nt) + ') and the whole order drops to ' + money(PUB.daily) + ' each.' : 'add ' + gbFmt(need) + ' more GB and the whole order drops to ' + money(PUB.daily) + ' each.') +
-        '<br>Now: ' + gbFmt(g) + ' GB = ' + money(nowAll) + (t.taxed ? ' with tax' : '') + '. At ' + gbFmt(U) + ': ' + money(nt) + ' before tax' + (t.taxed ? ' (' + money(nt + ntTax) + ' with tax, less if the $2,000 exemption applies)' : '') + '.' +
+        '<br>Now: ' + gbAmt(g) + ' = ' + money(nowAll) + (t.taxed ? ' with tax' : '') + '. At ' + gbFmt(U) + ': ' + money(nt) + ' before tax' + (t.taxed ? ' (' + money(nt + ntTax) + ' with tax, less if the $2,000 exemption applies)' : '') + '.' +
         '<br><i>Say: "You\'re at ' + money(nowAll) + (t.taxed ? ' with tax' : '') + ' for ' + gbFmt(g) + ' Goldbacks. If you go to ' + gbFmt(U) + ', your whole order drops to ' + money(PUB.daily) + ' each: ' + money(nt) + ' before tax. Today\'s price is good until ' + untilText() + '. Want me to do ' + gbFmt(U) + '?"</i></div>';
     }
     var D2 = D.exchanges.filter(function(e){ return e.id !== id; }); D2.push(t); var keep = D.exchanges; D.exchanges = D2; var fl = exFlags(t); D.exchanges = keep;
@@ -845,10 +849,10 @@ function rInventory(){
   var el = document.getElementById("v-inventory"), tot = 0, low = 0, held = 0;
   D.inventory.forEach(function(s){ var t = serTotal(s); tot += t; if (t > 0) held++; Object.keys(s.counts).forEach(function(d){ if (t > 0 && isLow(s, d)) low++; }); });
   var list = D.inventory.slice().sort(function(a, b){ return serTotal(b) - serTotal(a); });
-  el.innerHTML = '<div class="stats"><div class="stat"><b>' + gbFmt(tot) + '</b><span>GB on hand</span></div><div class="stat"><b>' + held + '</b><span>State series</span></div><div class="stat"><b>' + low + '</b><span>Running low</span></div></div>' +
+  el.innerHTML = '<div class="stats"><div class="stat"><b>' + gbAmt(tot) + '</b><span>On hand</span></div><div class="stat"><b>' + held + '</b><span>State series</span></div><div class="stat"><b>' + low + '</b><span>Running low</span></div></div>' +
     '<h2>By series <span><a href="#" id="iImp">Import</a> &nbsp; <a href="#" id="iCount">Count all</a></span></h2>' + list.map(function(s){
       var t = serTotal(s), dens = Object.keys(s.counts).sort(function(a, b){ return dval(a) - dval(b); });
-      return '<div class="ser" data-s="' + esc(s.id) + '"><div class="sh"><b>' + esc(s.name) + (s.alpha ? " α" : "") + '</b><span>' + gbFmt(t) + ' GB</span></div><div class="dn">' + dens.map(function(d){ return '<i class="' + (t > 0 && isLow(s, d) ? "low" : "") + '">' + gbImg(s, d) + '<span>' + esc(d) + ' <b>' + (s.counts[d] || 0) + '</b></span></i>'; }).join("") + '</div></div>';
+      return '<div class="ser" data-s="' + esc(s.id) + '"><div class="sh"><b>' + esc(s.name) + (s.alpha ? " α" : "") + '</b><span>' + gbAmt(t) + '</span></div><div class="dn">' + dens.map(function(d){ return '<i class="' + (t > 0 && isLow(s, d) ? "low" : "") + '">' + gbImg(s, d) + '<span>' + esc(d) + ' <b>' + (s.counts[d] || 0) + '</b></span></i>'; }).join("") + '</div></div>';
     }).join("") +
     '<div class="note"><b>Red = below your minimum.</b> Every exchange updates the counts. Tap a series to restock or fix a count. Add Alpha printings as their own series with +.</div>';
   el.querySelectorAll("[data-s]").forEach(function(c){ c.onclick = function(){ editSeries(c.dataset.s); }; });
@@ -872,7 +876,7 @@ function importOld(){
   var done = D.settings.oldImported;
   openSheet(head("Import from old app") +
     '<div class="note">These are the counts from your old app (July). Importing <b>replaces</b> the count for each size listed here. Sizes and series not listed stay as they are.' + (done ? '<br><b style="color:#e66">You already imported once on ' + esc(done) + '.</b>' : '') + '</div>' +
-    OLD_STOCK.map(function(x){ return '<div class="ser"><div class="sh"><b>' + esc(x[1]) + '</b><span>' + gbFmt(Object.keys(x[3]).reduce(function(a,d){ return a + dval(d)*x[3][d]; },0)) + ' GB</span></div><div class="dn">' + Object.keys(x[3]).sort(function(a, b){ return dval(a) - dval(b); }).map(function(d){ return '<i>' + esc(d) + ' <b>' + x[3][d] + '</b></i>'; }).join("") + '</div></div>'; }).join("") +
+    OLD_STOCK.map(function(x){ return '<div class="ser"><div class="sh"><b>' + esc(x[1]) + '</b><span>' + gbAmt(Object.keys(x[3]).reduce(function(a,d){ return a + dval(d)*x[3][d]; },0)) + '</span></div><div class="dn">' + Object.keys(x[3]).sort(function(a, b){ return dval(a) - dval(b); }).map(function(d){ return '<i>' + esc(d) + ' <b>' + x[3][d] + '</b></i>'; }).join("") + '</div></div>'; }).join("") +
     '<div class="note">After importing, fix anything that changed since July, and add Nevada 2026 and California.</div>' +
     '<div class="btns"><button class="btn solid" id="impGo">Import counts</button></div>');
   document.getElementById("impGo").onclick = function(){
