@@ -525,6 +525,8 @@
   .sr-slip{white-space:pre-wrap;border:2px dashed var(--border);border-radius:12px;padding:12px;font:14px/1.5 inherit;background:var(--card);color:var(--text);margin:0}
   .sr-btns{display:flex;gap:8px;margin:8px 0 16px}.sr-btns .btn{flex:1;text-align:center;text-decoration:none}
   .sr-showbtn{display:block;width:100%;margin:-4px 0 14px}
+  .sr-remindbtn{display:block;text-align:center;text-decoration:none;margin:10px 0 4px}
+  #srCloseScript .sr-remindnote{color:inherit;opacity:.75}
   .sr-full{position:fixed;inset:0;z-index:100000;background:#3a0d18;color:#fff;overflow:auto;padding:calc(56px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center}
   .sr-full[hidden]{display:none}
   .sr-full.sunrun{background:#0b0d22}
@@ -1872,7 +1874,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             <label class="step"><input type="checkbox"><div><span class="tag">3 &middot; Decision makers</span><p>&ldquo;Who else is on the title or the trust? Anyone else you decide big things with? Will everyone be there?&rdquo;</p></div></label>
             <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; Conflicts</span><p>&ldquo;Anything going on that day? Work, kids, a late shift? What's a good backup time?&rdquo;</p></div></label>
             <label class="step"><input type="checkbox"><div><span class="tag">5 &middot; Set the stage</span><p>&ldquo;<b class="sr-who">Kyle Hara</b> and I will be here <b class="s-when">___</b>. About 45 minutes at the kitchen table. Have your SDG&amp;E bill or app ready.&rdquo;</p></div></label>
-            <label class="step"><input type="checkbox"><div><span class="tag">6 &middot; Confirm</span><p>&ldquo;So we're good for <b class="s-when">___</b> with you and <b class="s-spouse">___</b>?&rdquo; Wait for yes. &ldquo;I'm texting you a reminder now&hellip; did it come through?&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">6 &middot; Confirm</span><p>&ldquo;So we're good for <b class="s-when">___</b> with you and <b class="s-spouse">___</b>?&rdquo; Wait for yes. &ldquo;I'm texting you a reminder now&hellip; did it come through?&rdquo;</p>
+              <a class="btn btn-primary sr-remindbtn" id="sr_remind_btn" href="sms:">&#128172; Text reminder to homeowner</a>
+              <div class="sr-note sr-remindnote" id="sr_remind_note"></div></div></label>
           </details>
         </div>
         <details class="script nsr" id="infoScript" open>
@@ -5109,7 +5113,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
-<script src="sunrun-mode.js?v=8"></script>
+<script src="sunrun-mode.js?v=9"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">
   <div class="wl-wrap">

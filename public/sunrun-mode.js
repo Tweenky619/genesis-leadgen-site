@@ -164,12 +164,36 @@
     add("Heat", g);
     return L.join("\n");
   }
+  function shortWhen(){
+    var d = v("f_appt_date"), t = v("f_appt_time"); if (!d) return "";
+    var p = d.split("-").map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
+    return dt.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + (t ? " at " + t : "");
+  }
+  function reminderText(){
+    var first = v("f_first_name") || "there", sp = v("f_spouse");
+    var who = isSR() ? rname() + " (Sunrun Energy Consultant)" : rname();
+    var co = isSR() ? "Sunrun" : "Goldenbee MALAJ Home Connector";
+    return "Hi " + first + ", it's Arturo with " + co + ". Reminder: " + who + " and I will see you" + (sp ? " and " + sp : "") +
+      " on " + shortWhen() + " at " + v("f_address") + ".\n\nIt takes about 45 minutes. Please have your SDG&E bill or app login ready.\n\nIf anything changes, just text me here. Thanks!";
+  }
+  function remindMissing(){ return [!v("f_phone") && "cell phone", !v("f_appt_date") && "date", !v("f_appt_time") && "time", !v("f_address") && "address"].filter(Boolean); }
+  function updRemind(){
+    var a = $("sr_remind_btn"); if (!a) return;
+    a.href = "sms:" + v("f_phone").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(reminderText());
+  }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("#sr_remind_btn"); if (!a) return;
+    var m = remindMissing();
+    if (m.length){ e.preventDefault(); $("sr_remind_note").textContent = "Fill in the " + m.join(", ") + " first."; return; }
+    updRemind(); $("sr_remind_note").textContent = "Opened in Messages. Ask: \"Did it come through?\" Then check Reminder verified.";
+  });
   function missing(){ return !names() || !v("f_address") || !v("f_appt_date") || !v("f_appt_time") || !v("sr_own"); }
 
   function render(){
     if (!isOn()) return;
     var g = grade(); snapshot(g);
     var t = slip(g); $("sr_slip").textContent = t;
+    updRemind();
     $("sr_sms").href = "sms:" + v("sr_rnum").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
     Array.prototype.forEach.call(document.querySelectorAll(".sr-who"), function(el){ el.textContent = rname(); });
     Array.prototype.forEach.call(document.querySelectorAll(".sr-slots"), function(el){ el.textContent = v("sr_slots") || "12, 2 or 3:30"; });
