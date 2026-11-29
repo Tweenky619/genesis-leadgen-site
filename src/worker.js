@@ -202,11 +202,14 @@ export default {
           body: JSON.stringify({ model: env.SCAN_MODEL || "claude-sonnet-5-5", max_tokens: 600, messages: [{ role: "user", content }] })
         });
       } catch (e) { return J({ error: "upstream" }, 502); }
-      if (!r.ok) return J({ error: "upstream", status: r.status }, 502);
+      if (!r.ok) {
+        let detail = ""; try { const ej = await r.json(); detail = (ej && ej.error && (ej.error.message || ej.error.type)) || ""; } catch (e) {}
+        return J({ error: "upstream", status: r.status, detail: String(detail).slice(0, 240) }, 502);
+      }
       const out = await r.json().catch(() => null);
       const text = out && Array.isArray(out.content) ? out.content.filter(b => b.type === "text").map(b => b.text).join("") : "";
       const m = text.match(/\{[\s\S]*\}/);
-      if (!m) return J({ error: "unreadable" }, 422);
+      if (!m) return J({ error: "unreadable", detail: text.slice(0, 160) }, 422);
       let data; try { data = JSON.parse(m[0]); } catch (e) { return J({ error: "unreadable" }, 422); }
       const keep = ["ev_rate","likely_ac","medical_baseline","kwh_this_month","highest_month_kwh","highest_month","yoy_change_pct","electric_charges_usd","care","provider","has_solar","nem_true_up","nem_ytd_balance_usd","on_peak_share","max_demand_kw"];
       const clean = {}; keep.forEach(k => { if (k in data) clean[k] = data[k]; });
