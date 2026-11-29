@@ -3,7 +3,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   if (!$("srPanel")) return;
-  var MODE_K = "wl_sr_mode", RT_K = "wl_sr_rtype", RN_K = "wl_sr_rname", NUM_K = "wl_sr_rnum";
+  var MODE_K = "wl_sr_mode", RT_K = "wl_sr_rtype", RN_K = "wl_sr_rname", NUM_K = "wl_sr_rnum"; var SLOT_K = "wl_sr_slots";
   var TXT = ["sr_rname","sr_rnum","sr_kwh","sr_bill","sr_highkwh","sr_highmonth","sr_yoy","sr_demand","sr_nembal","sr_nemtrue","sr_why","sr_objections","sr_conflicts"];
   var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider"];
   var CHK = ["sr_solar","sr_care","sr_medical","sr_pool","sr_ac","sr_ev","sr_senior","sr_allowners","sr_conf","sr_remind","sr_bills"];
@@ -30,7 +30,7 @@
   // ---- recipient ----
   function isSR(){ return v("sr_rtype") !== "hc"; }
   function rname(){ return v("sr_rname") || (isSR() ? "Kyle Hara" : "your contractor"); }
-  function prefs(){ $("sr_rtype").value = get(RT_K, "sunrun"); $("sr_rname").value = get(RN_K, "Kyle Hara"); $("sr_rnum").value = get(NUM_K, ""); }
+  function prefs(){ $("sr_rtype").value = get(RT_K, "sunrun"); $("sr_rname").value = get(RN_K, "Kyle Hara"); $("sr_rnum").value = get(NUM_K, ""); $("sr_slots").value = get(SLOT_K, "12, 2 or 3:30"); }
 
   // ---- read the main form ----
   function names(){
@@ -172,10 +172,11 @@
     var t = slip(g); $("sr_slip").textContent = t;
     $("sr_sms").href = "sms:" + v("sr_rnum").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
     Array.prototype.forEach.call(document.querySelectorAll(".sr-who"), function(el){ el.textContent = rname(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".sr-slots"), function(el){ el.textContent = v("sr_slots") || "12, 2 or 3:30"; });
   }
   $("leadForm").addEventListener("input", render);
   $("leadForm").addEventListener("change", render);
-  ["sr_rtype","sr_rname","sr_rnum"].forEach(function(id){ $(id).addEventListener("change", function(){ put(RT_K, v("sr_rtype")); put(RN_K, v("sr_rname")); put(NUM_K, v("sr_rnum")); }); });
+  ["sr_rtype","sr_rname","sr_rnum","sr_slots"].forEach(function(id){ $(id).addEventListener("change", function(){ put(RT_K, v("sr_rtype")); put(RN_K, v("sr_rname")); put(NUM_K, v("sr_rnum")); put(SLOT_K, v("sr_slots")); }); });
 
   function showFull(){
     var src = $("sr_snap"), body = $("sr_full_body");

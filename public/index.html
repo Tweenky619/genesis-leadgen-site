@@ -1788,7 +1788,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         <details class="script hc-only srm-only" id="srOpenScript" open>
           <summary>Sunrun opener <span class="opt">(at the door)</span></summary>
           <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; Opener</span>
-            <p>&ldquo;Hey, how&rsquo;s it going? I&rsquo;m <b>Art</b> with Sunrun, I&rsquo;ll be quick. We&rsquo;ve been helping a lot of homes in the neighborhood with batteries and SDG&amp;E bills. Did any of your neighbors mention us?&rdquo;</p></div></label>
+            <p>&ldquo;Hey, how&rsquo;s it going? I&rsquo;m with <b>Sunrun</b>, I&rsquo;ll be quick. We&rsquo;ve been helping a lot of homes in the neighborhood with batteries and SDG&amp;E bills. Did any of your neighbors mention us?&rdquo;</p></div></label>
           <label class="step"><input type="checkbox"><div><span class="tag">2 &middot; Qualify</span>
             <p>&ldquo;How long have you <b>owned</b> the place?&rdquo; <span class="why">(If they rent, they&rsquo;ll tell you.)</span></p>
             <p>&ldquo;And do you already have solar, or is it all SDG&amp;E right now?&rdquo;</p></div></label>
@@ -1865,6 +1865,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <div class="sr-full" id="sr_full" hidden><button type="button" class="sr-full-x" id="sr_full_x" aria-label="Close">&times;</button><img id="sr_full_logo" alt=""><div class="sr-full-body" id="sr_full_body"></div><button type="button" class="sr-full-done" id="sr_full_done">Done</button></div>
           <div class="sr-note">Then bridge: &ldquo;I don&rsquo;t run the numbers at the door. That&rsquo;s <b class="sr-who">Kyle Hara</b>, my energy consultant. He shows you whether the home even qualifies. Some homes don&rsquo;t.&rdquo;</div>
 
+          <details class="script" id="srCloseScript" open>
+            <summary>Sunrun close <span class="opt">(right after the snapshot)</span></summary>
+            <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; Close</span><p>&ldquo;<b class="sr-who">Kyle Hara</b> has <b class="sr-slots">12, 2 or 3:30</b> open. Which works best for you?&rdquo;</p><p class="why">Set the appointment date and time below.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">2 &middot; Name</span><p>&ldquo;Perfect. My name is <b>Arturo</b>, and yours? &hellip; How do you spell your last name? Best number for you?&rdquo; Read the address back.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">3 &middot; Decision makers</span><p>&ldquo;Who else is on the title or the trust? Anyone else you decide big things with? Will everyone be there?&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; Conflicts</span><p>&ldquo;Anything going on that day? Work, kids, a late shift? What's a good backup time?&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">5 &middot; Set the stage</span><p>&ldquo;<b class="sr-who">Kyle Hara</b> and I will be here <b class="s-when">___</b>. About 45 minutes at the kitchen table. Have your SDG&amp;E bill or app ready.&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">6 &middot; Confirm</span><p>&ldquo;So we're good for <b class="s-when">___</b> with you and <b class="s-spouse">___</b>?&rdquo; Wait for yes. &ldquo;I'm texting you a reminder now&hellip; did it come through?&rdquo;</p></div></label>
+          </details>
         </div>
         <details class="script nsr" id="infoScript" open>
           <summary>Info script <span class="opt">(fill out the lead sheet)</span></summary>
@@ -1983,6 +1992,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             <div class="field"><label>Their name</label><input type="text" id="sr_rname" placeholder="Kyle Hara"></div>
           </div>
           <div class="field"><label>Their number <span class="opt">(saved on this phone)</span></label><input type="tel" id="sr_rnum" inputmode="tel"></div>
+          <div class="field"><label>Their open times <span class="opt">(saved, shows in the close)</span></label><input type="text" id="sr_slots" placeholder="12, 2 or 3:30"></div>
           <div class="field"><label>Who you're talking to</label><select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
             <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
 
@@ -2004,14 +2014,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <div class="sr-note">Everything goes except the homeowner's phone and email.</div>
           <div class="sr-btns"><button type="button" class="btn btn-primary" id="sr_copy">Copy for recipient</button><a class="btn btn-secondary" id="sr_sms" href="sms:">Text recipient</a></div>
 
-          <details class="script" id="srCloseScript" open>
-            <summary>Sunrun close <span class="opt">(after they pick a time)</span></summary>
-            <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; Double-check</span><p>&ldquo;Your full name, and how do you spell it? Best number for you?&rdquo; Read the address back.</p></div></label>
-            <label class="step"><input type="checkbox"><div><span class="tag">2 &middot; Decision makers</span><p>&ldquo;Who else is on the title or the trust? Anyone else you decide big things with? Will everyone be there?&rdquo;</p></div></label>
-            <label class="step"><input type="checkbox"><div><span class="tag">3 &middot; Conflicts</span><p>&ldquo;Anything going on that day? Work, kids, a late shift? What's a good backup time?&rdquo;</p></div></label>
-            <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; Set the stage</span><p>&ldquo;<b class="sr-who">Kyle Hara</b> and I will be here <b class="s-when">tomorrow at ___</b>. About 45 minutes at the kitchen table. Have your SDG&amp;E bill or app ready.&rdquo;</p></div></label>
-            <label class="step"><input type="checkbox"><div><span class="tag">5 &middot; Confirm</span><p>&ldquo;So we're good for <b class="s-when">___</b> with you and <b class="s-spouse">___</b>?&rdquo; Wait for yes. &ldquo;I'm texting you a reminder now&hellip; did it come through?&rdquo;</p></div></label>
-          </details>
+
         </div>
 
         <details class="script nsr" id="closeScript" open>
@@ -5106,7 +5109,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
-<script src="sunrun-mode.js?v=7"></script>
+<script src="sunrun-mode.js?v=8"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">
   <div class="wl-wrap">
