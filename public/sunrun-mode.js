@@ -196,6 +196,8 @@
     updRemind();
     $("sr_sms").href = "sms:" + v("sr_rnum").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(t);
     Array.prototype.forEach.call(document.querySelectorAll(".sr-who"), function(el){ el.textContent = rname(); });
+    var sum = $("sr_sendto_sum"); if (sum) sum.textContent = rname() + (isSR() ? " (Sunrun)" : " (Home Connector)");
+    Array.prototype.forEach.call(document.querySelectorAll(".sr-recip"), function(el){ el.textContent = rname(); });
     Array.prototype.forEach.call(document.querySelectorAll(".sr-slots"), function(el){ el.textContent = v("sr_slots") || "12, 2 or 3:30"; });
   }
   $("leadForm").addEventListener("input", render);

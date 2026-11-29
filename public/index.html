@@ -525,6 +525,13 @@
   .sr-slip{white-space:pre-wrap;border:2px dashed var(--border);border-radius:12px;padding:12px;font:14px/1.5 inherit;background:var(--card);color:var(--text);margin:0}
   .sr-btns{display:flex;gap:8px;margin:8px 0 16px}.sr-btns .btn{flex:1;text-align:center;text-decoration:none}
   .sr-showbtn{display:block;width:100%;margin:-4px 0 14px}
+  .sr-settings{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card);color:var(--text)}
+  .sr-settings summary{font-weight:700;cursor:pointer}
+  .sr-settings[open] summary{margin-bottom:8px}
+  html.lg-mine:not(.dark) #srPanel .sr-settings label{color:var(--text)!important}
+  .sr-why summary{font-size:13px;font-weight:700;opacity:.75;cursor:pointer;margin-top:4px}
+  .sr-prev{margin:0 0 8px}.sr-prev summary{font-weight:700;cursor:pointer;margin-bottom:8px}
+  html.lg-mine:not(.dark) #srPanel .sr-prev summary{color:#f4eef0}
   .sr-remindbtn{display:block;text-align:center;text-decoration:none;margin:10px 0 4px}
   #srCloseScript .sr-remindnote{color:inherit;opacity:.75}
   .sr-full{position:fixed;inset:0;z-index:100000;background:#3a0d18;color:#fff;overflow:auto;padding:calc(56px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center}
@@ -1990,12 +1997,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 
         <div class="hc-only srm-only" id="srPanel">
           <div class="form-section-title">&#9728;&#65039; Sunrun lead sheet</div>
+          <details class="sr-settings" id="sr_settings">
+            <summary>&#9881;&#65039; Send to: <b id="sr_sendto_sum">Kyle Hara</b> <span class="opt">(tap to change)</span></summary>
           <div class="row2">
             <div class="field"><label>Who gets this lead</label><select id="sr_rtype"><option value="sunrun">Sunrun Energy Consultant</option><option value="hc">Other contractor or rep (Home Connector)</option></select></div>
             <div class="field"><label>Their name</label><input type="text" id="sr_rname" placeholder="Kyle Hara"></div>
           </div>
           <div class="field"><label>Their number <span class="opt">(saved on this phone)</span></label><input type="tel" id="sr_rnum" inputmode="tel"></div>
           <div class="field"><label>Their open times <span class="opt">(saved, shows in the close)</span></label><input type="text" id="sr_slots" placeholder="12, 2 or 3:30"></div>
+          </details>
           <div class="field"><label>Who you're talking to</label><select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
             <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
 
@@ -2009,11 +2019,10 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <div class="field"><label>Why they booked (their words)</label><input type="text" id="sr_why"></div>
           <div class="field"><label>Objections / past experiences</label><input type="text" id="sr_objections"></div>
 
-          <div class="sr-heat" id="sr_heatbox"><div class="sr-hl">Heat (auto-graded)</div><div class="sr-hv" id="sr_heatval">&mdash;</div><ul id="sr_heatwhy"></ul></div>
+          <div class="sr-heat" id="sr_heatbox"><div class="sr-hl">Heat (auto-graded)</div><div class="sr-hv" id="sr_heatval">&mdash;</div><details class="sr-why"><summary>Why</summary><ul id="sr_heatwhy"></ul></details></div>
 
-          <div class="form-section-title">Slip for recipient</div>
-          <pre class="sr-slip" id="sr_slip"></pre>
-          <div class="sr-note">Everything goes except the homeowner's phone and email.</div>
+          <div class="form-section-title">Send to <span class="sr-recip">Kyle Hara</span></div>
+          <details class="sr-prev"><summary>Preview what they get</summary><pre class="sr-slip" id="sr_slip"></pre><div class="sr-note">Everything goes except the homeowner's phone and email.</div></details>
           <div class="sr-btns"><button type="button" class="btn btn-primary" id="sr_copy">Copy for recipient</button><a class="btn btn-secondary" id="sr_sms" href="sms:">Text recipient</a></div>
 
 
@@ -5111,7 +5120,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
-<script src="sunrun-mode.js?v=16"></script>
+<script src="sunrun-mode.js?v=17"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">
   <div class="wl-wrap">
