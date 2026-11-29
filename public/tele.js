@@ -406,6 +406,7 @@
       (function(){ var sl = srcLead(cur); return mapsHtml(cur.address, [cur.city, cur.zip].filter(Boolean).join(" "), sl && sl.lat, sl && sl.lng) + notesHtml(sl); })() +
       (srcLead(cur) ? '<div class="tm-sub">Met at the door ' + ageDays(srcLead(cur)) + ' days ago</div>' : '') +
       '<div class="tm-sub">Tries: ' + (cur.tries || 0) + (cur.notes ? ' · ' + esc(cur.notes) : '') + '</div>' +
+      histHtml(cur) +
       (hours ? '<a class="tm-call" id="tmCall" href="tel:+1' + digits(cur.phone) + '">📞 Call ' + esc(fmtPh(cur.phone)) + '</a>'
              : '<div class="tm-call off">🌙 Outside calling hours (8 AM – 9 PM)</div>') +
       '<div class="tm-timer" id="tmTimer"></div>' +
@@ -518,6 +519,21 @@
       '<button type="button" class="tm-go" id="tmOne">Add number</button><div id="tmMsg" class="tm-help"></div></div>';
   }
 
+  // call history: every time this number was called (across campaigns), when, and whether you reached them (preview until approved)
+  function histOn(){ try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
+  function histHtml(c){
+    if (!histOn() || !c) return "";
+    var ph = digits(c.phone).slice(-10), rows = [];
+    list.forEach(function(x){ if (x === c || (ph && digits(x.phone).slice(-10) === ph)) (x.hist || []).forEach(function(h){ if (OUT[h.o]) rows.push(h); }); });
+    var seen = {}; rows = rows.filter(function(h){ var k = h.ts + h.o; if (seen[k]) return false; seen[k] = 1; return true; }).sort(function(a, b){ return b.ts - a.ts; });
+    if (!rows.length) return '<div class="tm-hist"><div class="tm-hh">\ud83d\udcde Call history</div><div class="tm-hr" style="color:#6b7570">Not called yet</div></div>';
+    var reached = rows.filter(function(h){ return OUT[h.o].contact; }).length;
+    return '<details class="tm-hist"' + (rows.length <= 4 ? ' open' : '') + '><summary class="tm-hh">\ud83d\udcde Call history \u2014 ' + rows.length + ' call' + (rows.length > 1 ? 's' : '') + ' \u00b7 ' + reached + ' reached</summary>' +
+      rows.map(function(h){ var ok = OUT[h.o].contact, d = new Date(h.ts);
+        return '<div class="tm-hr"><span class="tm-hb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '\u2705 Contacted' : '\u274c Not reached') + '</span>' +
+          '<span class="tm-ht">' + d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric" }) + ' \u00b7 ' + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + '</span>' +
+          '<span class="tm-ho">' + esc(OUT[h.o].t) + (h.note && h.o !== "cb" ? ' \u2014 ' + esc(h.note) : '') + '</span></div>'; }).join("") + '</details>';
+  }
   // ---------- outcomes ----------
   function record(o, extra){
     var c = cur; if (!c) return;
@@ -765,6 +781,12 @@
     ".tm-stats b{display:block;font-size:18px;color:var(--brand)}.tm-stats span{font-size:10.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase}" +
     ".tm-tabs{display:flex;gap:6px;margin-bottom:12px}.tm-tabs button{flex:1;padding:10px 2px;white-space:nowrap;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:14px;color:var(--text)}.tm-tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}" +
     ".tm-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}.tm-empty{text-align:center}.tm-name{font-size:22px;font-weight:800}.tm-sub{color:var(--text-muted);font-size:14px;margin-top:2px}" +
+    ".tm-hist{background:#f6f7f9;border-radius:10px;padding:8px 10px;margin:6px 0 10px}" +
+    ".tm-hh{font-weight:800;font-size:13px;color:#152535;cursor:pointer}" +
+    ".tm-hr{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid #e6e8ec}" +
+    ".tm-hist .tm-hr:first-of-type{border-top:0}" +
+    ".tm-hb{font-weight:800;border-radius:6px;padding:2px 6px;font-size:11.5px}.tm-hb.ok{background:#e3f4ea;color:#0b6b3a}.tm-hb.no{background:#fbe9e7;color:#a8321f}" +
+    ".tm-ht{font-weight:700;color:#152535}.tm-ho{color:#4a5560}" +
     ".tm-flag{background:#fff4e0;color:#8a5a00;font-weight:800;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:13px}" +
     ".tm-call{display:block;text-align:center;text-decoration:none;margin:12px 0 4px;padding:16px;border-radius:12px;background:#0b6b3a;color:#fff;font-weight:800;font-size:19px}.tm-call.off{background:#e9edf2;color:#6b7570;font-size:15px}" +
     ".tm-timer{text-align:center;font-weight:800;color:var(--text-muted);min-height:18px}.tm-lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin:12px 0 6px}" +
