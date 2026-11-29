@@ -200,9 +200,11 @@
       if (["SDG&E only","San Diego Community Power","Clean Energy Alliance"].indexOf(d.provider) > -1) $("sr_provider").value = d.provider;
       if (typeof d.care === "boolean") $("sr_care").checked = d.care;
       if (d.medical_baseline === true) $("sr_medical").checked = true;
+      if (d.ev_rate === true) $("sr_ev").checked = true;
+      var hint = (d.likely_ac === true && !$("sr_ac").checked) ? " Summer usage spikes: likely AC, ask them." : "";
       if (typeof d.has_solar === "boolean") $("sr_solar").checked = d.has_solar;
       render();
-      note("Filled in from the bill. Check the numbers against it.");
+      note("Filled in from the bill. Check the numbers against it." + hint);
     }).catch(function(){ note("Couldn't reach the scanner. Fill in by hand."); });
   }
   $("sr_photo").addEventListener("change", onFiles);
