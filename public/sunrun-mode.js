@@ -174,7 +174,7 @@
     var who = isSR() ? rname() + " (Sunrun Energy Consultant)" : rname();
     var co = isSR() ? "Sunrun" : "Goldenbee MALAJ Home Connector";
     return "Hi " + first + ", it's Arturo with " + co + ". Reminder: " + who + " and I will see you" + (sp ? " and " + sp : "") +
-      " on " + shortWhen() + " at " + v("f_address") + ".\n\nIt takes about 45 minutes. Please have your SDG&E bill or app login ready.\n\nIf anything changes, just text me here. Thanks!";
+      " on " + shortWhen() + " at " + v("f_address") + ".\n\nIt takes about 45 minutes. Please have your SDG&E bill or app login ready. Also, shoes on or off in your home? Just let me know.\n\nIf anything changes, just text me here. Thanks!";
   }
   function remindMissing(){ return [!v("f_phone") && "cell phone", !v("f_appt_date") && "date", !v("f_appt_time") && "time", !v("f_address") && "address"].filter(Boolean); }
   function updRemind(){
