@@ -166,7 +166,7 @@
   }
   function billReqText(){
     var first = v("f_first_name"), co = isSR() ? "Sunrun" : "Goldenbee MALAJ Home Connector";
-    return "Hi" + (first ? " " + first : "") + ", it's Arturo with " + co + ". When you get a chance, can you text me a screenshot or photo of your latest SDG&E bill (the page with the usage chart), or email the PDF to " + (isSR() ? "arturodmora@sunrun.com" : "arturodmora@goldenbeemalaj.com") + "?\n\n" +
+    return "Hi" + (first ? " " + first : "") + ", it's Arturo with " + co + ". When you get a chance, can you text me a screenshot or photo of your latest SDG&E bill (the page with the usage chart), or email the PDF to " + (isSR() ? "arturo.delgadomora@sunrun.com" : "arturodmora@goldenbeemalaj.com") + "?\n\n" +
       "I'll look at your energy usage so " + rname() + " has your real numbers and sizes everything right, so nobody wastes your time. Thanks!";
   }
   function updBillReq(){ var a = $("sr_billreq"); if (a) a.href = "sms:" + v("f_phone").replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(billReqText()); }
