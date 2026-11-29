@@ -5,7 +5,7 @@
   if (!$("srPanel")) return;
   var MODE_K = "wl_sr_mode", RT_K = "wl_sr_rtype", RN_K = "wl_sr_rname", NUM_K = "wl_sr_rnum"; var SLOT_K = "wl_sr_slots";
   var TXT = ["sr_rname","sr_rnum","sr_kwh","sr_bill","sr_highkwh","sr_highmonth","sr_yoy","sr_demand","sr_nembal","sr_nemtrue","sr_why","sr_objections","sr_conflicts"];
-  var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider"];
+  var SEL = ["sr_rtype","sr_own","sr_onpeak","sr_provider","sr_shoes"];
   var CHK = ["sr_solar","sr_care","sr_medical","sr_pool","sr_ac","sr_ev","sr_senior","sr_allowners","sr_conf","sr_remind","sr_bills"];
   function get(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
   function put(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34,10 +34,12 @@
 
   // ---- read the main form ----
   function names(){
-    var n = [v("f_first_name"), v("f_last_name")].filter(Boolean).join(" ");
-    var sp = v("f_spouse");
+    var f = v("f_first_name"), l = v("f_last_name"), sp = v("f_spouse");
     var extra = Array.prototype.map.call(document.querySelectorAll("#dmExtra input[type=text]"), function(i){ return i.value.trim(); }).filter(Boolean);
-    return [n].concat(sp ? [sp] : [], extra).filter(Boolean).join(" & ");
+    var main;
+    if (sp && !/\s/.test(sp)) main = [f, "&", sp, l].filter(Boolean).join(" ");
+    else main = [[f, l].filter(Boolean).join(" "), sp].filter(Boolean).join(" & ");
+    return [main].concat(extra).filter(Boolean).join(", ");
   }
   function when(){
     var d = v("f_appt_date"), t = v("f_appt_time"); if (!d) return "";
@@ -145,6 +147,7 @@
     var conf = [c("sr_conf") && "time confirmed verbally", c("sr_allowners") && "all owners attending", c("sr_remind") && "reminder texted and verified"].filter(Boolean);
     if (conf.length) L.push("Confirmed: " + conf.join(", "));
     add("Conflicts / backup", v("sr_conflicts"));
+    add("Shoes", v("sr_shoes"));
     if (v("sr_bill")) L.push("Electric bill: $" + v("sr_bill") + "/mo");
     if (v("sr_kwh")) L.push("Usage: " + v("sr_kwh") + " kWh/mo" + (c("sr_solar") ? " (net, has solar)" : ""));
     if (v("sr_highkwh")) L.push("Highest month: " + v("sr_highkwh") + " kWh" + (v("sr_highmonth") ? " (" + v("sr_highmonth") + ")" : ""));
