@@ -499,6 +499,31 @@
 
   .yesno-group{display:flex;gap:8px;}
   .hc-only{display:none;}
+  html:not(.srm) .srm-only{display:none!important;}
+  html.srm .nsr{display:none!important;}
+  .srm-bar{display:none;gap:8px;margin:0 0 14px}
+  html.solar-on .srm-bar{display:flex}
+  .srm-btn{flex:1;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:9px 10px;font-size:14px;font-weight:700}
+  html:not(.srm) .srm-btn[data-srmode="hc"],html.srm .srm-btn[data-srmode="sunrun"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  html.lg-mine:not(.dark) .srm-btn{background:transparent;color:#f4eef0;border-color:rgba(244,238,240,.55)}
+  html.lg-mine:not(.dark):not(.srm) .srm-btn[data-srmode="hc"],html.lg-mine.srm:not(.dark) .srm-btn[data-srmode="sunrun"]{background:#f4eef0;color:#3a0d18;border-color:#f4eef0}
+  .sr-note{font-size:13px;opacity:.8;margin:4px 0 10px}
+  .sr-scan{display:block;text-align:center;margin:4px 0 6px}
+  .sr-checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+  .sr-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;background:var(--card);color:var(--text)!important}
+  .sr-checks input{width:auto;margin:0}
+  html.lg-mine:not(.dark) #srPanel .sr-checks label{color:#2a0a12!important;background:#f4eef0}
+  html.lg-mine:not(.dark) #srPanel .sr-note{color:#f4eef0}
+  .sr-heat{border:2px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0 16px;background:var(--card);color:var(--text)}
+  .sr-heat .sr-hl{font-size:12px;opacity:.75;font-weight:600}.sr-heat .sr-hv{font-size:26px;font-weight:800}
+  .sr-heat ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+  .sr-heat.hot{border-color:#c0392b}.sr-heat.hot .sr-hv{color:#c0392b}
+  .sr-heat.warm{border-color:#c98a10}.sr-heat.warm .sr-hv{color:#c98a10}
+  .sr-heat.cool{border-color:#2f6fb5}.sr-heat.cool .sr-hv{color:#2f6fb5}
+  .sr-snap{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--card);color:var(--text)}
+  .sr-snap h4{margin:0 0 8px;font-size:17px}.sr-snap ul{margin:0;padding-left:18px}.sr-snap li{margin:6px 0}.sr-snap .b{margin-top:10px;font-weight:700}
+  .sr-slip{white-space:pre-wrap;border:2px dashed var(--border);border-radius:12px;padding:12px;font:14px/1.5 inherit;background:var(--card);color:var(--text);margin:0}
+  .sr-btns{display:flex;gap:8px;margin:8px 0 16px}.sr-btns .btn{flex:1;text-align:center;text-decoration:none}
   /* Home Connector: bottom tabs instead of the filter row */
   .hc-nav,.hc-view{display:none;}
   html.wl-mine #tabs{display:none!important;}
@@ -1735,6 +1760,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       <div class="back-row" id="cancelFormBtn">&larr; Cancel</div>
       <form id="leadForm">
         <div class="form-section-title">Rep: Arturo Delgado Mora</div>
+        <div class="hc-only srm-bar"><button type="button" class="srm-btn" data-srmode="hc">Home Connector</button><button type="button" class="srm-btn" data-srmode="sunrun">&#9728;&#65039; Sunrun mode</button></div>
         <details class="script" id="infoScript" open>
           <summary>Info script <span class="opt">(fill out the lead sheet)</span></summary>
           <div class="fs-bar"><span>Text size</span><button type="button" data-fs="-1" aria-label="Smaller text">A&minus;</button><button type="button" data-fs="1" aria-label="Bigger text">A+</button></div>
@@ -1786,8 +1812,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           </div>
         </div>
 
-        <div class="form-section-title">Core Products</div>
-        <div class="field">
+        <div class="form-section-title nsr">Core Products</div>
+        <div class="field nsr">
           <div class="interest-group" id="interestGroup">
             <label class="interest-toggle"><input type="checkbox" class="f_interest" value="Roof">Roof</label>
             <label class="interest-toggle"><input type="checkbox" class="f_interest" value="Fascia/Trim Boards">Fascia/Trim Boards</label>
@@ -1800,8 +1826,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <div id="projNotes"></div>
         </div>
 
-        <div class="form-section-title">Photos of concern areas <span class="opt">(cracks, roof, trim, paint)</span></div>
-        <div class="field">
+        <div class="form-section-title nsr">Photos of concern areas <span class="opt">(cracks, roof, trim, paint)</span></div>
+        <div class="field nsr">
           <div class="photo-grid" id="formPhotos"></div>
           <div class="photo-btns">
             <label class="photo-add">
@@ -1845,7 +1871,83 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           <textarea id="f_notes" placeholder="Comments, notes, or concerns..."></textarea>
         </div>
 
-        <details class="script" id="closeScript" open>
+        <div class="hc-only srm-only" id="srPanel">
+          <div class="form-section-title">&#9728;&#65039; Sunrun lead sheet</div>
+          <div class="row2">
+            <div class="field"><label>Who gets this lead</label><select id="sr_rtype"><option value="sunrun">Sunrun Energy Consultant</option><option value="hc">Other contractor or rep (Home Connector)</option></select></div>
+            <div class="field"><label>Their name</label><input type="text" id="sr_rname" placeholder="Kyle Hara"></div>
+          </div>
+          <div class="field"><label>Their number <span class="opt">(saved on this phone)</span></label><input type="tel" id="sr_rnum" inputmode="tel"></div>
+          <div class="field"><label>Who you're talking to</label><select id="sr_own"><option value=""></option><option>Owner (on title)</option><option>Head of trust (trustee)</option></select>
+            <div class="sr-note">Owners and heads of trust only. Renters and family not on title: don't set it.</div></div>
+
+          <div class="form-section-title">Bill</div>
+          <label class="photo-add sr-scan"><input type="file" id="sr_photo" accept="image/*" capture="environment" multiple hidden><span>&#128247; Scan the bill</span></label>
+          <div class="sr-note">Shoot the Electric Usage History box (page 1) and Summary of Current Charges (page 2). Keep the account number out of the frame. Photos aren't saved.</div>
+          <div class="sr-note" id="sr_scanstatus" role="status"></div>
+          <div class="row2">
+            <div class="field"><label>kWh this month</label><input type="text" id="sr_kwh" inputmode="numeric"></div>
+            <div class="field"><label>Electric charges ($/mo)</label><input type="text" id="sr_bill" inputmode="decimal" placeholder="no gas"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Highest month (kWh)</label><input type="text" id="sr_highkwh" inputmode="numeric"></div>
+            <div class="field"><label>Which month</label><input type="text" id="sr_highmonth" placeholder="Sep"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Vs last year (%)</label><input type="text" id="sr_yoy" inputmode="decimal" placeholder="43 or -10"></div>
+            <div class="field"><label>On-peak 4-9 PM</label><select id="sr_onpeak"><option></option><option>Low</option><option>Medium</option><option>High</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Max demand (kW)</label><input type="text" id="sr_demand" inputmode="decimal"></div>
+            <div class="field"><label>Provider</label><select id="sr_provider"><option></option><option>SDG&amp;E only</option><option>San Diego Community Power</option><option>Clean Energy Alliance</option><option>Not sure</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>NEM balance so far ($)</label><input type="text" id="sr_nembal" inputmode="decimal"></div>
+            <div class="field"><label>NEM true-up date</label><input type="text" id="sr_nemtrue" placeholder="Apr 2, 2027"></div>
+          </div>
+          <div class="sr-checks">
+            <label><input type="checkbox" id="sr_solar"> Has solar</label>
+            <label><input type="checkbox" id="sr_care"> CARE / FERA</label>
+            <label><input type="checkbox" id="sr_medical"> Medical Baseline</label>
+            <label><input type="checkbox" id="sr_pool"> Pool/spa</label>
+            <label><input type="checkbox" id="sr_ac"> Central AC</label>
+            <label><input type="checkbox" id="sr_ev"> EV</label>
+            <label><input type="checkbox" id="sr_senior"> Owner 65+</label>
+          </div>
+          <div class="sr-note">Ask: "Do you get a discount like CARE or FERA?" &middot; "Anyone on Medical Baseline?" &middot; "Can I see your bill for the kWh number?"</div>
+
+          <div class="form-section-title">Commitment</div>
+          <div class="sr-checks">
+            <label><input type="checkbox" id="sr_allowners"> All owners will be there</label>
+            <label><input type="checkbox" id="sr_conf"> Time confirmed verbally</label>
+            <label><input type="checkbox" id="sr_remind"> Reminder texted, they verified it</label>
+            <label><input type="checkbox" id="sr_bills"> Bill ready for the appointment</label>
+          </div>
+          <div class="field"><label>Why they booked (their words)</label><input type="text" id="sr_why"></div>
+          <div class="field"><label>Objections / past experiences</label><input type="text" id="sr_objections"></div>
+          <div class="field"><label>Conflicts / backup time</label><input type="text" id="sr_conflicts"></div>
+
+          <div class="sr-heat" id="sr_heatbox"><div class="sr-hl">Heat (auto-graded)</div><div class="sr-hv" id="sr_heatval">&mdash;</div><ul id="sr_heatwhy"></ul></div>
+
+          <div class="form-section-title">Homeowner snapshot <span class="opt">(turn the phone around)</span></div>
+          <div class="sr-snap" id="sr_snap"></div>
+
+          <div class="form-section-title">Slip for recipient</div>
+          <pre class="sr-slip" id="sr_slip"></pre>
+          <div class="sr-note">Everything goes except the homeowner's phone and email.</div>
+          <div class="sr-btns"><button type="button" class="btn btn-primary" id="sr_copy">Copy for recipient</button><a class="btn btn-secondary" id="sr_sms" href="sms:">Text recipient</a></div>
+
+          <details class="script" id="srCloseScript" open>
+            <summary>Sunrun close <span class="opt">(after they pick a time)</span></summary>
+            <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; Double-check</span><p>&ldquo;Your full name, and how do you spell it? Best number for you?&rdquo; Read the address back.</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">2 &middot; Decision makers</span><p>&ldquo;Who else is on the title or the trust? Anyone else you decide big things with? Will everyone be there?&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">3 &middot; Conflicts</span><p>&ldquo;Anything going on that day? Work, kids, a late shift? What's a good backup time?&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">4 &middot; Set the stage</span><p>&ldquo;<b class="sr-who">Kyle Hara</b> and I will be here <b class="s-when">tomorrow at ___</b>. About 45 minutes at the kitchen table. Have your SDG&amp;E bill or app ready.&rdquo;</p></div></label>
+            <label class="step"><input type="checkbox"><div><span class="tag">5 &middot; Confirm</span><p>&ldquo;So we're good for <b class="s-when">___</b> with you and <b class="s-spouse">___</b>?&rdquo; Wait for yes. &ldquo;I'm texting you a reminder now&hellip; did it come through?&rdquo;</p></div></label>
+          </details>
+        </div>
+
+        <details class="script nsr" id="closeScript" open>
           <summary>Close script <span class="opt">(say it before you leave)</span></summary>
           <div class="fs-bar"><span>Text size</span><button type="button" data-fs="-1" aria-label="Smaller text">A&minus;</button><button type="button" data-fs="1" aria-label="Bigger text">A+</button></div>
           <label class="step"><input type="checkbox"><div><span class="tag">1 &middot; Separate the spouse</span>
@@ -1860,7 +1962,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         </div>
 
 
-        <div class="hc-only" id="solarConsult">
+        <div class="hc-only nsr" id="solarConsult">
           <div class="form-section-title">&#9728;&#65039; Solar consult <span class="opt">(can you consult on solar here?)</span></div>
           <div class="row2">
             <div class="field">
@@ -2631,6 +2733,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     document.getElementById("f_other_project").style.display = "none";
     setProjNotes({});
     buildTimeOptions("");
+    if(window.SR) window.SR.fill(null);
     setTimeout(function(){ updateScript(); if(typeof updateInfoScript === "function"){ updateInfoScript(); } }, 0);
     Array.prototype.forEach.call(document.querySelectorAll(".interest-toggle"), function(el){
       el.classList.remove("active");
@@ -2729,6 +2832,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     document.getElementById("f_solar_panel_count").value = l.solar_panel_count || "";
     document.getElementById("f_sdge_bill").value = l.sdge_bill || "";
     setYesNo("roof_shade", l.roof_shade || ""); setYesNo("solar_consult", l.solar_consult || "");
+    if(window.SR) window.SR.fill(l.sr || null, true);
     setYesNo("roof_leaks", l.roof_leaks || "");
     document.getElementById("f_leak_location").value = l.leak_location || "";
     document.getElementById("f_last_painted").value = l.last_painted || "";
@@ -2865,7 +2969,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       roof_layers: document.getElementById("f_roof_layers").value.trim(),
       solar_panels: getYesNo("solar_panels"),
       solar_panel_count: document.getElementById("f_solar_panel_count").value.trim(),
-      sdge_bill: document.getElementById("f_sdge_bill").value.trim(),
+      sdge_bill: (window.SR && window.SR.isOn() && window.SR.bill()) || document.getElementById("f_sdge_bill").value.trim(),
+      sr: window.SR ? window.SR.collect() : null,
       roof_shade: getYesNo("roof_shade"),
       solar_consult: getYesNo("solar_consult"),
       roof_leaks: getYesNo("roof_leaks"),
@@ -2880,6 +2985,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       appt_time: document.getElementById("f_appt_time").value,
       notes: document.getElementById("f_notes").value.trim()
     };
+    if(window.SR && window.SR.isOn() && data.interests.indexOf("Solar") === -1) data.interests.push("Solar");
 
     if(editingId){
       var l = leads.find(function(x){ return x.id === editingId; });
@@ -4933,6 +5039,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <script src="practice.js?v=59"></script>
 <script src="tele.js?v=33"></script>
 <script src="sync.js?v=7"></script>
+<script src="sunrun-mode.js?v=1"></script>
 <script src="slicks.js?v=20"></script>
 <div id="wlSetup">
   <div class="wl-wrap">

@@ -162,6 +162,53 @@ export default {
       } catch (e) {}
       return J({ rate: site.rate, daily, lockUntil, merchants: site.merchants || [], events: (site.events || []).filter((e) => e.date >= today), videos: site.videos === false ? [] : videos, youtube: handle, review: site.review || "", updated: row ? row.updated : 0 }, 200, Object.assign({ "Cache-Control": "public, max-age=120" }, ch));
     }
+    // Sunrun mode bill scanner: reads SDG&E bill photos with Claude. Nothing is stored; only a daily count.
+    // Needs the ANTHROPIC_API_KEY secret. Same-site only, capped per day so a leaked URL can't run up the bill.
+    if (url.pathname === "/api/bill-scan") {
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      if (request.method !== "POST") return J({ error: "method" }, 405);
+      const origin = request.headers.get("Origin") || "";
+      if (!/^https:\/\/(hc\.goldenbeemalaj\.com|genesis-leadgen\.goldenbeemalajjewelry\.workers\.dev)$/.test(origin)) return J({ error: "origin" }, 403);
+      if (!env.ANTHROPIC_API_KEY) return J({ error: "not_configured" }, 503);
+      let body = {};
+      try { body = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
+      const imgs = Array.isArray(body.images) ? body.images.slice(0, 3).filter(x => typeof x === "string" && x.length < 3000000 && /^[A-Za-z0-9+/=]+$/.test(x)) : [];
+      if (!imgs.length) return J({ error: "no_image" }, 400);
+      const day = new Date().toISOString().slice(0, 10), CAP = 80;
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_count (day TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+        const row = await env.DB.prepare("SELECT n FROM scan_count WHERE day = ?1").bind(day).first();
+        if (row && row.n >= CAP) return J({ error: "limit" }, 429);
+        await env.DB.prepare("INSERT INTO scan_count (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day).run();
+      } catch (e) {}
+      const PROMPT = 'You read photos of San Diego Gas & Electric (SDG&E) residential bills. Return ONLY a JSON object with these keys, using null when a value is not visible: '
+        + 'kwh_this_month (number, the big "kWh used" figure), highest_month_kwh (number, tallest bar in Electric Usage History, estimated from the axis), highest_month (3-letter month), '
+        + 'yoy_change_pct (number, from "Change in daily avg kWh from last year": positive if the arrow points up, negative if down), '
+        + 'electric_charges_usd (number: Electric Delivery plus CCA or Electric Generation from Summary of Current Charges; exclude gas, past balances, payments and credits), '
+        + 'care (boolean: the bill says the customer receives the CARE or FERA discount), provider (one of "SDG&E only", "San Diego Community Power", "Clean Energy Alliance", or null), '
+        + 'has_solar (boolean: true if usage bars go below zero or the bill shows a Net Metering / NEM summary), nem_true_up (date string or null), nem_ytd_balance_usd (number or null), '
+        + 'on_peak_share ("Low", "Medium", "High" or null: share of the orange On-Peak segment in the bars; High if about a third or more), max_demand_kw (number, Max annual demand). '
+        + 'Never include account numbers, names or addresses.';
+      const content = imgs.map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } }));
+      content.push({ type: "text", text: PROMPT });
+      let r;
+      try {
+        r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: env.SCAN_MODEL || "claude-sonnet-5-5", max_tokens: 600, messages: [{ role: "user", content }] })
+        });
+      } catch (e) { return J({ error: "upstream" }, 502); }
+      if (!r.ok) return J({ error: "upstream", status: r.status }, 502);
+      const out = await r.json().catch(() => null);
+      const text = out && Array.isArray(out.content) ? out.content.filter(b => b.type === "text").map(b => b.text).join("") : "";
+      const m = text.match(/\{[\s\S]*\}/);
+      if (!m) return J({ error: "unreadable" }, 422);
+      let data; try { data = JSON.parse(m[0]); } catch (e) { return J({ error: "unreadable" }, 422); }
+      const keep = ["kwh_this_month","highest_month_kwh","highest_month","yoy_change_pct","electric_charges_usd","care","provider","has_solar","nem_true_up","nem_ytd_balance_usd","on_peak_share","max_demand_kw"];
+      const clean = {}; keep.forEach(k => { if (k in data) clean[k] = data[k]; });
+      return J(clean);
+    }
     if (url.pathname === "/api/ping") {
       const h = cors(request.headers.get("Origin") || "");
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
