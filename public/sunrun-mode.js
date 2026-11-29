@@ -30,7 +30,7 @@
   // ---- recipient ----
   function isSR(){ return v("sr_rtype") !== "hc"; }
   function rname(){ return v("sr_rname") || (isSR() ? "Kyle Hara" : "your contractor"); }
-  function prefs(){ $("sr_rtype").value = get(RT_K, "sunrun"); $("sr_rname").value = get(RN_K, "Kyle Hara"); $("sr_rnum").value = get(NUM_K, ""); $("sr_slots").value = get(SLOT_K, "12, 2 or 3:30"); }
+  function prefs(){ $("sr_rtype").value = get(RT_K, "sunrun"); $("sr_rname").value = get(RN_K, "Kyle Hara"); $("sr_rnum").value = get(NUM_K, "") || "+16197715568"; $("sr_slots").value = get(SLOT_K, "12, 2 or 3:30"); }
 
   // ---- read the main form ----
   function names(){
