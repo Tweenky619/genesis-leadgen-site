@@ -87,6 +87,18 @@
     return g;
   }
 
+  // ---- rough system size (San Diego: ~130 kWh/month per kW, 400 W panels) ----
+  function estimate(){
+    var kwh = num("sr_kwh") || 0, hk = num("sr_highkwh") || 0, dem = num("sr_demand") || 0;
+    var base = kwh && hk ? Math.round((kwh + hk) / 2) : (kwh || hk);
+    if (!base || c("sr_solar")) return null;
+    var kw = base / 130, lo = Math.max(4, Math.round(kw * 2.5 * 0.9)), hi = Math.max(lo + 2, Math.round(kw * 2.5 * 1.1));
+    var bat = 1;
+    if (base >= 900 || dem >= 8 || (v("sr_onpeak") === "High" && base >= 600) || c("sr_pool") || c("sr_ac") || c("sr_ev")) bat = 2;
+    if (base >= 1500 || dem >= 12 || (c("sr_pool") && (c("sr_ac") || c("sr_ev")))) bat = 3;
+    return { lo: lo, hi: hi, kw: kw, bat: bat };
+  }
+
   // ---- homeowner snapshot ----
   function snapshot(g){
     var kwh = num("sr_kwh") || 0, bill = num("sr_bill") || 0, hk = num("sr_highkwh") || 0, yoy = num("sr_yoy"), nb = num("sr_nembal") || 0, items = [];
@@ -101,6 +113,10 @@
     if (c("sr_solar") && !nb) items.push("Your panels stop at sunset, so evening power still comes from SDG&E.");
     if (nb) items.push("Your net-metering balance is $" + Math.round(nb) + " so far" + (v("sr_nemtrue") ? ", settled at your true-up on " + v("sr_nemtrue") : "") + ".");
     if (c("sr_care")) items.push("You are on CARE, which lowers your rate.");
+    var est = estimate();
+    if (est && est.lo > 40) items.push("Rough estimate for your usage: 40+ panels (" + est.kw.toFixed(0) + "+ kW) and " + est.bat + " batteries. That is more than most roofs hold; Kyle designs what fits.");
+    else if (est) items.push("Rough estimate for your usage: about " + est.lo + "\u2013" + est.hi + " panels (" + est.kw.toFixed(1) + " kW) and " + est.bat + " batter" + (est.bat === 1 ? "y" : "ies") + ". Kyle confirms the real design.");
+    else if (c("sr_solar") && kwh) items.push("Battery or add-on size depends on your current system. Kyle sizes it at the appointment.");
     var box = $("sr_snap"); box.innerHTML = "";
     var h = document.createElement("h4"); h.textContent = items.length ? "Your energy snapshot" : "Scan or fill in the bill to build the snapshot"; box.appendChild(h);
     if (!items.length) return;
@@ -141,6 +157,8 @@
     if (prog.length) L.push("Programs: " + prog.join(", "));
     var has = [c("sr_pool") && "Pool/spa", c("sr_ac") && "Central AC", c("sr_ev") && "EV", c("sr_bills") && "Bill ready"].filter(Boolean);
     if (has.length) L.push("Has: " + has.join(", "));
+    var e2 = estimate();
+    if (e2) L.push("Rough size: " + e2.lo + "-" + e2.hi + " panels (" + e2.kw.toFixed(1) + " kW), " + e2.bat + " batter" + (e2.bat === 1 ? "y" : "ies"));
     add("Why they booked", v("sr_why"));
     add("Objections", v("sr_objections"));
     add("Heat", g);
