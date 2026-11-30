@@ -1733,7 +1733,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796070357";
+  window.LG_BUILD = "1796070473";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2612,7 +2612,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var slotDay = null;
   // one-off hours for a specific date (SoCal's call): Tue 12/1/2026 runs 3 PM - 7 PM only
   var DAY_HOURS = { "2026-12-01": [15, 19] };
-  function dayOverrideOn(){ try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
+  function dayOverrideOn(){ return true; }   // live
   function hoursFor(iso, fallback){ if (iso && DAY_HOURS[iso] && dayOverrideOn()) return DAY_HOURS[iso]; return fallback; }
   function slotDays(){ var o = [], d = new Date(); for(var i = 0; o.length < 7 && i < 14; i++){ var iso = isoOf(d), w = SCHEDULE[DAYS[d.getDay()]]; if(w) o.push(iso); d.setDate(d.getDate() + 1); } return o; }
   function slotTimes(iso){ var w = hoursFor(iso, SCHEDULE[DAYS[new Date(iso + "T12:00:00").getDay()]]); return w ? slotsFor(w) : []; }
