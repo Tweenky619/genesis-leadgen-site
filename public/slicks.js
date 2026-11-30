@@ -24,6 +24,13 @@
     "#slx .bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;flex:0 0 auto}" +
     "#slx .ttl{flex:1;font-weight:900;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#E2672B}" +
     "#slx .nl{border:0;width:40px;height:40px;border-radius:20px;padding:0;font-size:26px;font-weight:600;line-height:1;background:#1e2a35;color:#fff}" +
+    "#slx .pen{border:0;width:40px;height:40px;border-radius:20px;background:#1e2a35;color:#fff;font-size:18px}" +
+    "#slxF .fpen{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:68px;border:0;background:#E2672B;color:#14212B;font-weight:800;font-size:15px;height:44px;padding:0 16px;border-radius:22px}" +
+    "#slxD{position:fixed;inset:0;z-index:100001;touch-action:none}#slxD[hidden]{display:none}#slxD canvas{position:absolute;inset:0;width:100%;height:100%}" +
+    "#slxD .dt{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);display:flex;gap:8px;background:rgba(20,33,43,.92);padding:8px;border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,.35)}" +
+    "#slxD .dt button{border:0;height:44px;min-width:44px;border-radius:22px;font-weight:800;font-size:14px;padding:0 12px;background:#2a3a48;color:#fff}" +
+    "#slxD .dt .cl{width:44px;padding:0;border:3px solid transparent}#slxD .dt .cl.on{border-color:#fff}" +
+    "#slxD .dt .dn{background:#E2672B;color:#14212B}" +
     "#slx .sh{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#E2672B;color:#14212B;white-space:nowrap}" +
     "#slx .back{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#1e2a35;color:#F3EFE7}" +
     "#slx .pick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:16px 20px calc(env(safe-area-inset-bottom) + 20px);align-content:center;overflow:auto}" +
@@ -48,13 +55,34 @@
     ".slx-go{flex:1 1 auto;border:0;border-radius:6px;padding:12px 14px;font-weight:800;font-size:15px;background:#14212B;color:#fff}";
   document.head.appendChild(css);
   var root = document.createElement("div"); root.id = "slx"; root.hidden = true;
-  root.innerHTML = '<div class="bar"><button class="back">\u25c0 Sets</button><div class="ttl">Damage slicks</div><div class="cnt"></div><button class="sh" aria-label="Share flyer" style="display:none">\ud83d\udce4 Share</button><button class="nl" aria-label="Add">+</button><button class="x" aria-label="Close">\u2715</button></div>' +
+  root.innerHTML = '<div class="bar"><button class="back">\u25c0 Sets</button><div class="ttl">Damage slicks</div><div class="cnt"></div><button class="pen" aria-label="Draw">\u270f\ufe0f</button><button class="sh" aria-label="Share flyer" style="display:none">\ud83d\udce4 Share</button><button class="nl" aria-label="Add">+</button><button class="x" aria-label="Close">\u2715</button></div>' +
     '<div class="pick">' + ORDER.map(function(k){ var t = SETS[k]; return '<button class="sq" data-set="' + k + '" style="background:' + t.bg + '"><i>' + t.ic + '</i><span><b>' + t.name + '</b><small>' + t.sub + '</small></span></button>'; }).join("") + '</div>' +
     '<div class="stage"></div>';
   document.body.appendChild(root);
   root.querySelector(".pick").style.gridTemplateColumns = "repeat(" + (ORDER.length > 4 ? 3 : ORDER.length) + ",minmax(0,1fr))";
-  var F = document.createElement("div"); F.id = "slxF"; F.hidden = true; F.innerHTML = '<img alt=""><button class="fx" aria-label="Back">\u2715</button>'; document.body.appendChild(F);
+  var F = document.createElement("div"); F.id = "slxF"; F.hidden = true; F.innerHTML = '<img alt=""><button class="fpen" aria-label="Draw">\u270f\ufe0f Draw</button><button class="fx" aria-label="Back">\u2715</button>'; document.body.appendChild(F);
   F.addEventListener("click", function(){ F.hidden = true; F.querySelector("img").removeAttribute("src"); });
+  // draw on a slide or photo: circle damage, point things out. Drawings are temporary (cleared on Done).
+  var DRAW_ON = CPV;   // preview until approved
+  var D = document.createElement("div"); D.id = "slxD"; D.hidden = true;
+  D.innerHTML = '<canvas></canvas><div class="dt">' + ["#ff3b30", "#ffd60a", "#ffffff"].map(function(c, i){ return '<button class="cl' + (i ? '' : ' on') + '" data-c="' + c + '" style="background:' + c + '" aria-label="Color"></button>'; }).join("") +
+    '<button class="un">\u21a9 Undo</button><button class="cr">Clear</button><button class="dn">Done</button></div>';
+  document.body.appendChild(D);
+  var cv = D.querySelector("canvas"), cx = cv.getContext("2d"), strokes = [], cur2 = null, penColor = "#ff3b30";
+  function sizeCv(){ var r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0); redraw(); }
+  function redraw(){ cx.clearRect(0, 0, cv.width, cv.height); strokes.forEach(function(st){ cx.strokeStyle = st.c; cx.lineWidth = 6; cx.lineCap = "round"; cx.lineJoin = "round"; cx.shadowColor = "rgba(0,0,0,.45)"; cx.shadowBlur = 3; cx.beginPath(); st.p.forEach(function(pt, i){ if (i) cx.lineTo(pt[0], pt[1]); else cx.moveTo(pt[0], pt[1]); }); if (st.p.length === 1){ cx.lineTo(st.p[0][0] + .1, st.p[0][1]); } cx.stroke(); }); }
+  function drawStart(){ strokes = []; D.hidden = false; sizeCv(); }
+  function drawEnd(){ D.hidden = true; strokes = []; cx.clearRect(0, 0, cv.width, cv.height); }
+  cv.addEventListener("pointerdown", function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); cur2 = { c: penColor, p: [[e.clientX, e.clientY]] }; strokes.push(cur2); redraw(); });
+  cv.addEventListener("pointermove", function(e){ if (!cur2) return; e.preventDefault(); cur2.p.push([e.clientX, e.clientY]); redraw(); });
+  ["pointerup", "pointercancel"].forEach(function(t){ cv.addEventListener(t, function(){ cur2 = null; }); });
+  D.querySelectorAll(".cl").forEach(function(b){ b.onclick = function(){ penColor = b.getAttribute("data-c"); D.querySelectorAll(".cl").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
+  D.querySelector(".un").onclick = function(){ strokes.pop(); redraw(); };
+  D.querySelector(".cr").onclick = function(){ strokes = []; redraw(); };
+  D.querySelector(".dn").onclick = drawEnd;
+  window.addEventListener("resize", function(){ if (!D.hidden) sizeCv(); });
+  F.querySelector(".fpen").onclick = function(e){ e.stopPropagation(); drawStart(); };
+  if (!DRAW_ON){ F.querySelector(".fpen").style.display = "none"; }
   function photoAt(e){   // which photo on the current slide was tapped (only when not zoomed)
     if (!PV || !cur || Z.s > 1 || !PH[cur]) return null; var i = idx(), rows = PH[cur][i]; if (!rows || !rows.length) return null;
     var im = stage.children[i] && stage.children[i].querySelector("img"); if (!im) return null; var r = im.getBoundingClientRect();
@@ -63,7 +91,7 @@
     return null;
   }
   var stage = root.querySelector(".stage"), cnt = root.querySelector(".cnt"), pick = root.querySelector(".pick"), ttl = root.querySelector(".ttl"), back = root.querySelector(".back"), shBtn = root.querySelector(".sh"), cur = null;
-  function mode(slides){ pick.style.display = slides ? "none" : ""; stage.style.display = slides ? "" : "none"; back.style.display = slides ? "" : "none"; cnt.style.display = slides ? "" : "none"; }
+  function mode(slides){ var pb = root.querySelector(".pen"); if (pb) pb.style.display = (slides && DRAW_ON) ? "" : "none"; pick.style.display = slides ? "none" : ""; stage.style.display = slides ? "" : "none"; back.style.display = slides ? "" : "none"; cnt.style.display = slides ? "" : "none"; }
   function picker(){ shBtn.style.display = "none"; cur = null; stage.innerHTML = ""; ttl.textContent = "Damage slicks"; mode(false); }
   function idx(){ return Math.round(stage.scrollLeft / Math.max(1, stage.clientWidth)); }
   function upd(){ if (cur) cnt.textContent = (idx() + 1) + " / " + SETS[cur].n; }
@@ -77,7 +105,7 @@
   }
   function go(d){ zreset(); var i = Math.max(0, Math.min(SETS[cur].n - 1, idx() + d)); stage.scrollTo({ left: i * stage.clientWidth, behavior: "smooth" }); }
   function open(set){ root.hidden = false; document.body.style.overflow = "hidden"; if (SETS[set]) load(set); else picker(); }
-  function close(){ F.hidden = true; root.hidden = true; document.body.style.overflow = ""; stage.innerHTML = ""; cur = null; }
+  function close(){ drawEnd(); F.hidden = true; root.hidden = true; document.body.style.overflow = ""; stage.innerHTML = ""; cur = null; }
   stage.addEventListener("scroll", upd, { passive: true });
   root.querySelector(".x").onclick = close;
   // swipe to change slides; pinch to zoom (spread = bigger, pinch = smaller); drag to look around while zoomed; double-tap to reset
@@ -121,6 +149,7 @@
     var ph = photoAt(e); if (ph){ lastTap = 0; var fi = F.querySelector("img"); fi.src = "slicks/photos/" + ph[0] + ".jpg?v=1"; fi.alt = ph[5] || ""; F.hidden = false; return; } var w = stage.clientWidth; if (e.clientX < w * 0.25) go(-1); else if (e.clientX > w * 0.75) go(1); });
   root.querySelectorAll(".sq").forEach(function(t){ t.onclick = function(){ load(t.getAttribute("data-set")); }; });
   back.onclick = picker;
+  var penBtn = root.querySelector(".pen"); penBtn.onclick = drawStart;
   // share the flyer (front + back) from the slicks, with a short text (preview only until approved)
   shBtn.onclick = function(){
     var txt = "Hi, it's Art with SoCal Contractors Exchange. Great meeting you today! Here's our flyer. Scan the QR code for any other projects. Talk soon!";
