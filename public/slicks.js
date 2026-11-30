@@ -72,7 +72,7 @@
   document.body.appendChild(root);
   root.querySelector(".pick").style.gridTemplateColumns = "repeat(" + (ORDER.length > 4 ? 3 : ORDER.length) + ",minmax(0,1fr))";
   var F = document.createElement("div"); F.id = "slxF"; F.hidden = true; F.innerHTML = '<img alt=""><button class="fpen" aria-label="Draw">\u270f\ufe0f Draw</button><button class="fx" aria-label="Back">\u2715</button>'; document.body.appendChild(F);
-  var ZALL = CPV;   // tap any picture to open it big + pinch/double-tap zoom there (preview until approved)
+  var ZALL = true;   // live: tap any picture to open it big + pinch/double-tap zoom there (preview until approved)
   var FZ = { s: 1, x: 0, y: 0 }, fP = null, fPan = null, fMoved = false, fLast = 0, fImg = F.querySelector("img");
   function fApply(){ var r = fImg.getBoundingClientRect(), w = r.width / FZ.s, h = r.height / FZ.s, mx = w * (FZ.s - 1) / 2, my = h * (FZ.s - 1) / 2;
     FZ.x = Math.max(-mx, Math.min(mx, FZ.x)); FZ.y = Math.max(-my, Math.min(my, FZ.y)); fImg.style.transform = FZ.s > 1 ? "translate(" + FZ.x + "px," + FZ.y + "px) scale(" + FZ.s + ")" : ""; }
@@ -187,7 +187,7 @@
   root.querySelectorAll(".sq").forEach(function(t){ t.onclick = function(){ load(t.getAttribute("data-set")); }; });
   back.onclick = picker;
   // "What do you see?" buttons: jump straight to the slide for the damage at the door (preview until approved)
-  var SEE_ON = CPV;
+  var SEE_ON = true;   // live
   var SEE = [
     ["Roof"], ["Missing shingles","roof",2], ["Ridge caps","cards",16], ["Shiny fiberglass","roof",3], ["Leaks / attic","roof",6], ["Leak inside the home","cards",12],
       ["Toxic mold","roof",7], ["Multiple layers","cards",13], ["Improper valleys","cards",14], ["Rotted wood","roof",8],
