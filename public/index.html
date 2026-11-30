@@ -1733,7 +1733,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796069113";
+  window.LG_BUILD = "1796070357";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2610,8 +2610,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   // ---- Slots board (Home Connector): open and booked appointment slots, day by day ----
   var SLOT_ST = ["Appt Set","Sent to Monday","Confirmed","Reset","Rolled","Rep Reset","Confirm NA"];
   var slotDay = null;
+  // one-off hours for a specific date (SoCal's call): Tue 12/1/2026 runs 3 PM - 7 PM only
+  var DAY_HOURS = { "2026-12-01": [15, 19] };
+  function dayOverrideOn(){ try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
+  function hoursFor(iso, fallback){ if (iso && DAY_HOURS[iso] && dayOverrideOn()) return DAY_HOURS[iso]; return fallback; }
   function slotDays(){ var o = [], d = new Date(); for(var i = 0; o.length < 7 && i < 14; i++){ var iso = isoOf(d), w = SCHEDULE[DAYS[d.getDay()]]; if(w) o.push(iso); d.setDate(d.getDate() + 1); } return o; }
-  function slotTimes(iso){ var w = SCHEDULE[DAYS[new Date(iso + "T12:00:00").getDay()]]; return w ? slotsFor(w) : []; }
+  function slotTimes(iso){ var w = hoursFor(iso, SCHEDULE[DAYS[new Date(iso + "T12:00:00").getDay()]]); return w ? slotsFor(w) : []; }
   function slotBooked(iso){ return leads.filter(function(l){ return l.appt_date === iso && SLOT_ST.indexOf(statusOf(l)) !== -1; }); }
   function slotOpenCount(iso){ var b = slotBooked(iso), t = slotTimes(iso), n = new Date(), nowM = iso === todayISO() ? n.getHours() * 60 + n.getMinutes() : -1; return t.filter(function(x){ var m = timeMins(x); return m + 30 > nowM && !b.some(function(l){ return Math.floor(timeMins(l.appt_time) / 30) * 30 === m; }); }).length; }
   function slotBoardHtml(){
@@ -2644,7 +2648,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   // Tomorrow laid out as 10 AM - 6 PM spots
   function slotsHtml(list, iso){
     var out = "", used = {};
-    var tw = SCHEDULE[DAYS[new Date((iso || nextWorkISO()) + "T12:00:00").getDay()]] || [10, 19];
+    var tw = hoursFor(iso || nextWorkISO(), SCHEDULE[DAYS[new Date((iso || nextWorkISO()) + "T12:00:00").getDay()]]) || [10, 19];
     for(var m = tw[0] * 60; m <= tw[1] * 60; m += 30){
       var inSlot = list.filter(function(l){ return Math.floor(timeMins(l.appt_time) / 30) * 30 === m; });
       inSlot.forEach(function(l){ used[l.id] = 1; });
@@ -4063,7 +4067,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var sel = document.getElementById("f_appt_time");
     var hint = document.getElementById("schedHint");
     var cur = keep !== undefined ? keep : sel.value;
-    var win = SCHEDULE[day];
+    var win = hoursFor(document.getElementById("f_appt_date").value, SCHEDULE[day]);
     var opts = [];
     if(win){ opts = slotsFor(win); }
     var dsel = document.getElementById("f_appt_date").value, me = (typeof editingId !== "undefined") ? editingId : null;
