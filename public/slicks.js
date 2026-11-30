@@ -33,6 +33,17 @@
     "#slxD .dt .dn{background:#E2672B;color:#14212B}" +
     "#slx .sh{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#E2672B;color:#14212B;white-space:nowrap}" +
     "#slx .back{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#1e2a35;color:#F3EFE7}" +
+    "#slx .pick.p2{display:block!important;overflow:auto}" +
+    "#slx .p2 .ph{margin:4px 0 10px;font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#E2672B}" +
+    "#slx .wsee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}" +
+    "#slx .ws{border:0;padding:0;background:#1e2a35;border-radius:12px;overflow:hidden;text-align:left;color:#F3EFE7;font-family:inherit}" +
+    "#slx .ws img{display:block;width:100%;height:92px;object-fit:cover}" +
+    "#slx .ws b{display:block;padding:9px 10px;font-size:15px;font-weight:800}" +
+    "#slx .ws:active{transform:scale(.97)}" +
+    "#slx .sqs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}" +
+    "#slx .p2 .sq{aspect-ratio:auto;min-height:78px;padding:10px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}" +
+    "#slx .p2 .sq i{flex:0 0 auto;font-size:30px;align-self:center}#slx .p2 .sq b{font-size:15px}#slx .p2 .sq small{display:none}" +
+    "@media (max-width:600px){#slx .wsee{grid-template-columns:repeat(2,minmax(0,1fr))}#slx .sqs{grid-template-columns:repeat(2,minmax(0,1fr))}#slx .p2 .sq{min-height:64px}}" +
     "#slx .pick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:16px 20px calc(env(safe-area-inset-bottom) + 20px);align-content:center;overflow:auto}" +
     "#slx .sq{aspect-ratio:1;border:0;border-radius:6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:20px;color:#14212B;font-family:inherit}" +
     "#slx .sq i{font-style:normal;font-size:clamp(44px,8vw,80px);flex:1;align-self:center;display:flex;align-items:center}" +
@@ -149,6 +160,20 @@
     var ph = photoAt(e); if (ph){ lastTap = 0; var fi = F.querySelector("img"); fi.src = "slicks/photos/" + ph[0] + ".jpg?v=1"; fi.alt = ph[5] || ""; F.hidden = false; return; } var w = stage.clientWidth; if (e.clientX < w * 0.25) go(-1); else if (e.clientX > w * 0.75) go(1); });
   root.querySelectorAll(".sq").forEach(function(t){ t.onclick = function(){ load(t.getAttribute("data-set")); }; });
   back.onclick = picker;
+  // "What do you see?" buttons: jump straight to the slide for the damage at the door (preview until approved)
+  var SEE_ON = CPV;
+  var SEE = [["Missing shingles","roof",2],["Shiny fiberglass","roof",3],["Leaks / attic","roof",6],["Toxic mold","roof",7],["Rotted wood","roof",8],["Peeling paint","stucco",2],
+    ["Stucco cancer","stucco",3],["Cracks","stucco",4],["Peeling fascia","stucco",6],["Foggy windows","windows",2],["Hot / drafty","windows",3],["Hard to open","windows",4]];
+  if (SEE_ON){
+    var sqs = document.createElement("div"); sqs.className = "sqs";
+    Array.prototype.slice.call(pick.querySelectorAll(".sq")).forEach(function(b){ sqs.appendChild(b); });
+    pick.classList.add("p2"); pick.style.gridTemplateColumns = "";
+    pick.innerHTML = '<p class="ph">What do you see?</p><div class="wsee">' + SEE.map(function(x){ var f = (x[2] < 10 ? "0" : "") + x[2];
+      return '<button class="ws" data-go="' + x[1] + ':' + x[2] + '"><img loading="lazy" src="slicks/sets/' + (SETS[x[1]].dir || x[1]) + '/' + f + '.jpg?v=5" alt=""><b>' + x[0] + '</b></button>'; }).join("") + '</div><p class="ph">Full sets</p>';
+    pick.appendChild(sqs);
+    pick.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ var g = b.getAttribute("data-go").split(":"), n = +g[1];
+      load(g[0]); requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.scrollLeft = (n - 1) * stage.clientWidth; upd(); }); }); }; });
+  }
   var penBtn = root.querySelector(".pen"); penBtn.onclick = drawStart;
   // share the flyer (front + back) from the slicks, with a short text (preview only until approved)
   shBtn.onclick = function(){
