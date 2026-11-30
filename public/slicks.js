@@ -33,7 +33,7 @@
     "#slxD .dt .dn{background:#E2672B;color:#14212B}" +
     "#slx .sh{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#E2672B;color:#14212B;white-space:nowrap}" +
     "#slx .back{border:0;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;background:#1e2a35;color:#F3EFE7}" +
-    "#slx .pick.p2{display:block!important;overflow:auto}" +
+    "#slx .pick.p2{display:block;overflow:auto}" +
     "#slx .p2 .ph{margin:4px 0 10px;font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#E2672B}" +
     "#slx .wsee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}" +
     "#slx .ws{border:0;padding:0;background:#1e2a35;border-radius:12px;overflow:hidden;text-align:left;color:#F3EFE7;font-family:inherit}" +
@@ -60,7 +60,7 @@
     "#slx .sl{overflow:hidden}#slx .sl img{max-width:100%;max-height:100%;object-fit:contain;display:block;will-change:transform;transform-origin:center center}" +
     
     "#slxF{position:fixed;inset:0;z-index:100000;background:#0b1117;display:flex;align-items:center;justify-content:center}" +
-    "#slxF[hidden]{display:none}#slxF img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}" +
+    "#slxF[hidden]{display:none}#slxF img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:transform .12s;transform-origin:center center}" +
     "#slxF .fx{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:0;background:#1e2a35;color:#fff;font-size:20px;width:44px;height:44px;border-radius:22px}" +
     ".slx-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}" +
     ".slx-go{flex:1 1 auto;border:0;border-radius:6px;padding:12px 14px;font-weight:800;font-size:15px;background:#14212B;color:#fff}";
@@ -72,7 +72,31 @@
   document.body.appendChild(root);
   root.querySelector(".pick").style.gridTemplateColumns = "repeat(" + (ORDER.length > 4 ? 3 : ORDER.length) + ",minmax(0,1fr))";
   var F = document.createElement("div"); F.id = "slxF"; F.hidden = true; F.innerHTML = '<img alt=""><button class="fpen" aria-label="Draw">\u270f\ufe0f Draw</button><button class="fx" aria-label="Back">\u2715</button>'; document.body.appendChild(F);
-  F.addEventListener("click", function(){ F.hidden = true; F.querySelector("img").removeAttribute("src"); });
+  var ZALL = CPV;   // tap any picture to open it big + pinch/double-tap zoom there (preview until approved)
+  var FZ = { s: 1, x: 0, y: 0 }, fP = null, fPan = null, fMoved = false, fLast = 0, fImg = F.querySelector("img");
+  function fApply(){ var r = fImg.getBoundingClientRect(), w = r.width / FZ.s, h = r.height / FZ.s, mx = w * (FZ.s - 1) / 2, my = h * (FZ.s - 1) / 2;
+    FZ.x = Math.max(-mx, Math.min(mx, FZ.x)); FZ.y = Math.max(-my, Math.min(my, FZ.y)); fImg.style.transform = FZ.s > 1 ? "translate(" + FZ.x + "px," + FZ.y + "px) scale(" + FZ.s + ")" : ""; }
+  function fReset(){ FZ = { s: 1, x: 0, y: 0 }; fImg.style.transform = ""; }
+  function fDist(a, b){ return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
+  if (ZALL){
+    F.style.touchAction = "none";
+    F.addEventListener("touchstart", function(e){ if (!D.hidden) return; fMoved = false;
+      if (e.touches.length === 2){ fP = { d: fDist(e.touches[0], e.touches[1]), s: FZ.s }; fMoved = true; }
+      else if (e.touches.length === 1 && FZ.s > 1){ fPan = { x: e.touches[0].clientX, y: e.touches[0].clientY, ox: FZ.x, oy: FZ.y }; } }, { passive: true });
+    F.addEventListener("touchmove", function(e){ if (!D.hidden) return; e.preventDefault();
+      if (fP && e.touches.length === 2){ FZ.s = Math.max(1, Math.min(4, fP.s * fDist(e.touches[0], e.touches[1]) / fP.d)); fApply(); }
+      else if (fPan && e.touches.length === 1){ fMoved = true; FZ.x = fPan.ox + e.touches[0].clientX - fPan.x; FZ.y = fPan.oy + e.touches[0].clientY - fPan.y; fApply(); } }, { passive: false });
+    F.addEventListener("touchend", function(e){ if (e.touches.length < 2) fP = null; if (!e.touches.length) fPan = null; if (FZ.s < 1.05) fReset(); }, { passive: true });
+    F.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+  }
+  F.addEventListener("click", function(e){
+    if (ZALL){
+      if (fMoved){ fMoved = false; return; }                                   // a pinch or drag isn't a tap
+      var now = Date.now();
+      if (e.target === fImg){ if (now - fLast < 320){ fLast = 0; if (FZ.s > 1) fReset(); else { FZ.s = 2.5; fApply(); } return; } fLast = now; return; }   // tap the picture: double-tap zooms
+      if (FZ.s > 1){ fReset(); return; }
+    }
+    fReset(); F.hidden = true; fImg.removeAttribute("src"); });
   // draw on a slide or photo: circle damage, point things out. Drawings are temporary (cleared on Done).
   var DRAW_ON = true;   // live
   var D = document.createElement("div"); D.id = "slxD"; D.hidden = true;
@@ -92,6 +116,7 @@
   D.querySelector(".cr").onclick = function(){ strokes = []; redraw(); };
   D.querySelector(".dn").onclick = drawEnd;
   window.addEventListener("resize", function(){ if (!D.hidden) sizeCv(); });
+  F.querySelector(".fx").addEventListener("click", function(e){ e.stopPropagation(); fReset(); F.hidden = true; fImg.removeAttribute("src"); });
   F.querySelector(".fpen").onclick = function(e){ e.stopPropagation(); drawStart(); };
   if (!DRAW_ON){ F.querySelector(".fpen").style.display = "none"; }
   function photoAt(e){   // which photo on the current slide was tapped (only when not zoomed)
@@ -157,7 +182,8 @@
   root.addEventListener("gesturestart", function(e){ e.preventDefault(); });   // stop Safari zooming the whole page
   stage.addEventListener("scroll", function(){ if (Z.img && Z.s === 1) Z.img = null; }, { passive: true });
   stage.addEventListener("click", function(e){ if (!cur || Z.s > 1) return;
-    var ph = photoAt(e); if (ph){ lastTap = 0; var fi = F.querySelector("img"); fi.src = "slicks/photos/" + ph[0] + ".jpg?v=1"; fi.alt = ph[5] || ""; F.hidden = false; return; } var w = stage.clientWidth; if (e.clientX < w * 0.25) go(-1); else if (e.clientX > w * 0.75) go(1); });
+    var ph = photoAt(e); if (ph){ lastTap = 0; var fi = F.querySelector("img"); fi.src = "slicks/photos/" + ph[0] + ".jpg?v=1"; fi.alt = ph[5] || ""; F.hidden = false; return; }
+    if (ZALL && !(PH[cur] && PH[cur].length)){ var w0 = stage.clientWidth; if (e.clientX >= w0 * 0.2 && e.clientX <= w0 * 0.8){ var im0 = stage.children[idx()] && stage.children[idx()].querySelector("img"); if (im0){ lastTap = 0; var fi0 = F.querySelector("img"); fi0.src = im0.src; fi0.alt = im0.alt || ""; F.hidden = false; return; } } } var w = stage.clientWidth; if (e.clientX < w * 0.25) go(-1); else if (e.clientX > w * 0.75) go(1); });
   root.querySelectorAll(".sq").forEach(function(t){ t.onclick = function(){ load(t.getAttribute("data-set")); }; });
   back.onclick = picker;
   // "What do you see?" buttons: jump straight to the slide for the damage at the door (preview until approved)
