@@ -162,14 +162,24 @@
   back.onclick = picker;
   // "What do you see?" buttons: jump straight to the slide for the damage at the door (preview until approved)
   var SEE_ON = CPV;
-  var SEE = [["Missing shingles","roof",2],["Shiny fiberglass","roof",3],["Leaks / attic","roof",6],["Toxic mold","roof",7],["Rotted wood","roof",8],["Peeling paint","stucco",2],
-    ["Stucco cancer","stucco",3],["Cracks","stucco",4],["Peeling fascia","stucco",6],["Foggy windows","windows",2],["Hot / drafty","windows",3],["Hard to open","windows",4]];
+  var SEE = [
+    ["Roof"], ["Missing shingles","roof",2], ["Ridge caps","cards",16], ["Shiny fiberglass","roof",3], ["Leaks / attic","roof",6], ["Leak inside the home","cards",12],
+      ["Toxic mold","roof",7], ["Multiple layers","cards",13], ["Improper valleys","cards",14], ["Rotted wood","roof",8],
+    ["Paint & stucco"], ["Peeling paint","stucco",2], ["Fading paint","cards",2], ["Bubbling paint","cards",3], ["Stucco cancer","stucco",3], ["Cracks","stucco",4],
+      ["Stud cracks","cards",1], ["Sill plate / diagonal cracks","cards",6], ["Stucco layers","cards",10], ["Peeling fascia","stucco",6], ["Eaves damage","cards",17],
+      ["Termites","cards",7], ["Wood damage","cards",8],
+    ["Windows"], ["Foggy windows","windows",2], ["Hot / drafty","windows",3], ["Hard to open","windows",4], ["Water around frames","windows",5]];
   if (SEE_ON){
     var sqs = document.createElement("div"); sqs.className = "sqs";
     Array.prototype.slice.call(pick.querySelectorAll(".sq")).forEach(function(b){ sqs.appendChild(b); });
     pick.classList.add("p2"); pick.style.gridTemplateColumns = "";
-    pick.innerHTML = '<p class="ph">What do you see?</p><div class="wsee">' + SEE.map(function(x){ var f = (x[2] < 10 ? "0" : "") + x[2];
-      return '<button class="ws" data-go="' + x[1] + ':' + x[2] + '"><img loading="lazy" src="slicks/sets/' + (SETS[x[1]].dir || x[1]) + '/' + f + '.jpg?v=5" alt=""><b>' + x[0] + '</b></button>'; }).join("") + '</div><p class="ph">Full sets</p>';
+    var hw = "";
+    SEE.forEach(function(x, i){
+      if (x.length === 1){ hw += (i ? '</div>' : '') + '<p class="ph">' + (i ? '' : 'What do you see? \u00b7 ') + x[0] + '</p><div class="wsee">'; return; }
+      var f = (x[2] < 10 ? "0" : "") + x[2];
+      hw += '<button class="ws" data-go="' + x[1] + ':' + x[2] + '"><img loading="lazy" src="slicks/sets/' + (SETS[x[1]].dir || x[1]) + '/' + f + '.jpg?v=5" alt=""' + (x[1] === "cards" ? ' style="object-position:center 30%"' : '') + '><b>' + x[0] + '</b></button>';
+    });
+    pick.innerHTML = hw + '</div><p class="ph">Full sets</p>';
     pick.appendChild(sqs);
     pick.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ var g = b.getAttribute("data-go").split(":"), n = +g[1];
       load(g[0]); requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.scrollLeft = (n - 1) * stage.clientWidth; upd(); }); }); }; });
