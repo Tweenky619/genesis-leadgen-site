@@ -63,7 +63,7 @@
   var F = document.createElement("div"); F.id = "slxF"; F.hidden = true; F.innerHTML = '<img alt=""><button class="fpen" aria-label="Draw">\u270f\ufe0f Draw</button><button class="fx" aria-label="Back">\u2715</button>'; document.body.appendChild(F);
   F.addEventListener("click", function(){ F.hidden = true; F.querySelector("img").removeAttribute("src"); });
   // draw on a slide or photo: circle damage, point things out. Drawings are temporary (cleared on Done).
-  var DRAW_ON = CPV;   // preview until approved
+  var DRAW_ON = true;   // live
   var D = document.createElement("div"); D.id = "slxD"; D.hidden = true;
   D.innerHTML = '<canvas></canvas><div class="dt">' + ["#ff3b30", "#ffd60a", "#ffffff"].map(function(c, i){ return '<button class="cl' + (i ? '' : ' on') + '" data-c="' + c + '" style="background:' + c + '" aria-label="Color"></button>'; }).join("") +
     '<button class="un">\u21a9 Undo</button><button class="cr">Clear</button><button class="dn">Done</button></div>';
