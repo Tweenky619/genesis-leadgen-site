@@ -3431,6 +3431,23 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     showView("view-list");
     renderList();
   });
+  // Tap the logo (top left) to go back to the main lead list from anywhere
+  (function(){
+    var brand = document.querySelector("header.topbar > div:first-child"); if(!brand) return;
+    brand.style.cursor = "pointer"; brand.setAttribute("role", "button"); brand.setAttribute("aria-label", "Back to the lead list");
+    brand.addEventListener("click", function(){
+      var form = document.getElementById("view-form");
+      if(form && form.classList.contains("active")){
+        if(!confirm("Leave this lead? What you typed won\u2019t be saved.")) return;
+        if(draftId){ photoDeleteForLead(draftId); draftId = null; }
+        resetForm();
+      }
+      document.querySelectorAll(".sheet-bg").forEach(function(sh){ sh.hidden = true; });
+      viewingId = null; statDrill = null;
+      try { lmClearSearch(); var q = document.getElementById("lmSearchQ"); if(q) q.value = ""; } catch(e){}
+      showView("view-list"); renderList();
+    });
+  })();
   document.getElementById("editBtn").addEventListener("click", function(){
     openEditForm(viewingId);
   });
