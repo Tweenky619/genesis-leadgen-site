@@ -3471,7 +3471,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           var lead = "Our office will call to confirm from "; x.fillText(lead, 102, 1154);
           var w0 = x.measureText(lead).width;
           x.font = "800 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#1B2731"; x.fillText("(619) 393-5297", 102 + w0, 1154);
-          // smartphone icon in place of the old handset
+        }
+        if (window.LG_MMT || window.LG_SOCAL){   // smartphone icon in place of the old handset
           x.fillStyle = "rgb(244,245,249)"; x.fillRect(136, 1626, 80, 78);
           function rr(X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
           x.fillStyle = "rgb(221,81,46)"; rr(155, 1632, 40, 66, 8); x.fill();
@@ -3480,7 +3481,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           x.beginPath(); x.arc(175, 1692.5, 2.6, 0, Math.PI * 2); x.fillStyle = "rgb(244,245,249)"; x.fill();
         }
         function done(){ c.toBlob(function(bl){ bl ? res(bl) : rej(new Error("no image")); }, "image/png"); }
-        if (window.LG_MMT){   // team flyer: real SoCal logo in place of the old double-chevron one
+        if (window.LG_MMT || window.LG_SOCAL){   // real SoCal logo in place of the old double-chevron one
           var lg = new Image(); lg.onload = function(){
             x.fillStyle = "rgb(244,245,249)"; x.fillRect(588, 1790, 440, 98);
             var W = 416, H = W * lg.naturalHeight / lg.naturalWidth; x.drawImage(lg, 1013 - W, 1838.5 - H / 2, W, H); done();
