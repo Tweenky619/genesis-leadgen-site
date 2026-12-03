@@ -67,7 +67,7 @@
     var WL_DEF = { company: "", tag: "LEAD GEN", logo: "", brand: "#12344d", accent: "#2563eb", rep: "", phone: "",
       products: ["Roof", "Paint/Stucco", "Windows"],
       hours: { wkStart: 10, wkEnd: 19, sat: true, satStart: 10, satEnd: 17, sun: false, sunStart: 11, sunEnd: 16 },
-      features: { stats: true, map: true, clock: true, gas: true, share: true, practice: false } };
+      features: { stats: true, map: true, clock: true, gas: true, share: true, practice: false, clockCompact: false, clockRemind: false, clockSheet: false, statsGoal: false, statsDoors: false, statsShare: false, mapCard: false, mapNew: false, mapDoors: false, mapFilter: false, shareNice: false, shareCompany: false, shareDispatch: false, backupRemind: false, backupEmail: false } };
     var c0 = null; try{ c0 = JSON.parse(localStorage.getItem(window.LG_WLP + "config") || "null"); }catch(e){}
     var cfg = JSON.parse(JSON.stringify(WL_DEF));
     if (c0){ for (var k in c0) if (c0[k] != null && typeof c0[k] !== "object") cfg[k] = c0[k];
@@ -745,6 +745,14 @@
   details.more summary{padding:14px 0;font-weight:700;cursor:pointer;color:var(--brand-dark);}
   details.more[open]{padding-bottom:6px;}
   .tabs{display:flex;gap:6px;padding:0 0 10px;overflow-x:auto;}
+  html.wl-app:not(.wl-mine):not(.lg-gb) .tabs{flex-wrap:wrap;overflow:visible;}
+  html.wl-app:not(.wl-mine):not(.lg-gb) .tabs:not(.open) .tab:nth-child(n+5):not(.active):not(.lg-more){display:none;}
+  .tab.lg-more{font-weight:800;border-style:dashed;}
+  html.wl-app:not(.wl-mine):not(.lg-gb) .wl-word{font-size:clamp(15px,4.6vw,20px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:52vw;}
+  .lg-qa{display:flex;gap:8px;margin-top:8px}
+  .lg-qa a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#eef2f7;color:var(--brand);text-decoration:none}
+  .lg-appt{font-weight:800;color:var(--brand);font-size:15px;text-align:right}
+  html.dark .lg-qa a{background:#2a2e35;color:#e8eaee}
   .tab{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;}
   .tab.active{background:var(--brand);border-color:var(--brand);color:#fff;}
   .tab .n{opacity:.75;font-weight:600;margin-left:3px;}
@@ -900,6 +908,23 @@
   .wa-sub{font-size:12.5px;color:var(--text-muted);text-align:center;margin-top:6px;}
   .wa-sub a{color:#128c4b;font-weight:700;}
   .tc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;}
+  .tc-compact{display:flex;gap:8px;align-items:center}.tc-compact .tc-b{flex:1}
+  #lgDay{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
+  .lg-goal .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px;color:var(--brand)}
+  .lg-goal .bar{height:10px;border-radius:5px;background:#e6e9ef;margin-top:8px;overflow:hidden}.lg-goal .bar i{display:block;height:100%;background:#16a34a;border-radius:5px}
+  .lg-doors{display:flex;align-items:center;gap:10px;margin-top:10px}.lg-doors b{font-size:22px}.lg-doors span{flex:1;color:#6b7086;font-size:13px;font-weight:700}
+  .lg-doors button{min-width:64px;height:48px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:900;font-size:18px}
+  .lg-doors .m{min-width:44px;background:#e6e9ef;color:var(--brand)}
+  html.lg-ic .header-actions .icon-btn{color:var(--brand);}html.lg-ic.dark .header-actions .icon-btn{color:#e8eaee;}
+  .lm-filt{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:6px}.lm-filt button{border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+  #lmBar .lm-filt button{background:var(--card)!important;color:var(--brand)!important;border:1.5px solid var(--border)!important;padding:6px 11px!important;font-size:13px!important}#lmBar .lm-filt button.on{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+  .lm-card b{display:block;font-size:15px}.lm-card .s{display:block;color:#6b7086;font-size:12px;margin:2px 0 8px}.lm-card .ap{display:block;font-weight:800;color:var(--brand);margin-bottom:8px}
+  .lm-acts{display:flex;gap:6px;margin-bottom:6px}.lm-acts a{flex:1;text-align:center;padding:8px 4px;border-radius:9px;background:#eef2f7;color:#12344d!important;text-decoration:none;font-weight:800;font-size:12px}
+  .lg-share{width:100%;margin:12px 0;border:1px dashed var(--border);background:transparent;border-radius:12px;padding:12px;font-weight:800;color:var(--brand)}
+  .tc-more{border:1px solid var(--border);background:transparent;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;color:var(--brand);white-space:nowrap}
+  .tc-warn{background:#fff4e5;border:1px solid #f5b971;color:#8a4b00;border-radius:10px;padding:9px 11px;font-weight:700;font-size:14px;margin:8px 0}
+  .tc-sheet{width:100%;margin-top:8px;border:1px dashed var(--border);background:transparent;border-radius:10px;padding:10px;font-weight:700;color:var(--brand)}
+  html.dark .tc-warn{background:#3a2a12;border-color:#8a5a14;color:#ffd8a3}
   .tc-top{display:flex;align-items:center;gap:6px;}
   .tc-top b{font-size:15px;}
   .tc-nav{width:30px;height:30px;border:none;border-radius:8px;background:#eef0f3;font-size:18px;font-weight:800;color:var(--text);}
@@ -1767,6 +1792,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 
     <!-- LIST VIEW -->
     <section class="view active" id="view-list">
+      <div id="lgDay" hidden></div>
       <div class="tc" id="timeClock"></div>
       <div class="search-wrap">
         <input type="text" id="searchInput" placeholder="Search name, address or phone">
@@ -1789,7 +1815,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     <section class="view" id="view-form">
       <div class="back-row" id="cancelFormBtn">&larr; Cancel</div>
       <form id="leadForm">
-        <div class="form-section-title">Rep: Arturo Delgado Mora</div>
+        <div class="form-section-title" id="formRepTitle">Rep: Arturo Delgado Mora</div>
         <div class="hc-only srm-bar"><button type="button" class="srm-btn" data-srmode="hc">Home Connector</button><button type="button" class="srm-btn" data-srmode="sunrun">&#9728;&#65039; Sunrun mode</button></div>
         <div class="hc-only srm-only srm-logo"><img src="/sunrun-logo.jpg" alt="Sunrun"></div>
         <details class="script hc-only srm-only" id="srOpenScript" open>
@@ -2405,6 +2431,13 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       navigator.share(data).then(function(){ addLog(l, "Shared lead" + (data.files ? " with " + data.files.length + " photo" + (data.files.length === 1 ? "" : "s") : "")); save(); refreshDetail(); }).catch(function(){});
     } else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ b.classList.add("ok"); setTimeout(function(){ b.classList.remove("ok"); }, 1500); }); }
   });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-lg-dispatch]"); if(!b) return;
+    var l = leads.filter(function(x){ return x.id === viewingId; })[0]; if(!l) return; e.preventDefault();
+    var num = ""; try { num = (localStorage.getItem(CO_PREFIX + "dispatch_num") || "").replace(/[^\d+]/g, ""); } catch(err){}
+    if(num.length < 7){ alert("Add your dispatcher\u2019s cell number in \u2699\ufe0f Settings first."); return; }
+    addLog(l, "Sent to dispatch"); save(); window.location.href = "sms:" + num + "&body=" + encodeURIComponent(waText(l).replace(/\*/g, ""));
+  });
   // ---- Send a lead to WhatsApp (Business) ----
   var WA_KEY = (typeof CO_PREFIX !== "undefined" ? CO_PREFIX : "vp_") + "wa_number";
   function waNumber(){ try { return localStorage.getItem(WA_KEY) || ""; } catch(e){ return ""; } }
@@ -2412,8 +2445,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; });
     var dm = l.sole_owner ? ((l.owner_status || "") + " \u2014 decides alone").replace(/^ \u2014 /, "Decides alone") : (l.spouse ? (l.dm_relation || "Spouse") + ": " + l.spouse : "");
     var others = (l.others || []).filter(function(o){ return o.name; }).map(function(o){ return o.rel + ": " + o.name; });
-    var appt = [l.appt_date ? fmtIsoDate(l.appt_date) : "", l.appt_time || ""].filter(Boolean).join(" ");
+    var lgc = WL && !MINE && !GB, ff = function(k){ return lgc && !!((CFG.features || {})[k]); };
+    var appt = ff("shareNice") && l.appt_date ? new Date(l.appt_date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (l.appt_time ? " \u00b7 " + l.appt_time : "")
+      : [l.appt_date ? fmtIsoDate(l.appt_date) : "", l.appt_time || ""].filter(Boolean).join(" ");
     return [
+      ff("shareCompany") && CFG.company ? CFG.company.toUpperCase() : "",
       "*New lead \u2014 " + (fullName(l.first_name, l.last_name) || l.homeowner_name || "Homeowner") + "*",
       l.owner_status && l.owner_status !== "Sole owner" ? "Homeowner: " + l.owner_status : "",
       dm ? "Decision maker: " + dm : "", others.length ? others.join(", ") : "",
@@ -2423,7 +2459,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       appt ? "Appointment: " + appt : "",
       l.status ? "Status: " + statusOf(l) : "",
       l.notes ? "Notes: " + l.notes : "",
-      "Rep: Arturo Delgado Mora"
+      "Rep: " + (WL && !MINE && !GB ? (CFG.rep || CO_NAME || "") : "Arturo Delgado Mora")
     ].filter(Boolean).join("\n");
   }
   document.addEventListener("click", function(e){
@@ -2712,10 +2748,16 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var container = document.getElementById("listContainer");
     if(!currentTab){ currentTab = MINE ? "hctoday" : leads.some(isDue) ? "due" : "all"; }
     if(MINE){ hcPaint(); }
+    if(WL && !MINE && !GB){ try { renderDayBar(); } catch(e){}
+      var bkb = document.getElementById("lgBkWarn"), lb = lgLastBackup(), need = (CFG.features || {}).backupRemind && leads.length && (Date.now() - lb > 3 * 864e5);
+      if(need){ if(!bkb){ bkb = document.createElement("button"); bkb.type = "button"; bkb.id = "lgBkWarn"; bkb.className = "tc-warn"; bkb.style.cssText = "width:100%;text-align:left;cursor:pointer"; bkb.onclick = function(){ document.getElementById("backupBtn").click(); }; var tc = document.getElementById("timeClock"); tc.parentNode.insertBefore(bkb, tc); }
+        bkb.innerHTML = "\ud83d\udcbe " + (lb ? "Last backup " + lgAgo(lb) + "." : "No backup yet.") + " <u>Back up now</u>"; }
+      else if(bkb){ bkb.remove(); } }
     var tabFn = TABS.filter(function(t){ return t[0]===currentTab; })[0][2];
     document.getElementById("tabs").innerHTML = TABS.map(function(t){
       return '<button type="button" class="tab' + (t[0]===currentTab?' active':'') + '" data-tab="' + t[0] + '">' + t[1] + '<span class="n">' + leads.filter(t[2]).length + '</span></button>';
-    }).join("");
+    }).join("") + (WL && !MINE && !GB && TABS.length > 4 ? '<button type="button" class="tab lg-more" data-lgmore="1">' + (window._lgTabsOpen ? 'Less \u25b4' : 'More \u25be') + '</button>' : "");
+    document.getElementById("tabs").classList.toggle("open", !!window._lgTabsOpen);
     var sorted = leads.slice().sort(function(a,b){
       if(currentTab === "due"){ return (a.next_followup||"").localeCompare(b.next_followup||""); }
       if(currentTab === "today" || isDayTab(currentTab)){ return timeMins(a.appt_time) - timeMins(b.appt_time); }
@@ -2791,13 +2833,29 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   function bindLeadRows(container, fromStats){
     Array.prototype.forEach.call(container.querySelectorAll(".lead-row"), function(el){
-      el.addEventListener("click", function(){
+      el.addEventListener("click", function(ev){
+        if(ev && ev.target && ev.target.closest && ev.target.closest("[data-qa]")) return;
         if(!fromStats){ statDrill = null; }
         openDetail(el.getAttribute("data-id"));
       });
     });
   }
+  var LG_CUSTOM = WL && !MINE && !GB;
+  function lgApptLabel(l){
+    if(!l.appt_date || !l.appt_time) return "";
+    var st = statusOf(l); if(["Sold","Dead","Cancelled","Not Interested"].indexOf(st) !== -1) return "";
+    var t = todayISO(), d = new Date(t + "T12:00:00"); d.setDate(d.getDate() + 1);
+    var tm = d.toISOString().slice(0,10), day;
+    if(l.appt_date === t) day = "Today"; else if(l.appt_date === tm) day = "Tomorrow";
+    else if(l.appt_date < t) return ""; else { var a = new Date(l.appt_date + "T12:00:00"); day = a.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+    return day + " " + String(l.appt_time).replace(/^0/, "");
+  }
+  function lgQuick(l){
+    var ph = String(l.phone || "").replace(/[^\d+]/g, ""); if(!LG_CUSTOM || ph.length < 7) return "";
+    return '<div class="lg-qa"><a href="tel:' + ph + '" data-qa="1" aria-label="Call ' + esc(l.homeowner_name || "") + '">' + hcIcon("phone", 20) + '</a><a href="sms:' + ph + '" data-qa="1" aria-label="Text ' + esc(l.homeowner_name || "") + '">' + hcIcon("chat", 20) + '</a></div>';
+  }
   function leadRowHtml(l){
+      var lgA = LG_CUSTOM ? lgApptLabel(l) : "";
       var tagLine = (l.interests && l.interests.length) ? esc(l.interests.join(" · ")) : "";
       return (
         '<div class="lead-row" data-id="' + l.id + '">' +
@@ -2805,11 +2863,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             '<div class="name">' + esc(l.homeowner_name || "Unnamed") + '</div>' +
             '<div class="addr">' + esc(l.address || "No address") + '</div>' +
             (l.arena_id ? '<div class="addr" style="color:#7c3aed;font-weight:700;">\ud83d\udccd Arena \u00b7 ' + esc(l.arena_rep || "rep") + '</div>' : '') +
-            (tagLine ? '<div class="addr" style="color:var(--brand-dark);font-weight:600;">' + tagLine + '</div>' : '') +
+            (tagLine ? '<div class="addr" style="color:var(--brand-dark);font-weight:600;">' + tagLine + '</div>' : '') + lgQuick(l) +
             (SOLAR_ON && l.solar_consult === "Me" ? '<div class="addr" style="color:#b7791f;font-weight:800;">' + hcIcon("sun", 15) + ' My solar consult</div>' : SOLAR_ON && solarFit(l).fit ? '<div class="addr" style="color:#b7791f;font-weight:700;">' + hcIcon("sun", 15) + ' Solar fit</div>' : '') +
           '</div>' +
           '<div class="meta">' +
-            ((currentTab === "today" || isDayTab(currentTab)) && l.appt_time ? '<div class="date" style="font-weight:800;color:var(--brand);font-size:15px;">' + esc(l.appt_time) + '</div>' : '<div class="date">' + fmtDate(l.created_at) + '</div>') +
+            (lgA ? '<div class="lg-appt">' + esc(lgA) + '</div>' : (currentTab === "today" || isDayTab(currentTab)) && l.appt_time ? '<div class="date" style="font-weight:800;color:var(--brand);font-size:15px;">' + esc(l.appt_time) + '</div>' : '<div class="date">' + fmtDate(l.created_at) + '</div>') +
             '<span class="badge ' + statusClass(statusOf(l)) + '">' + esc(statusOf(l)) + (statusOf(l)==="Sold" && l.sale_amount ? ' \u00b7 ' + esc(fmtMoney(l.sale_amount)) : '') + '</span>' +
             (l.contact_request && !l.contact_done ? '<div class="due" style="color:#b45309;font-weight:800;">\ud83d\udcde Contact the ' + esc(String(l.contact_request.who || "homeowner").toLowerCase()) + '</div>' : '') +
             (l.owners_gotin && !l.owners_result_at && l.appt_date === todayISO() ? '<div class="due" style="color:#166534;font-weight:800;">\u2705 Owner got in</div>' : '') +
@@ -2976,6 +3034,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 
     var html =
       '<button type="button" class="lead-share" data-lead-share="1" aria-label="Send lead to iMessage"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>' +
+      (WL && !MINE && !GB && (CFG.features || {}).shareDispatch ? '<button type="button" class="lead-share lg-disp" data-lg-dispatch="1" aria-label="Send to dispatch" style="right:64px;width:auto;padding:0 12px;font-weight:800;font-size:13px">\ud83d\udcde Dispatch</button>' : '') +
       '<h2>' + esc(fullName(l.first_name, l.last_name) || "Unnamed") + '</h2>' +
       '<div class="addr">' + esc(l.address || "No address") + (l.zip ? ", " + esc(l.zip) : "") + '</div>' +
       (interestsHtml ? '<div style="margin-bottom:14px;">' + interestsHtml + '</div>' : '') +
@@ -3083,6 +3142,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       notes: document.getElementById("f_notes").value.trim()
     };
     if(window.SR && window.SR.isOn() && data.interests.indexOf("Solar") === -1) data.interests.push("Solar");
+    if(!editingId && window._lgNewPin){ data.lat = window._lgNewPin.lat; data.lng = window._lgNewPin.lng; data.geo_src = "manual"; } window._lgNewPin = null;
 
     if(editingId){
       var l = leads.find(function(x){ return x.id === editingId; });
@@ -3246,13 +3306,25 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     setTimeout(function(){ ta.focus(); ta.select(); }, 50);
   }
 
+  function lgStampBackup(){ try { localStorage.setItem(CO_PREFIX + "last_backup", String(Date.now())); } catch(e){} }
+  function lgLastBackup(){ var t = 0; try { t = +localStorage.getItem(CO_PREFIX + "last_backup") || 0; } catch(e){} return t; }
+  function lgAgo(t){ if(!t) return "never"; var d = Math.floor((Date.now() - t) / 864e5); if(d < 1){ var h = Math.floor((Date.now() - t) / 36e5); return h < 1 ? "just now" : h + " hour" + (h === 1 ? "" : "s") + " ago"; } return d + " day" + (d === 1 ? "" : "s") + " ago"; }
+  function lgEmailBackup(){
+    if(!leads.length){ alert("No leads to back up yet."); return; }
+    var to = ""; try { to = localStorage.getItem(CO_PREFIX + "backup_email") || ""; } catch(e){}
+    var csv = buildCSV(), name = (CFG.company || "leadgen").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-leads-" + todayISO() + ".csv";
+    var subj = (CFG.company || "LeadGen") + " leads backup " + todayISO();
+    try { var f = new File([csv], name, { type: "text/csv" }); if(navigator.canShare && navigator.canShare({ files: [f] })){ if(to && navigator.clipboard) navigator.clipboard.writeText(to).catch(function(){}); navigator.share({ files: [f], title: subj, text: to ? "Send to " + to : subj }).then(lgStampBackup).catch(function(){}); return; } } catch(e){}
+    lgStampBackup(); location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(csv.slice(0, 15000));
+  }
   function exportLeads(){
     if(leads.length === 0){
       alert("No leads to export yet.");
       return;
     }
     var csv = buildCSV();
-    var filename = (COMPANY === "socal" ? "socal" : "villa-pacifica") + "-leads-" + new Date().toISOString().slice(0,10) + ".csv";
+    var filename = (WL && !MINE && !GB ? (CFG.company || "leadgen").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : COMPANY === "socal" ? "socal" : "villa-pacifica") + "-leads-" + new Date().toISOString().slice(0,10) + ".csv";
+    lgStampBackup();
 
     try {
       var file = new File([csv], filename, { type: "text/csv" });
@@ -3772,6 +3844,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }
   });
   document.getElementById("tabs").addEventListener("click", function(e){
+    if(e.target.closest("[data-lgmore]")){ window._lgTabsOpen = !window._lgTabsOpen; renderList(); return; }
     var t = e.target.closest("[data-tab]"); if(!t) return;
     currentTab = t.getAttribute("data-tab"); renderList();
   });
@@ -3865,7 +3938,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   document.getElementById("fullSaveBtn").addEventListener("click", function(){
     var btn = this; btn.textContent = "Preparing\u2026";
     fullBackup().then(function(obj){
-      var name = "leadgen-full-backup-" + todayISO() + ".json";
+      var name = "leadgen-full-backup-" + todayISO() + ".json"; lgStampBackup();
       var file = new File([JSON.stringify(obj)], name, { type: "application/json" });
       var nLeads = 0; try { nLeads = JSON.parse(obj.storage[CO_PREFIX + "leads_v1"] || "[]").length; } catch(e){}
       var nPics = (obj.photos[CO_PREFIX] || []).length;
@@ -4133,11 +4206,17 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var whenTxt = (when || "tomorrow") + " at " + (time ? time.replace(":00 ", " ") : "___");
     var dayTxt = (when === "tomorrow" || !when) ? "tomorrow\u2019s" : (when === "today" ? "today\u2019s" : when + "\u2019s");
     Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-when"), function(el){ el.textContent = whenTxt; });
+    Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-whencap"), function(el){ el.textContent = whenTxt.charAt(0).toUpperCase() + whenTxt.slice(1); });
     Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-day"), function(el){ el.textContent = dayTxt; });
+    var tmm = timeMins(time), winTxt = "___:30 or ___:00";   // e.g. 5:00 PM appointment -> "5:30 PM or 6:00 PM" (the hour after it starts)
+    if(tmm < 9999){ var f = function(m){ var h = Math.floor(m / 60), hh = h % 12 || 12; return hh + ":" + String(m % 60).padStart(2, "0") + (h % 24 < 12 ? " AM" : " PM"); }; winTxt = f(tmm + 30) + " or " + f(tmm + 60); }
+    Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-win"), function(el){ el.textContent = winTxt; });
     var rel = (document.getElementById("f_dm_rel").value || "Spouse").toLowerCase();
     var who = [rel + " " + (spouse || "___")].concat(getOthers().filter(function(o){ return o.name; }).map(function(o){ return o.rel.toLowerCase() + " " + o.name; }));
     var whoTxt = who.length > 1 ? who.slice(0, -1).join(", ") + " and " + who[who.length - 1] : who[0];
     Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-spouse"), function(el){ el.textContent = whoTxt; });
+    var nm = [spouse].concat(getOthers().map(function(o){ return o.name; })).filter(Boolean), nmTxt = nm.length ? (nm.length > 1 ? nm.slice(0, -1).join(", ") + " and " + nm[nm.length - 1] : nm[0]) : "___";
+    Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-dmn"), function(el){ el.textContent = nmTxt; });
     var sole = document.getElementById("f_sole_owner").checked;
     Array.prototype.forEach.call(document.querySelectorAll("#closeScript .s-dm-clause"), function(el){ el.style.display = sole ? "none" : ""; });
   }
@@ -4558,6 +4637,42 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function tcClock(ts){ return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
   function tcWeekMs(off){ var r = periodRange("week", off || 0), d = new Date(r[0]), tot = 0; for(var i = 0; i < 7; i++){ tot += tcSummary(tcDayISO(d.getTime())).worked; d.setDate(d.getDate() + 1); } return tot; }
   function tcPunch(type){ var a = tcList(); a.push({ id: "p" + Date.now(), type: type, ts: Date.now() }); tcSave(a); renderClock(); }
+  var tcOpen = false, tcNotified = "";
+  var DOORS_KEY = CO_PREFIX + "doors_v1";
+  function doorsMap(){ try { return JSON.parse(localStorage.getItem(DOORS_KEY) || "{}"); } catch(e){ return {}; } }
+  function doorsIn(rng){ var m = doorsMap(), n = 0; Object.keys(m).forEach(function(k){ var p = k.split("-"), t = new Date(+p[0], +p[1]-1, +p[2]).getTime(); if(t >= rng[0] && t < rng[1]) n += +m[k] || 0; }); return n; }
+  function goalN(){ var g = 4; try { g = +localStorage.getItem(CO_PREFIX + "goal_appts") || 4; } catch(e){} return g; }
+  function apptsToday(){ var r = periodRange("today", 0); return leads.filter(function(l){ return l.appt_date && l.created_at >= r[0] && l.created_at < r[1]; }).length; }
+  function renderDayBar(){
+    var el = document.getElementById("lgDay"); if(!el) return;
+    var g = lgF("statsGoal"), d = lgF("statsDoors"); el.hidden = !(g || d); if(el.hidden) return;
+    var h = "";
+    if(g){ var n = apptsToday(), G = goalN(); h += '<div class="lg-goal"><div class="t"><span>\ud83c\udfaf Today\u2019s goal</span><span>' + n + ' of ' + G + ' appts</span></div><div class="bar"><i style="width:' + Math.min(100, Math.round(n * 100 / G)) + '%"></i></div></div>'; }
+    if(d){ var td = doorsMap()[todayISO()] || 0; h += '<div class="lg-doors"><b>' + td + '</b><span>doors knocked today</span><button type="button" class="m" data-door="-1" aria-label="Minus one door">\u2212</button><button type="button" data-door="1" aria-label="Add one door">+1</button></div>'; }
+    el.innerHTML = h;
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-door]"); if(!b) return;
+    var m = doorsMap(), k = todayISO(); m[k] = Math.max(0, (+m[k] || 0) + (+b.getAttribute("data-door")));
+    if(+b.getAttribute("data-door") > 0 && lgF("mapDoors") && navigator.geolocation) navigator.geolocation.getCurrentPosition(function(pos){ try { var a = JSON.parse(localStorage.getItem(DOORPTS_KEY) || "[]"); a.push({ lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), ts: Date.now() }); localStorage.setItem(DOORPTS_KEY, JSON.stringify(a.slice(-3000))); } catch(err){} }, function(){}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }); try { localStorage.setItem(DOORS_KEY, JSON.stringify(m)); } catch(err){} renderDayBar(); });
+  function lgStatsText(c){
+    return "Stats \u2014 " + (CFG.rep || "") + (CFG.company ? " (" + CFG.company + ")" : "") + " \u00b7 " + periodLabel(statPeriod, statOffset) + "\n" +
+      (lgF("statsDoors") ? "Doors: " + doorsIn(periodRange(statPeriod, statOffset)) + "\n" : "") +
+      "Leads: " + c.leads + "\nAppts set: " + c.appts + "\nConfirmed: " + c.confirmed + "\nSold: " + c.sold + (c.money ? " (" + fmtMoney(c.money) + ")" : "") + "\nPitch miss: " + c.miss;
+  }
+  function lgF(k){ return WL && !MINE && !GB && !!((CFG.features || {})[k]); }
+  function lgLunchMs(){ var m = 30; try { m = +localStorage.getItem(CO_PREFIX + "lunch_min") || 30; } catch(e){} return m * 60000; }
+  function lgHoursEnd(iso){   // company's end-of-day for that date, in minutes after midnight
+    var H = (CFG && CFG.hours) || {}, p = iso.split("-"), dow = new Date(+p[0], +p[1]-1, +p[2]).getDay();
+    if(dow === 0) return H.sun ? +H.sunEnd * 60 : null; if(dow === 6) return H.sat ? +H.satEnd * 60 : null; return H.wkEnd != null ? +H.wkEnd * 60 : null;
+  }
+  function lgSheetText(){
+    var r = periodRange("week", 0), d = new Date(r[0]), lines = [], tot = 0;
+    for(var i = 0; i < 7; i++){ var iso = tcDayISO(d.getTime()), ps = tcForDay(iso), sm = tcSummary(iso);
+      if(ps.length){ var ins = ps.filter(function(x){ return x.type === "in"; })[0], outs = ps.filter(function(x){ return x.type === "out"; }).slice(-1)[0];
+        lines.push(d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ": " + (ins ? tcClock(ins.ts) : "?") + " \u2013 " + (outs ? tcClock(outs.ts) : "still in") + " \u00b7 lunch " + tcFmt(sm.lunch) + " \u00b7 worked " + tcFmt(sm.worked)); tot += sm.worked; }
+      d.setDate(d.getDate() + 1); }
+    return "Timesheet \u2014 " + (CFG.rep || "") + (CFG.company ? " (" + CFG.company + ")" : "") + "\n" + (lines.length ? lines.join("\n") : "No punches this week.") + "\nTotal worked: " + tcFmt(tot);
+  }
   function renderClock(){
     var box = document.getElementById("timeClock"); if(!box) return;
     if(COMPANY === "socal" || (REP_APP && window.LG_PRESET)){ box.hidden = true; return; }   // reps on /rep clock in; Ruben does not
@@ -4569,10 +4684,17 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       else if(st === "break") btns = '<button type="button" class="tc-b in wide" data-tc="bend">\u2705 End break</button>';
       else if(st === "lunch") btns = '<button type="button" class="tc-b in wide" data-tc="lend">\u2705 Lunch in (back to work)</button>';
     }
+    if(lgF("clockCompact") && isToday && st === "out" && !tcEdit && !tcOpen && !tcForDay(day).length){
+      box.innerHTML = '<div class="tc-compact"><button type="button" class="tc-b in" data-tc="in">\u25b6\ufe0f Clock in</button><button type="button" class="tc-more" data-tc="open">Week ' + tcFmt(tcWeekMs(0)) + ' \u203a</button></div>';
+      return;
+    }
     var stTxt = !isToday ? "" : st === "out" ? (tcForDay(day).length ? "Clocked out" : "Not clocked in") : st === "in" ? "\ud83d\udfe2 On the clock" : st === "break" ? "\u2615 On break" : "\ud83c\udf74 At lunch";
     var bLive = "";
     if(isToday && st === "break" && sm.openBreakAt){ bLive = '<div class="tc-cd" data-cd-start="' + sm.openBreakAt + '" data-cd-len="600000" data-cd-name="Break"></div>'; }
-    if(isToday && st === "lunch" && sm.openLunchAt){ bLive = '<div class="tc-cd" data-cd-start="' + sm.openLunchAt + '" data-cd-len="1800000" data-cd-name="Lunch"></div>'; }
+    if(isToday && st === "lunch" && sm.openLunchAt){ bLive = '<div class="tc-cd" data-cd-start="' + sm.openLunchAt + '" data-cd-len="' + (WL && !MINE && !GB ? lgLunchMs() : 1800000) + '" data-cd-name="Lunch"></div>'; }
+    if(lgF("clockRemind") && isToday && st !== "out"){ var he = lgHoursEnd(day), nd = new Date(), nm = nd.getHours() * 60 + nd.getMinutes();
+      if(he != null && nm >= he + 30){ bLive = '<div class="tc-warn">\u23f0 Still clocked in \u2014 your day ended at ' + hourLabel(he / 60) + '. Clock out?</div>' + bLive;
+        if(tcNotified !== day && window.Notification && Notification.permission === "granted"){ tcNotified = day; try { new Notification("Still clocked in", { body: "Your day ended at " + hourLabel(he / 60) + ". Clock out?" }); } catch(e){} } } }
     var ps = tcForDay(day);
     var list = tcEdit ? '<div class="tc-edit">' + (ps.length ? ps.map(function(x){
         var t = new Date(x.ts), hh = String(t.getHours()).padStart(2, "0"), mm = String(t.getMinutes()).padStart(2, "0");
@@ -4585,7 +4707,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<button type="button" class="tc-nav" data-tc="next"' + (isToday ? " disabled" : "") + '>\u203a</button><span class="tc-st">' + stTxt + '</span>' +
         '<button type="button" class="tc-editbtn" data-tc="edit">' + (tcEdit ? "Done" : "\u270e Edit") + '</button></div>' +
       '<div class="tc-tot"><div><b>' + tcFmt(sm.worked) + '</b><small>worked</small></div><div><b>' + tcFmt(sm.lunch) + '</b><small>lunch</small></div><div><b>' + tcFmt(sm.brk) + '</b><small>breaks</small></div><div><b>' + tcFmt(tcWeekMs(weekOffsetFor(day))) + '</b><small>' + (day === tcDayISO(Date.now()) ? 'this week' : 'that week') + '</small></div></div>' +
-      bLive + (btns ? '<div class="tc-btns">' + btns + '</div>' : '') + list;
+      bLive + (btns ? '<div class="tc-btns">' + btns + '</div>' : '') + list + (lgF("clockSheet") && !tcEdit ? '<button type="button" class="tc-sheet" data-tc="sheet">\ud83d\udce4 Send my timesheet</button>' : '');
+    if(lgF("clockRemind") && isToday && st !== "out"){ clearTimeout(tcTimer); tcTimer = setTimeout(renderClock, 30000); }
     clearTimeout(tcTimer); if(isToday && st !== "out"){ tcTimer = setTimeout(renderClock, 30000); }
     tcTick();
   }
@@ -4608,6 +4731,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var a = b.getAttribute("data-tc");
     if(a === "prev" || a === "next"){ var p = day.split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + (a === "prev" ? -1 : 1)); var iso = tcDayISO(d.getTime()); tcDay = iso >= today ? null : iso; renderClock(); return; }
     if(a === "edit"){ tcEdit = !tcEdit; renderClock(); return; }
+    if(a === "open"){ tcOpen = true; renderClock(); return; }
+    if(a === "sheet"){ var txt = lgSheetText(); if(navigator.share){ navigator.share({ text: txt }).catch(function(){}); } else { location.href = "sms:?&body=" + encodeURIComponent(txt); } return; }
     if(a === "add"){
       var p2 = day.split("-"), now = new Date(), t = new Date(+p2[0], +p2[1]-1, +p2[2], now.getHours(), now.getMinutes());
       var arr = tcList(); arr.push({ id: "p" + Date.now(), type: "in", ts: t.getTime() }); tcSave(arr); renderClock(); return;
@@ -4711,8 +4836,10 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var notRan = c.noshow + c.ctc + c.nomr;
     var html =
       '<div class="st-h">At the door</div><div class="st-grid">' +
-        card(c.leads, "Leads", "", "leads") + card(c.appts, "Appts set", "", "appts") + card(pct(c.appts, c.leads), "Set rate", "", "appts") +
+        (lgF("statsDoors") ? (function(){ var dn = doorsIn(periodRange(statPeriod, statOffset)); return card(dn, "\ud83d\udeaa Doors", "", "") + card(c.leads, "Leads", "", "leads") + card(c.appts, "Appts set", "", "appts") + '</div><div class="st-grid">' + card(dn ? (Math.round(c.leads * 1000 / dn) / 10) : "\u2014", "Leads per 100 doors", "", "") + card(pct(c.appts, dn), "Set rate (per door)", "", "appts"); })()
+          : card(c.leads, "Leads", "", "leads") + card(c.appts, "Appts set", "", "appts") + card(pct(c.appts, c.leads), "Set rate", "", "appts")) +
       '</div>' +
+      (lgF("statsGoal") && statPeriod === "today" && statOffset === 0 ? '<div class="lg-goal" style="margin:4px 0 12px"><div class="t"><span>\ud83c\udfaf Goal</span><span>' + apptsToday() + ' of ' + goalN() + ' appts</span></div><div class="bar"><i style="width:' + Math.min(100, Math.round(apptsToday() * 100 / goalN())) + '%"></i></div></div>' : '') +
       '<div class="st-h">Confirmations</div><div class="st-grid">' +
         card(c.confirmed, "\u2705 Confirmed", "good", "confirmed") + card(c.blowout, "\ud83d\udca5 Blow outs", "bad", "blowout") + card(c.na, "\ud83d\udeab NA", "bad", "na") +
       '</div>' +
@@ -4737,7 +4864,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           '</div>';
       })() +
       (COMPANY !== "socal" || WL ? '' : statPeriod === "week" ? pointsHtml(c) : '<div class="st-h">Pay points</div><div class="st-pts"><div class="sub">Points reset every week \u2014 tap <b>Week</b> to see your points and tier.</div></div>') +
-      (WL && CFG.features && !CFG.features.gas ? '' : gasHtml());
+      (WL && CFG.features && !CFG.features.gas ? '' : gasHtml()) +
+      (lgF("statsShare") ? '<button type="button" class="lg-share" id="lgShareStats">\ud83d\udce4 Share my stats</button>' : '');
     var body = document.getElementById("statsBody");
     if(statDrill){
       var keys = statDrill.k.split(","), seen = {}, list = [];
@@ -4752,6 +4880,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       return;
     }
     body.innerHTML = html;
+    var shb = document.getElementById("lgShareStats"); if(shb) shb.onclick = function(){ var txt = lgStatsText(c); if(navigator.share){ navigator.share({ text: txt }).catch(function(){}); } else { location.href = "sms:?&body=" + encodeURIComponent(txt); } };
   }
   document.getElementById("statsBody").addEventListener("click", function(e){
     if(e.target.closest("input, .hrs, .gas, button")) return;
@@ -4773,7 +4902,13 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   });
 
   // ---- Backup sheet ----
-  document.getElementById("backupBtn").addEventListener("click", function(){ renderTrash(); document.getElementById("backupSheet").hidden = false; });
+  document.getElementById("backupBtn").addEventListener("click", function(){ renderTrash();
+    if(WL && !MINE && !GB){
+      var bi = document.getElementById("backupIntro"); if(bi) bi.innerHTML = 'Your leads are saved on this phone. <b>Last backup: ' + lgAgo(lgLastBackup()) + '</b>.';
+      var sh = document.getElementById("backupSheet"); sh.querySelectorAll("p").forEach(function(p){ if(/Both companies/.test(p.textContent)) p.textContent = "Everything in this app: leads, photos, stats, time clock, hours, gas & miles, settings. Do this before deleting or re-adding the app icon."; });
+      var eb = document.getElementById("lgEmailBk"); if((CFG.features || {}).backupEmail){ if(!eb){ eb = document.createElement("button"); eb.type = "button"; eb.id = "lgEmailBk"; eb.innerHTML = "\u2709\ufe0f Email my backup"; eb.onclick = lgEmailBackup; var ex = document.getElementById("exportBtn"); ex.parentNode.insertBefore(eb, ex.nextSibling); } } else if(eb){ eb.remove(); }
+    }
+    document.getElementById("backupSheet").hidden = false; });
   // ---- Recently deleted (30 days) ----
   var TRASH_KEY = CO_PREFIX + "trash_v1";
   function trashList(){ try{ return JSON.parse(localStorage.getItem(TRASH_KEY) || "[]"); }catch(e){ return []; } }
@@ -4836,6 +4971,17 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(isDue(l) || st === "New" || st === "No Answer" || st === "Confirm NA" || st === "No Show" || st === "No Mr./Mrs.") return "#e08a00";
     return "#8a9199";
   }
+  var lmFilt = "all";
+  function pinGroup(l){ var c = pinColor(l); return c === "#0b6b3a" ? "sold" : c === "#2f6fd6" ? "booked" : c === "#e08a00" ? "follow" : c === "#c0392b" || c === "#7b3fbf" ? "lost" : "other"; }
+  function lmCardHtml(l){
+    var ph = String(l.phone || "").replace(/[^\d+]/g, ""), ap = lgApptLabel(l), nm = l.homeowner_name || fullName(l.first_name, l.last_name) || "Lead";
+    var dir = "https://maps.google.com/?daddr=" + (l.lat && l.lng ? l.lat + "," + l.lng : encodeURIComponent(l.address || ""));
+    return '<div class="lm-pop lm-card"><b>' + esc(nm) + '</b><span class="s">' + esc(l.address || "") + ' \u00b7 ' + esc(statusOf(l)) + '</span>' + (ap ? '<span class="ap">\ud83d\udcc5 ' + esc(ap) + '</span>' : '') +
+      '<div class="lm-acts">' + (ph.length >= 7 ? '<a href="tel:' + ph + '">\ud83d\udcde Call</a><a href="sms:' + ph + '">\ud83d\udcac Text</a>' : '') + '<a href="' + dir + '" target="_blank" rel="noopener">\ud83e\udded Directions</a></div>' +
+      '<button type="button" data-open-lead="' + esc(l.id) + '">Open lead</button> <button type="button" class="mv" data-move-lead="' + esc(l.id) + '">\u2725 Move pin</button></div>';
+  }
+  var DOORPTS_KEY = CO_PREFIX + "doorpts_v1";
+  function doorPts(){ try { var cut = Date.now() - 30 * 864e5; return JSON.parse(localStorage.getItem(DOORPTS_KEY) || "[]").filter(function(d){ return d.ts > cut; }); } catch(e){ return []; } }
   function renderMapBar(){
     var have = leads.filter(function(l){ return l.lat && l.lng; }).length;
     var missing = leads.filter(function(l){ return !(l.lat && l.lng) && l.address && !l.geo_fail; }).length;
@@ -4843,6 +4989,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       (geocoding ? '<span class="lm-busy">Locating ' + missing + ' more\u2026</span>' : (missing ? '<button type="button" id="lmGeo">Find ' + missing + ' address' + (missing === 1 ? '' : 'es') + '</button>' : '')) +
       '<button type="button" class="alt" id="lmMe">\ud83d\udccd Me</button>' +
       (!geocoding && leads.some(function(l){ return l.geo_src === "address" || l.geo_fail; }) ? '<button type="button" class="alt" id="lmRecheck">\u21bb Re-check address pins</button>' : '') +
+      (lgF("mapFilter") ? '<div class="lm-filt">' + [["all","All"],["booked","Booked"],["follow","Follow-up"],["sold","Sold"],["lost","Lost"],["other","Other"]].map(function(f){ return '<button type="button" data-lmf="' + f[0] + '" class="' + (lmFilt === f[0] ? "on" : "") + '">' + f[1] + '</button>'; }).join("") + '</div>' : '') +
+      (lgF("mapNew") ? '<div style="width:100%;font-size:12px;color:#6b7086;margin-top:4px">Tip: press and hold a house to start a new lead there.</div>' : '') +
       (movingId ? '<div class="lm-move">Tap the map where this house is. <button type="button" class="alt" id="lmMoveCancel">Cancel</button></div>' : '');
   }
   function drawPins(fit){
@@ -4850,11 +4998,13 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(lmLayer){ lmLayer.remove(); }
     lmLayer = L.layerGroup().addTo(lmMap);
     var pts = [];
+    if(lgF("mapDoors")) doorPts().forEach(function(d){ L.circleMarker([d.lat, d.lng], { radius: 4, color: "#6b7280", weight: 1, fillColor: "#9ca3af", fillOpacity: .7 }).addTo(lmLayer); });
     leads.forEach(function(l){
       if(!(l.lat && l.lng)) return;
+      if(lgF("mapFilter") && lmFilt !== "all" && pinGroup(l) !== lmFilt) return;
       pts.push([l.lat, l.lng]);
       L.circleMarker([l.lat, l.lng], { radius: 9, color: "#fff", weight: 2, fillColor: pinColor(l), fillOpacity: 1 })
-        .bindPopup('<div class="lm-pop"><b>' + esc(l.homeowner_name || fullName(l.first_name, l.last_name) || "Lead") + '</b><span>' + esc(l.address || "") + ' \u00b7 ' + esc(statusOf(l)) + '</span><button type="button" data-open-lead="' + esc(l.id) + '">Open lead</button> <button type="button" class="mv" data-move-lead="' + esc(l.id) + '">\u2725 Move pin</button></div>')
+        .bindPopup(lgF("mapCard") ? lmCardHtml(l) : '<div class="lm-pop"><b>' + esc(l.homeowner_name || fullName(l.first_name, l.last_name) || "Lead") + '</b><span>' + esc(l.address || "") + ' \u00b7 ' + esc(statusOf(l)) + '</span><button type="button" data-open-lead="' + esc(l.id) + '">Open lead</button> <button type="button" class="mv" data-move-lead="' + esc(l.id) + '">\u2725 Move pin</button></div>')
         .addTo(lmLayer);
     });
     if(fit){
@@ -4873,6 +5023,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           var l = leads.find(function(x){ return x.id === movingId; });
           if(l){ l.lat = +ev.latlng.lat.toFixed(6); l.lng = +ev.latlng.lng.toFixed(6); l.geo_src = "manual"; delete l.geo_fail; save(); }
           movingId = null; renderMapBar(); drawPins(false);
+        });
+        lmMap.on("contextmenu", function(ev){   // long-press on phones
+          if(!lgF("mapNew") || movingId) return;
+          var la = ev.latlng.lat, ln = ev.latlng.lng;
+          fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + la + "&lon=" + ln, { headers: { "Accept": "application/json" } }).then(function(r){ return r.json(); }).then(function(j){
+            var a = (j && j.address) || {}, street = [a.house_number, a.road].filter(Boolean).join(" "), zip = a.postcode || "";
+            if(!confirm("Start a new lead at " + (street || "this spot") + "?")) return;
+            openNewForm(); setTimeout(function(){ var fa = document.getElementById("f_address"), fz = document.getElementById("f_zip"); if(fa){ fa.value = street; fa.dispatchEvent(new Event("input")); } if(fz){ fz.value = zip; fz.dispatchEvent(new Event("input")); } window._lgNewPin = { lat: +la.toFixed(6), lng: +ln.toFixed(6) }; }, 60);
+          }).catch(function(){ if(confirm("Start a new lead here? (couldn't look up the address)")){ openNewForm(); window._lgNewPin = { lat: +la.toFixed(6), lng: +ln.toFixed(6) }; } });
         });
       }
       setTimeout(function(){ lmMap.invalidateSize(); drawPins(true); autoLocate(); }, 50);
@@ -4952,6 +5111,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       geocodeNext(leads.filter(function(l){ return !(l.lat && l.lng) && l.address && !l.geo_fail; }));
     }
     if(e.target.id === "lmMoveCancel"){ movingId = null; renderMapBar(); return; }
+    var fb = e.target.closest && e.target.closest("[data-lmf]"); if(fb){ lmFilt = fb.getAttribute("data-lmf"); renderMapBar(); drawPins(true); return; }
     if(e.target.id === "lmRecheck" && !geocoding){
       var redo = leads.filter(function(l){ return (l.geo_src === "address" || l.geo_fail) && l.address; });
       redo.forEach(function(l){ delete l.lat; delete l.lng; delete l.geo_fail; delete l.geo_src; });
@@ -5074,6 +5234,28 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         Array.prototype.slice.call(box.querySelectorAll("label.interest-toggle")).forEach(function(lb){ if(lb !== other) lb.remove(); });
         (CFG.products || []).forEach(function(pn){ var lb = document.createElement("label"); lb.className = "interest-toggle"; lb.innerHTML = '<input type="checkbox" class="f_interest" value="' + esc(pn) + '">' + esc(pn); box.insertBefore(lb, other || null); });
       }
+      if(!MINE && !GB){
+        var rt = document.getElementById("formRepTitle"); if(rt) rt.textContent = CFG.rep ? "Rep: " + CFG.rep : (CFG.company || "");
+        var inf = document.querySelector("#infoScript .step div");   // LeadGen info script: Art's way of gathering the info
+        if(inf) inf.innerHTML = '<span class="tag">Info</span>' +
+          '<p>&ldquo;My name is <b class="me-first">' + esc((CFG.rep || "___").split(" ")[0]) + '</b>, what&rsquo;s yours? And how do I spell your last name?&rdquo;</p>' +
+          '<p>&ldquo;And the address here is <b class="i-addr">___</b>, and the zip is <b class="i-zip">___</b>?&rdquo;</p>' +
+          '<p>&ldquo;About 5&ndash;10 minutes, one of my dispatchers is going to confirm I have the correct address and that I was very professional and informative &ndash; was I? I will highly appreciate if you shared that feedback with my dispatchers. What&rsquo;s the best number to confirm, (619) or (858)?&rdquo;</p>' +
+          '<p>&ldquo;And how do I spell your spouse&rsquo;s name?&rdquo;</p>';
+        var cs = document.getElementById("closeScript");   // LeadGen: reminder text is the last thing said, after spouse, conflicts and setting the stage
+        if(cs){ var s1 = Array.prototype.filter.call(cs.querySelectorAll(".step"), function(x){ var tg = x.querySelector(".tag"); return tg && /Separate the spouse/i.test(tg.textContent); })[0];   // Art's possible-conflicts check
+          if(s1) s1.querySelector("div").innerHTML = '<span class="tag">1 &middot; Possible conflicts</span>' +
+            '<p>&ldquo;That you know of, for now no plans that you might&rsquo;ve forgot about <b class="s-win">___</b>?<span class="s-dm-clause"> Now for <b class="s-dmn">___</b>, as of now they don&rsquo;t have anything going on around the same time?</span> Ok, just want to make sure we don&rsquo;t get in the way of any inconveniences and that we have your individual attention!&rdquo;</p>'; }
+        if(cs){ var s2 = Array.prototype.filter.call(cs.querySelectorAll(".step"), function(x){ var tg = x.querySelector(".tag"); return tg && /Set the stage/i.test(tg.textContent); })[0];   // Art's set-the-stage
+          if(s2) s2.querySelector("div").innerHTML = '<span class="tag">2 &middot; Set the stage</span>' +
+            '<p>&ldquo;<b class="s-whencap">Tomorrow at ___</b>, my specialist will knock on your door. Whoever answers the door, please invite him in! He will share information on who we are, show credentials &ndash; we are licensed, insured, bonded and up to date. We have referrals where we&rsquo;ve done work nearby. We will provide a free inspection and take down dimensions.&rdquo;</p>' +
+            '<p>&ldquo;Once we are done, we will discuss damages of concerning areas, how we will repair, and discuss pricing. If you qualify for special pricing, you will be able to compare to regular rates. Customers who qualify for special prices are Military (active or vet), First Responders and Professional Educators.&rdquo;</p>' +
+            '<p>&ldquo;Now, if you&rsquo;d like to move forward with us, we will provide a discounted price for scheduling the project sooner than later. Sounds good? Any questions or concerns that I may need to address? Cool! Thank you for the opportunity &ndash; hopefully in the future you decide we are the wisest choice for you!&rdquo;</p>'; }
+        if(cs) Array.prototype.forEach.call(cs.querySelectorAll(".step"), function(x){ var tg = x.querySelector(".tag"); if(tg && /Confirmation/.test(tg.textContent)) x.remove(); });   // dispatcher line in the info script already covers the confirm call
+        if(cs && !cs.querySelector("[data-lg-remind]")){ var st = document.createElement("label"); st.className = "step"; st.setAttribute("data-lg-remind", "1");
+          st.innerHTML = '<input type="checkbox"><div><span class="tag">' + (cs.querySelectorAll(".step").length + 1) + ' &middot; Reminder text</span><p>&ldquo;I&rsquo;m texting you a reminder right now &ndash; did it come through?&rdquo;</p></div>';
+          cs.appendChild(st); }
+      }
       var gear = document.getElementById("wlGear"); gear.hidden = false;
       var hrs = ""; for(var h = 6; h <= 22; h++) hrs += '<option value="' + h + '">' + hourLabel(h) + '</option>';
       ["wlWkS","wlWkE","wlSatS","wlSatE","wlSunS","wlSunE"].forEach(function(id){ document.getElementById(id).innerHTML = hrs; });
@@ -5103,6 +5285,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       $w("wlLogoClear").onclick = function(){ logoData = ""; paintLogo(); };
       $w("wlCancel").onclick = function(){ $w("wlSetup").classList.remove("open"); };
       gear.onclick = openSetup;
+      if($w("wlLunch")){ try { $w("wlLunch").value = localStorage.getItem(WLP + "lunch_min") || "30"; } catch(e){} $w("wlLunch").onchange = function(){ try { localStorage.setItem(WLP + "lunch_min", this.value); } catch(e){} }; }
+      if(FIXED){ var tco = document.querySelector(".lg-tcopts"); if(tco) tco.style.display = "none"; var sto = document.querySelector(".lg-stopts"); if(sto) sto.style.display = "none"; var mpo = document.querySelector(".lg-mapopts"); if(mpo) mpo.style.display = "none"; var sho = document.querySelector(".lg-shopts"); if(sho) sho.style.display = "none"; }
+      if($w("wlBkEmail")){ try { $w("wlBkEmail").value = localStorage.getItem(WLP + "backup_email") || ""; } catch(e){} $w("wlBkEmail").oninput = function(){ try { localStorage.setItem(WLP + "backup_email", this.value.trim()); } catch(e){} }; }
+      if($w("wlDispatch")){ try { $w("wlDispatch").value = localStorage.getItem(WLP + "dispatch_num") || ""; } catch(e){} $w("wlDispatch").oninput = function(){ try { localStorage.setItem(WLP + "dispatch_num", this.value.trim()); } catch(e){} }; }
+      if($w("wlGoal")){ try { $w("wlGoal").value = localStorage.getItem(WLP + "goal_appts") || "4"; } catch(e){} $w("wlGoal").onchange = function(){ try { localStorage.setItem(WLP + "goal_appts", this.value); } catch(e){} }; }
       $w("wlSave").onclick = function(){
         var name = FIXED ? CFG.company : $w("wlCompany").value.trim(); if(!name){ alert("Enter your company name"); return; }
         var prods = $w("wlProducts").value.split(/\n/).map(function(x){ return x.trim(); }).filter(function(x){ return x && !/^other$/i.test(x); });
@@ -5176,10 +5363,37 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     <div class="wl-card"><h3>Features</h3>
       <label class="wl-chk"><input type="checkbox" data-wlf="stats"> &#128202; Stats</label>
       <label class="wl-chk"><input type="checkbox" data-wlf="map"> &#128506;&#65039; Map with address search</label>
+      <div class="lg-mapopts" style="margin:2px 0 6px 28px">
+        <label class="wl-chk"><input type="checkbox" data-wlf="mapCard"> Tap a pin: call, text, directions</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="mapNew"> Long-press a house to start a new lead</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="mapDoors"> Show knocked doors on the map</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="mapFilter"> Filter pins by status</label>
+      </div>
       <label class="wl-chk"><input type="checkbox" data-wlf="clock"> &#9201;&#65039; Time clock (clock in, breaks, lunch)</label>
+      <div class="lg-tcopts" style="margin:2px 0 6px 28px">
+        <label class="wl-chk"><input type="checkbox" data-wlf="clockCompact"> Small clock-in bar when not clocked in</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="clockRemind"> Clock-out reminder (30 min after hours end)</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="clockSheet"> &ldquo;Send my timesheet&rdquo; button</label>
+        <div class="wl-f" style="margin-top:6px"><label>Lunch length (timer)</label><select id="wlLunch"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select></div>
+      </div>
       <label class="wl-chk"><input type="checkbox" data-wlf="gas"> &#9981; Gas &amp; miles in Stats</label>
+      <div class="lg-stopts" style="margin:2px 0 6px 28px">
+        <label class="wl-chk"><input type="checkbox" data-wlf="statsGoal"> Daily goal bar</label>
+        <div class="wl-f" style="margin:2px 0 6px"><label>Appointments goal per day</label><select id="wlGoal"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></div>
+        <label class="wl-chk"><input type="checkbox" data-wlf="statsDoors"> Doors knocked counter (+1)</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="statsShare"> &ldquo;Share my stats&rdquo; button</label>
+      </div>
       <label class="wl-chk"><input type="checkbox" data-wlf="share"> &#128228; Share-lead button (WhatsApp, text, email)</label>
-      <label class="wl-chk"><input type="checkbox" data-wlf="practice"> &#127919; Practice (door-pitch training)</label>
+      <div class="lg-shopts" style="margin:2px 0 6px 28px">
+        <label class="wl-chk"><input type="checkbox" data-wlf="shareNice"> Easy-to-read appointment (Thu, Dec 3 &middot; 5:00 PM)</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="shareCompany"> Company name at the top</label>
+        <label class="wl-chk"><input type="checkbox" data-wlf="shareDispatch"> &ldquo;Send to dispatch&rdquo; button</label>
+        <div class="wl-f" style="margin:2px 0 6px"><label>Dispatcher&rsquo;s cell number</label><input type="tel" id="wlDispatch" placeholder="(555) 123-4567"></div>
+      </div>
+      <label class="wl-chk"><input type="checkbox" data-wlf="backupRemind"> &#128190; Backup reminder (after 3 days with no backup)</label>
+      <label class="wl-chk"><input type="checkbox" data-wlf="backupEmail"> &#9993;&#65039; &ldquo;Email my backup&rdquo; button</label>
+      <div class="wl-f lg-bkmail" style="margin:2px 0 6px 28px"><label>Company email for backups</label><input type="text" inputmode="email" id="wlBkEmail" placeholder="office@yourcompany.com"></div>
+      <label class="wl-chk"><input type="checkbox" data-wlf="practice"> &#127919; Playbook (your company&rsquo;s own door formula)</label>
     </div>
     <div class="wl-card" id="wlOwnCard" hidden><h3>&#128101; Owners app (connected)</h3>
       <div class="sub" style="margin:0 0 8px">Send this link to the owners who run your appointments. Leads you tap <b>&#128228; Send to owners</b> on show up for them; their got-ins, results, photos and contact requests come back to your leads.</div>
@@ -5292,6 +5506,52 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     S.querySelectorAll(".hc-only").forEach(function(x){ x.style.display = "none"; });
     paint(); wizard();
     $("wlGear") && $("wlGear").addEventListener("click", function(){ setTimeout(paint, 0); });
+  });
+})();
+</script>
+<script>
+// ===== LeadGen (/custom): the company's own playbook — blank, with instructions; no built-in pitch =====
+(function(){
+  if (!window.LG_WL || window.LG_MINE || window.LG_GB) return;
+  var KEY = (window.LG_WLP || "wc_") + "playbook_v1";
+  var SECS = [
+    { k: "pitch", t: "1 · Pitch / Intro / Greet", hint: "How your reps start at the door: the greeting, who they are, why they’re there, and the question that books the appointment." },
+    { k: "objections", t: "2 · Objections & Rebuttals", hint: "The objections your reps hear and how you want them answered. One per block: write the objection, then your rebuttal." },
+    { k: "close", t: "3 · Post close / Setting the stage", hint: "What reps say after the homeowner picks a time: confirming info, decision makers, conflicts, and what happens at the appointment." },
+    { k: "formula", t: "4 · Our formula", hint: "Your company’s own steps or rules, in your words. Anything else your reps should follow." }
+  ];
+  var editing = false;
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ return {}; } }
+  function store(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  var css = document.createElement("style");
+  css.textContent = ".pb-help{background:#eef4fb;border:1px solid #cfe0f3;border-radius:14px;padding:14px;margin:0 0 14px;font-size:14px;line-height:1.5;color:#1f3a55}.pb-help .ttl{display:block;font-size:15px;font-weight:800;margin-bottom:6px}.pb-help ol{margin:6px 0 0 18px;padding:0}" +
+    ".pb-sec{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:14px;margin-bottom:12px}.pb-sec h3{margin:0 0 4px;font-size:16px;color:var(--brand,#12344d)}.pb-sec .h{font-size:13px;color:#6b7086;margin-bottom:10px}" +
+    ".pb-sec .txt{white-space:pre-wrap;font-size:16px;line-height:1.55}.pb-sec .empty{color:#9aa0ae;font-style:italic;font-size:14px}.pb-sec textarea{width:100%;min-height:150px;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px;font-size:16px;font-family:inherit;box-sizing:border-box}" +
+    ".pb-bar{display:flex;gap:8px;margin:0 0 12px}.pb-bar button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:var(--brand,#12344d);color:#fff}.pb-bar button.alt{background:#e9ecf1;color:var(--brand,#12344d)}" +
+    "html.dark .pb-help{background:#1e2a36;border-color:#2e4254;color:#cfe0f3}";
+  document.head.appendChild(css);
+  function render(){
+    var d = load(), body = document.getElementById("practiceBody"); if (!body) return;
+    var any = SECS.some(function(s){ return (d[s.k] || "").trim(); });
+    var h = '<h2 style="margin:4px 0 10px;font-size:22px">📘 Our Playbook</h2>';
+    if (!any || editing) h += '<div class="pb-help"><span class="ttl">How to use the Playbook</span>This is your company’s own door formula. It starts blank. Your reps read it here before a shift and between doors.' +
+      '<ol><li>Tap <b>✎ Edit</b>.</li><li>Write each part in your own words, the way you want reps to say it at the door.</li><li>Use ___ for anything the rep fills in, like their name or the time.</li><li>Tap <b>Save</b>. You can change it any time.</li></ol></div>';
+    h += '<div class="pb-bar">' + (editing ? '<button type="button" id="pbSave">Save</button><button type="button" class="alt" id="pbCancel">Cancel</button>' : '<button type="button" id="pbEdit">✎ Edit</button>') + '</div>';
+    SECS.forEach(function(s){
+      var v = d[s.k] || "";
+      h += '<div class="pb-sec"><h3>' + s.t + '</h3><div class="h">' + s.hint + '</div>' +
+        (editing ? '<textarea data-pb="' + s.k + '" placeholder="Write it here…">' + esc(v) + '</textarea>' : (v.trim() ? '<div class="txt">' + esc(v) + '</div>' : '<div class="empty">Nothing here yet. Tap Edit to write it.</div>')) + '</div>';
+    });
+    body.innerHTML = h;
+    var e = document.getElementById("pbEdit"); if (e) e.onclick = function(){ editing = true; render(); };
+    var c = document.getElementById("pbCancel"); if (c) c.onclick = function(){ editing = false; render(); };
+    var sv = document.getElementById("pbSave"); if (sv) sv.onclick = function(){ var o = load(); body.querySelectorAll("[data-pb]").forEach(function(t){ o[t.getAttribute("data-pb")] = t.value; }); store(o); editing = false; render(); window.scrollTo(0, 0); };
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    var b = document.getElementById("practiceBtn"); if (!b) return;
+    b.title = "Playbook";
+    b.addEventListener("click", function(ev){ ev.stopImmediatePropagation(); editing = false; render(); if (window.App) window.App.showView("view-practice"); window.scrollTo(0, 0); }, true);
   });
 })();
 </script>
@@ -5434,7 +5694,7 @@ function wlOwners(){
   var ARENA_URL = window.LG_REP && !window.LG_PRESET ? "https://canvassing-arena.pages.dev/rep/" : "https://canvassing-arena.pages.dev/", ARENA_ORIGIN = "https://canvassing-arena.pages.dev";
   var view = document.getElementById("arenaView"), fr = document.getElementById("arenaFrame");
   var btn = document.getElementById("arenaBtn");
-  if (window.LG_WL){ btn.style.display = "none"; wlOwners(); return; }
+  if (window.LG_WL){ btn.style.display = "none"; return; }   // owners app removed from LeadGen, Home Connector and Goldback (ran on retired Canvassing Arena)
   if (typeof COMPANY !== "undefined" && COMPANY === "socal") { btn.style.display = "none"; return; }
   function openArena(){ if (!fr.src) fr.src = ARENA_URL; view.hidden = false; try{ localStorage.setItem(AP + "arena_open","1"); }catch(e){} }
   function closeArena(){ view.hidden = true; try{ localStorage.removeItem(AP + "arena_open"); }catch(e){} }
@@ -5770,6 +6030,18 @@ function wlOwners(){
     var sh = document.getElementById("idShow"); if (sh) sh.innerHTML = hcIcon("id", 18) + " Show my Sunrun ID";
   };
   if (window.LG_MINE) document.addEventListener("DOMContentLoaded", hcApplyIcons);
+  // LeadGen (/custom): line icons in the company color; Settings > Look > Button style (lines / solid / emoji)
+  if (window.LG_WL && !window.LG_MINE && !window.LG_GB){
+    var _ls = "a"; try { _ls = localStorage.getItem(window.LG_WLP + "icons") || "a"; } catch(e){}
+    if (_ls !== "emoji"){ window.HC_STYLE = _ls === "b" ? "b" : "a"; document.documentElement.className += " lg-ic"; document.addEventListener("DOMContentLoaded", function(){ hcApplyIcons(); var pb = document.getElementById("practiceBtn"); if (pb) pb.innerHTML = hcIcon("book", 21); }); }
+    document.addEventListener("DOMContentLoaded", function(){
+      var look = Array.prototype.filter.call(document.querySelectorAll("#wlSetup .wl-card h3"), function(h){ return /^Look/.test(h.textContent); })[0]; if (!look) return;
+      var w = document.createElement("div"); w.className = "wl-f"; w.style.marginTop = "10px";
+      w.innerHTML = '<label>Button style</label><select id="lgIcons"><option value="a">Lines (default)</option><option value="b">Solid</option><option value="emoji">Emoji</option></select>';
+      look.parentNode.appendChild(w); var sel = document.getElementById("lgIcons"); sel.value = _ls;
+      sel.onchange = function(){ try { localStorage.setItem(window.LG_WLP + "icons", this.value); } catch(e){} };
+    });
+  }
 </script>
 </body>
 </html>
