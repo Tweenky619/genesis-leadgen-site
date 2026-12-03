@@ -78,7 +78,7 @@
       if (c0.features) for (var f in c0.features) cfg.features[f] = c0.features[f]; }
     cfg.isNew = !c0;
     if (window.LG_MMT){   // team preset: name, products, hours and office number are set; each rep only adds their name + phone
-      cfg.company = "The Money \ud83d\udcb0 Making Team"; cfg.tag = "THE MONEY \ud83d\udcb0 MAKING TEAM"; cfg.logo = "/socal-logo.png"; cfg.icon = "/socal-icon-180.png";
+      cfg.company = "The Money \ud83d\udcb0 Making Team"; cfg.tag = ""; cfg.logo = "/socal-logo.png"; cfg.icon = "/socal-icon-180.png";
       cfg.brand = "#14532d"; cfg.accent = "#c9a227";
       cfg.products = ["Roof", "Stucco/Paint", "Fascia/Trim", "Windows"];
       cfg.hours = { wkStart: 10, wkEnd: 19, sat: true, satStart: 10, satEnd: 17, sun: false, sunStart: 11, sunEnd: 16 };
@@ -284,9 +284,12 @@
   html.lg-gb.dark body:has(#view-list.active)::before{background:linear-gradient(rgba(10,10,12,.35),rgba(10,10,12,.35)),url(/goldenbee-gb-logo.png) center 72%/min(82vw,460px) auto no-repeat,rgb(11,11,12);}
   html.lg-gb body:has(#view-list.active),html.lg-gb #app:has(#view-list.active){background:transparent;}
   /* Money Making Team: SoCal logo faint on the front screen */
-  html.lg-mmt body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(245,244,249,.86),rgba(245,244,249,.86)),url(/socal-mark.png) center 70%/min(45vw,240px) auto no-repeat,rgb(245,244,249);}
+  html.lg-mmt body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(245,244,249,.86),rgba(245,244,249,.86)),url(/socal-mark.png) center bottom 170px/min(45vw,240px,25vh) auto no-repeat,rgb(245,244,249);}
   html.lg-mmt body:has(#view-list.active),html.lg-mmt #app:has(#view-list.active){background:transparent;}
-  html.lg-mmt .wl-app .topbar .logo, html.lg-mmt.wl-app .topbar .logo{max-width:210px;}
+  html.lg-mmt body:has(#view-list.active)::after{content:"THE MONEY " url(/moneybag.svg) " MAKING TEAM";white-space:pre;position:fixed;left:0;right:0;bottom:110px;height:50px;display:flex;align-items:center;justify-content:center;z-index:-1;pointer-events:none;text-align:center;font-size:min(5.4vw,22px);font-weight:900;letter-spacing:1px;color:rgba(20,83,45,.7);}
+  @media (max-height:720px){html.lg-mmt body:has(#view-list.active)::before{background-position:center,center bottom 140px;background-size:auto,min(45vw,19vh)}html.lg-mmt body:has(#view-list.active)::after{bottom:92px}}
+  html.lg-mmt .wl-app .topbar .logo, html.lg-mmt.wl-app .topbar .logo{max-width:min(140px,calc(100vw - 258px));}
+  @media (max-width:380px){html.lg-mmt header.topbar .subtitle{white-space:nowrap;font-size:12px;}}
   html.lg-gb #app:has(#view-list.active) header.topbar{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
   html.lg-gb.dark #app:has(#view-list.active) header.topbar{background:rgba(16,16,18,.55);}
   html.lg-gb #tabs{display:none!important;}   /* Goldback mode: no filter tabs */
