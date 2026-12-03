@@ -103,15 +103,16 @@
       cfg.icon = "/goldenbee-hc-icon-burg2.png";
       if (cfg.brand === WL_DEF.brand && cfg.accent === WL_DEF.accent){ cfg.brand = "#7a1f33"; cfg.accent = "#9a9ea6"; }   // burgundy + platinum
     }
+    if (!window.LG_MINE && !window.LG_GB && !cfg.logo && !cfg.icon) cfg.icon = "/goldenbee-leadgen-icon-180.png";   // LeadGen: diamond & chrome seal until a company adds its own logo
     window.LG_CFG = cfg;
     var cls = " wl-app"; for (var f2 in cfg.features) if (!cfg.features[f2]) cls += " wl-no-" + f2;
     try{ if (localStorage.getItem(window.LG_WLP + "theme") === "dark") cls += " dark"; }catch(e){}
     if (window.LG_MINE) cls += " lg-mine";
     document.documentElement.className += cls;
-    document.title = window.LG_GB ? "Goldenbee MALAJ Jewelry \u2014 Goldbacks" : window.LG_MINE ? "Goldenbee MALAJ Home Connector" : cfg.company ? cfg.company + " Lead Gen" : "Lead Gen";
+    document.title = window.LG_GB ? "Goldenbee MALAJ Jewelry \u2014 Goldbacks" : window.LG_MINE ? "Goldenbee MALAJ Home Connector" : cfg.company ? cfg.company + " \u2014 LeadGen" : "LeadGen \u2014 Powered by Goldenbee MALAJ";
     document.addEventListener("DOMContentLoaded", function(){
       var m = document.querySelector('link[rel="manifest"]'); if (m) m.href = window.LG_GB ? "/manifest-goldback.webmanifest" : window.LG_MINE ? "/manifest-app.webmanifest" : "/manifest-custom.webmanifest";
-      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = window.LG_GB ? "Goldbacks" : window.LG_MINE ? "Home Connector" : cfg.company ? cfg.company.split(" ")[0] + " Leads" : "Lead Gen";
+      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = window.LG_GB ? "Goldbacks" : window.LG_MINE ? "Home Connector" : cfg.company ? cfg.company.split(" ")[0] + " Leads" : "LeadGen";
       document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(function(l){ l.href = cfg.icon || cfg.logo || "/app-icon-180.png"; });
     });
   }
@@ -5190,6 +5191,110 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     <button type="button" class="wl-cancel" id="wlCancel">Cancel</button>
   </div>
 </div>
+<script>
+// ===== Customizable app (/custom): guided setup, live preview, color + industry presets =====
+(function(){
+  if (!window.LG_WL || window.LG_MINE || window.LG_GB) return;
+  document.addEventListener("DOMContentLoaded", function(){
+    var S = document.getElementById("wlSetup"); if (!S) return;
+    var W = S.querySelector(".wl-wrap"), CFG = window.LG_CFG || {};
+    function $(id){ return document.getElementById(id); }
+    $("wlHdrImg").src = "/goldenbee-leadgen-icon-180.png"; $("wlHdrName").innerHTML = 'LEADGEN <span style="font-weight:600;letter-spacing:.08em;text-transform:none">Powered by Goldenbee MALAJ</span>';
+    var pw = document.createElement("div"); pw.style.cssText = "text-align:center;font-size:12px;color:#8a90a2;margin-top:14px"; pw.textContent = "LeadGen \u00b7 Powered by Goldenbee MALAJ"; W.appendChild(pw);
+    function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+    var css = document.createElement("style");
+    css.textContent =
+      ".wz-prev{background:#fff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;margin:0 0 14px;box-shadow:0 6px 18px rgba(18,52,77,.08)}" +
+      ".wz-pl{font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a90a2;text-transform:uppercase;padding:10px 14px 0}" +
+      ".wz-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px 10px;border-bottom:3px solid #2563eb}" +
+      ".wz-hdr img{max-height:40px;max-width:130px;object-fit:contain}.wz-nm{font-weight:900;font-size:18px;line-height:1.1}" +
+      ".wz-tg{font-size:10px;font-weight:800;letter-spacing:.16em;margin-top:2px}" +
+      ".wz-body{padding:12px 14px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}" +
+      ".wz-chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid}" +
+      ".wz-btn{margin-left:auto;color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border-radius:12px}" +
+      ".wz-sw{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}.wz-sw button{width:44px;height:44px;border-radius:12px;border:2px solid #fff;box-shadow:0 0 0 1.5px #d7dbe2;cursor:pointer;padding:0}" +
+      ".wz-ind{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.wz-ind button{border:1.5px solid #d7dbe2;background:#fff;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700;color:#12344d;cursor:pointer}" +
+      ".wz-ind button.on{background:#12344d;color:#fff;border-color:#12344d}" +
+      ".wz-steps{display:flex;gap:6px;margin:4px 0 6px}.wz-steps i{flex:1;height:6px;border-radius:3px;background:#e2e5ea}.wz-steps i.on{background:#12344d}" +
+      ".wz-st{font-size:12px;font-weight:800;letter-spacing:.1em;color:#6b7086;text-transform:uppercase;margin-bottom:10px}" +
+      ".wz-nav{display:flex;gap:8px;margin-top:6px}.wz-nav button{flex:1;padding:14px;border-radius:14px;font-size:16px;font-weight:800;border:0;cursor:pointer}" +
+      ".wz-back{background:#e9ecf1;color:#12344d}.wz-next{background:#12344d;color:#fff}" +
+      "html.dark .wz-prev,html.dark .wz-ind button{background:#24272c;border-color:#3a3e45;color:#e8eaee}";
+    document.head.appendChild(css);
+
+    // ---- live preview ----
+    var prev = document.createElement("div"); prev.className = "wz-prev";
+    prev.innerHTML = '<div class="wz-pl">Preview</div><div class="wz-hdr" id="wzHdr"><img id="wzLogo" alt="" hidden><div><div class="wz-nm" id="wzName"></div><div class="wz-tg" id="wzTag"></div></div></div><div class="wz-body" id="wzBody"></div>';
+    W.insertBefore(prev, W.querySelector(".wl-card"));
+    function paint(){
+      var b = $("wlBrand").value, a = $("wlAccent").value, nm = $("wlCompany").value.trim() || "Your Company", tg = $("wlTag").value.trim();
+      var lp = $("wlLogoPrev"), hasLogo = lp && !lp.hidden && lp.src;
+      $("wzLogo").hidden = !hasLogo; if (hasLogo) $("wzLogo").src = lp.src;
+      $("wzName").hidden = !!hasLogo; $("wzName").textContent = nm; $("wzName").style.color = b;
+      $("wzTag").textContent = tg; $("wzTag").style.color = a; $("wzHdr").style.borderBottomColor = a;
+      var pr = $("wlProducts").value.split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 3);
+      $("wzBody").innerHTML = pr.map(function(p){ return '<span class="wz-chip" style="color:' + b + ';border-color:' + a + '">' + esc(p) + '</span>'; }).join("") +
+        '<span class="wz-btn" style="background:' + b + '">+ New Lead</span>';
+    }
+    ["wlCompany","wlTag","wlProducts"].forEach(function(id){ $(id).addEventListener("input", paint); });
+    ["wlBrand","wlAccent"].forEach(function(id){ $(id).addEventListener("input", paint); });
+    new MutationObserver(paint).observe($("wlLogoPrev"), { attributes: true, attributeFilter: ["src", "hidden"] });
+
+    // ---- color presets ----
+    var PAIRS = [["#12344d","#2563eb","Navy & blue"],["#14532d","#16a34a","Forest & green"],["#1f2937","#ea580c","Charcoal & orange"],["#7a1f33","#c9a227","Burgundy & gold"],["#111111","#dc2626","Black & red"],["#134e4a","#f59e0b","Teal & amber"]];
+    var colors = $("wlBrand").closest(".wl-f"), sw = document.createElement("div"); sw.className = "wz-sw";
+    sw.innerHTML = PAIRS.map(function(p, i){ return '<button type="button" data-pair="' + i + '" title="' + p[2] + '" aria-label="' + p[2] + '" style="background:linear-gradient(135deg,' + p[0] + ' 50%,' + p[1] + ' 50%)"></button>'; }).join("");
+    colors.appendChild(sw);
+    sw.onclick = function(e){ var t = e.target.closest("[data-pair]"); if (!t) return; var p = PAIRS[+t.getAttribute("data-pair")]; $("wlBrand").value = p[0]; $("wlAccent").value = p[1]; paint(); };
+
+    // ---- industry presets ----
+    var IND = { "Roofing & exteriors": ["Roof","Gutters","Paint/Stucco","Windows"], "Solar": ["Solar","Battery","Roof"], "HVAC": ["AC","Heating","Duct cleaning","Water heater"],
+      "Windows & doors": ["Windows","Doors","Patio doors"], "Remodeling": ["Kitchen","Bathroom","Flooring","ADU"], "Pest control": ["Termites","Ants","Rodents","Monthly service"] };
+    var pf = $("wlProducts").closest(".wl-f"), ind = document.createElement("div"); ind.className = "wz-ind";
+    ind.innerHTML = Object.keys(IND).map(function(k){ return '<button type="button" data-ind="' + esc(k) + '">' + esc(k) + '</button>'; }).join("");
+    pf.parentNode.insertBefore(ind, pf);
+    var ih = document.createElement("div"); ih.className = "sub"; ih.style.margin = "0 0 8px"; ih.textContent = "Pick your industry to fill this in, then edit the list.";
+    ind.parentNode.insertBefore(ih, ind);
+    ind.onclick = function(e){ var t = e.target.closest("[data-ind]"); if (!t) return; ind.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === t); }); $("wlProducts").value = IND[t.getAttribute("data-ind")].join("\n"); paint(); };
+
+    // ---- step-by-step on first setup ----
+    var cards = Array.prototype.slice.call(W.querySelectorAll(".wl-card"));
+    var byH = function(re){ return cards.filter(function(c){ var h = c.querySelector("h3"); return h && re.test(h.textContent); })[0]; };
+    var STEPS = [
+      { t: "Your company", c: [prev, byH(/^Company/)] },
+      { t: "You", c: [byH(/^You$/)] },
+      { t: "What you offer", c: [prev, byH(/^Products/)] },
+      { t: "Hours & features", c: [byH(/^Appointment/), byH(/^Look/), byH(/^Features/)] }
+    ];
+    var all = [prev].concat(cards), step = 0, nav = null, bar = null;
+    function show(){
+      all.forEach(function(el){ if (el && el.id !== "wlOwnCard") el.style.display = "none"; });
+      STEPS[step].c.forEach(function(el){ if (el) el.style.display = ""; });
+      bar.innerHTML = '<div class="wz-steps">' + STEPS.map(function(_, i){ return '<i class="' + (i <= step ? "on" : "") + '"></i>'; }).join("") + '</div><div class="wz-st">Step ' + (step + 1) + ' of ' + STEPS.length + ' · ' + STEPS[step].t + '</div>';
+      $("wzBack").style.visibility = step ? "visible" : "hidden";
+      var last = step === STEPS.length - 1; $("wzNext").hidden = last; $("wlSave").hidden = !last;
+      if (last) $("wlSave").textContent = "Finish setup"; paint(); S.scrollTop = 0;
+    }
+    function wizard(){
+      if (!CFG.isNew || nav) return;
+      bar = document.createElement("div"); W.insertBefore(bar, prev);
+      nav = document.createElement("div"); nav.className = "wz-nav";
+      nav.innerHTML = '<button type="button" class="wz-back" id="wzBack">Back</button><button type="button" class="wz-next" id="wzNext">Next</button>';
+      W.insertBefore(nav, $("wlSave"));
+      $("wzBack").onclick = function(){ if (step) { step--; show(); } };
+      $("wzNext").onclick = function(){
+        if (step === 0 && !$("wlCompany").value.trim()) { $("wlCompany").focus(); $("wlCompany").style.borderColor = "#dc2626"; return; }
+        if (step === 2 && !$("wlProducts").value.trim()) { $("wlProducts").focus(); return; }
+        step++; show();
+      };
+      show();
+    }
+    S.querySelectorAll(".hc-only").forEach(function(x){ x.style.display = "none"; });
+    paint(); wizard();
+    $("wlGear") && $("wlGear").addEventListener("click", function(){ setTimeout(paint, 0); });
+  });
+})();
+</script>
 <div id="arenaView" hidden>
   <div class="ar-bar">
     <button type="button" id="arenaBack">&#8592; Lead Gen</button>

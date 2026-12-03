@@ -1,20 +1,20 @@
 {
-  "name": "Lead Gen",
-  "short_name": "Lead Gen",
+  "name": "LeadGen — Powered by Goldenbee MALAJ",
+  "short_name": "LeadGen",
   "start_url": "/custom/",
   "scope": "/custom/",
   "display": "standalone",
-  "background_color": "#f5f4f9",
-  "theme_color": "#12344d",
+  "background_color": "#121213",
+  "theme_color": "#121213",
   "icons": [
     {
-      "src": "/app-icon.png",
+      "src": "/goldenbee-leadgen-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/app-icon-180.png",
+      "src": "/goldenbee-leadgen-icon-180.png",
       "sizes": "180x180",
       "type": "image/png"
     }
