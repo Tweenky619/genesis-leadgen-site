@@ -6335,7 +6335,7 @@ function wlOwners(){
   b.onclick = function(){
     var sh = document.getElementById("backupSheet"); if (sh) sh.hidden = true;
     var o = document.createElement("div"); o.id = "mmtInvPanel";
-    o.innerHTML = '<div class="mip-bar"><b>👥 Money Team invites</b><button type="button">Close</button></div><iframe src="https://leadgen.goldenbeemalaj.com/mmt-invites.html" title="Money Team invites"></iframe>';
+    o.innerHTML = '<div class="mip-bar"><b>👥 Money Team invites</b><button type="button">Close</button></div><iframe src="https://leadgen.goldenbeemalaj.com/mmt-invites.html" title="Money Team invites" allow="clipboard-write; web-share"></iframe>';
     document.body.appendChild(o);
     o.querySelector("button").onclick = function(){ o.remove(); };
   };

@@ -25,6 +25,7 @@
   .acts button{font-size:13px;padding:9px 11px;background:#f1f5f9;color:#1B2731}
   .acts .danger{background:#fee2e2;color:#991b1b}
   .acts .go{background:#dcfce7;color:#14532d}
+  .acts .btn{display:inline-block;font-size:13px;font-weight:800;padding:9px 11px;border-radius:12px;background:#f1f5f9;color:#1B2731;text-decoration:none}
   .link{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:9px;word-break:break-all;margin-top:10px}
   .new{border:2px solid #c9a227}
   .muted{color:#64748b;font-size:13px}
@@ -48,7 +49,9 @@
   }
   function share(code, name){
     var link = BASE + code, txt = "Hey " + name.split(" ")[0] + ", here's your invite to The Money Making Team app. Open it on your phone: " + link;
-    return '<div class="link">' + esc(link) + '</div><div class="acts"><button data-copy="' + esc(link) + '">📋 Copy link</button><a href="sms:?&body=' + encodeURIComponent(txt) + '"><button>💬 Text it</button></a></div>';
+    return '<div class="link">' + esc(link) + '</div><div class="acts"><button data-copy="' + esc(link) + '">📋 Copy link</button>' +
+      '<a class="btn" target="_top" href="sms:?&body=' + encodeURIComponent(txt) + '">💬 Text it</a>' +
+      (navigator.share ? '<button data-share="' + esc(txt) + '">📤 Share</button>' : '') + '</div>';
   }
   function paint(list){
     var h = '<h2>New invite</h2><div class="card"><input id="nm" placeholder="Coworker’s name"><button class="main" id="mk">Make invite link</button></div>';
@@ -73,9 +76,11 @@
       if (a === "off" && !confirm("Turn off this person’s access now?")) return;
       api({ action: a, code: b.getAttribute("data-c") }).then(function(d){ paint(d.list || []); });
     }; });
+    m.querySelectorAll("[data-share]").forEach(function(b){ b.onclick = function(){ navigator.share({ text: b.getAttribute("data-share") }).catch(function(){}); }; });
     m.querySelectorAll("[data-copy]").forEach(function(b){ b.onclick = function(){
       var t = b.getAttribute("data-copy");
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "✅ Copied"; }, function(){ prompt("Copy this link:", t); });
+      function old(){ var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9999); var ok = false; try { ok = document.execCommand("copy"); } catch(e){} ta.remove(); if (ok) b.textContent = "✅ Copied"; else prompt("Copy this link:", t); }
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "✅ Copied"; }, old);
     }; });
   }
   function load(){ if (!key()) return ask(); api({ action: "list" }).then(function(d){ paint(d.list || []); }).catch(function(e){ if (e !== 0) m.innerHTML = '<p class="muted">Couldn’t load. Check your connection and refresh.</p>'; }); }
