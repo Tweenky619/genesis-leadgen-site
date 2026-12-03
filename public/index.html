@@ -90,6 +90,14 @@
       : '<svg viewBox="0 0 24 24" width="' + z + '" height="' + z + '" fill="none" stroke="currentColor" stroke-width="' + (window.HC_STYLE === "d" ? 2.1 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (HC_ICON[n] || "") + '</svg>'; };
   if (window.LG_GB) document.documentElement.className += " lg-gb";
   if (window.LG_MMT) document.documentElement.className += " lg-mmt";
+  if (window.LG_MMT){   // invite only: grab ?invite= from the link, open right away if checked in the last 7 days
+    try {
+      var _inv = (location.search.match(/[?&]invite=([a-z0-9]+)/i) || [])[1];
+      if (_inv){ localStorage.setItem("mmt_invite", _inv.toLowerCase()); history.replaceState(null, "", location.pathname + location.hash); }
+      var _okAt = +localStorage.getItem("mmt_ok_at") || 0;
+      if (localStorage.getItem("mmt_invite") && Date.now() - _okAt < 7 * 864e5) document.documentElement.className += " mmt-ok";
+    } catch(e){}
+  }
   if (window.LG_MINE) document.documentElement.className += " wl-mine";
   // Main address = SoCal Contractor Exchange Lead Gen again (Art is back with SoCal, Nov 20, 2026); Goldenbee MALAJ Home Connector stays at /app
   window.LG_SOCAL = !window.LG_WL && !/^\/(rep|ruben)(\/|$)/.test(location.pathname) && location.hostname !== "villapacifica-leadgen.pages.dev";
@@ -113,6 +121,7 @@
       cfg.products = ["Roof", "Stucco/Paint", "Fascia/Trim", "Windows"];
       cfg.hours = { wkStart: 10, wkEnd: 19, sat: true, satStart: 10, satEnd: 17, sun: false, sunStart: 11, sunEnd: 16 };
       if (!c0 || !c0.features){ cfg.features.clock = false; cfg.features.practice = true; }
+      cfg.features.mapNew = true;   // team: press and hold a house on the map to start a lead there (no Settings in the team app)
       cfg.isNew = !(c0 && c0.rep);
     }
     if (window.LG_MINE){   // Art's program: name, logo and colors are fixed
@@ -306,7 +315,7 @@
   .wl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .wl-row select{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px;font-size:16px;background:#fff;margin-bottom:6px;}
   .wl-app .icon-btn{background:#eef1f5;}
-  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} #mmtWM{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.07;background-repeat:repeat;} html.mmt-guard body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} html.mmt-guard input,html.mmt-guard textarea,html.mmt-guard select,html.mmt-guard [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;} html.mmt-guard img{-webkit-user-drag:none;pointer-events:auto;} html.mmt-hidden body>*:not(#mmtCover){filter:blur(22px)!important;} html.mmt-hidden body::before{content:"";position:fixed;inset:0;z-index:99999;background:rgba(245,244,249,.6);} #mmtTip{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:mtIn .2s ease;} @keyframes mtIn{from{opacity:0}to{opacity:1}} #mmtTip .mt-card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.25);border-top:4px solid #c9a227;margin-bottom:env(safe-area-inset-bottom);} #mmtTip .mt-e{font-size:30px;} #mmtTip .mt-t{font-size:19px;font-weight:900;color:#14532d;margin:4px 0 8px;} #mmtTip ul{margin:0 0 14px;padding-left:18px;} #mmtTip li{font-size:15px;line-height:1.4;margin:0 0 8px;color:#1B2731;} #mmtTip .mt-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:800;font-size:16px;} .mt-replay{display:block;margin:18px auto 8px;padding:10px 16px;border:1px dashed #c9a227;border-radius:99px;background:#fffbeb;color:#14532d;font-weight:800;font-size:14px;} #lgDemoBar{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#111827;color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;} #lgDemoBar b{color:#facc15;letter-spacing:1px;} #lgDemoBar a{color:#111827;background:#facc15;border-radius:99px;padding:6px 12px;font-weight:800;text-decoration:none;white-space:nowrap;} html.lg-demo .fab{bottom:calc(64px + env(safe-area-inset-bottom))!important;} .lg-demo-card{display:flex;gap:12px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;margin:0 0 12px;text-decoration:none;color:#1B2731;} .lg-demo-card b{display:block;font-size:15px;} .lg-demo-card span{font-size:12.5px;color:#64748b;} .lg-demo-card i{font-style:normal;font-size:24px;} .mmt-oc .mmt-h{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#14532d;margin:2px 0 2px;} .mmt-oc .mmt-q{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--text);} .mmt-oc .mmt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;} .mmt-oc .mmt-li .e{font-size:22px;width:28px;text-align:center;flex:none;} .mmt-oc .mmt-li b{display:block;font-size:15px;} .mmt-oc .mmt-li .t>span{font-size:12.5px;color:var(--text-muted);} .mmt-oc .mmt-li.on{border-color:#14532d;background:#e8f3ec;} .mmt-oc .lbl{margin-bottom:8px;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
+  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} .mmt-inv-btn{display:block!important;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #c9a227;border-radius:12px;background:#fffbeb;color:#14532d;font-weight:800;font-size:15px;} .mmt-inv-btn span{display:block!important;font-weight:600;font-size:12.5px;color:#64748b;margin-top:2px;} html:not(.socal-main) .mmt-inv-btn{display:none!important;} #mmtInvPanel{position:fixed;inset:0;z-index:10050;background:#f5f4f9;display:flex;flex-direction:column;} #mmtInvPanel .mip-bar{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff;border-bottom:1px solid #e5e7eb;} #mmtInvPanel .mip-bar button{border:0;background:#14532d;color:#fff;font-weight:800;border-radius:99px;padding:8px 14px;} #mmtInvPanel iframe{flex:1;border:0;width:100%;} html.lg-mmt:not(.mmt-ok) body>*:not(#mmtGate){visibility:hidden!important;} #mmtGate{position:fixed;inset:0;z-index:100000;background:#f5f4f9;display:flex;align-items:center;justify-content:center;padding:24px;} #mmtGate .mg-card{max-width:360px;width:100%;text-align:center;background:#fff;border-radius:20px;padding:26px 22px;border-top:4px solid #c9a227;box-shadow:0 10px 30px rgba(0,0,0,.08);} #mmtGate .mg-logo{width:190px;margin:0 auto 14px;display:block;} #mmtGate .mg-e{font-size:34px;} #mmtGate .mg-t{font-size:20px;font-weight:900;color:#14532d;margin:6px 0;} #mmtGate p{color:#475569;font-size:15px;line-height:1.45;margin:0 0 16px;} #mmtGate button{width:100%;padding:13px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:800;font-size:15px;margin-top:6px;} #mmtWM{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.07;background-repeat:repeat;} html.mmt-guard body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} html.mmt-guard input,html.mmt-guard textarea,html.mmt-guard select,html.mmt-guard [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;} html.mmt-guard img{-webkit-user-drag:none;pointer-events:auto;} html.mmt-hidden body>*:not(#mmtCover){filter:blur(22px)!important;} html.mmt-hidden body::before{content:"";position:fixed;inset:0;z-index:99999;background:rgba(245,244,249,.6);} #mmtTip{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:mtIn .2s ease;} @keyframes mtIn{from{opacity:0}to{opacity:1}} #mmtTip .mt-card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.25);border-top:4px solid #c9a227;margin-bottom:env(safe-area-inset-bottom);} #mmtTip .mt-e{font-size:30px;} #mmtTip .mt-t{font-size:19px;font-weight:900;color:#14532d;margin:4px 0 8px;} #mmtTip ul{margin:0 0 14px;padding-left:18px;} #mmtTip li{font-size:15px;line-height:1.4;margin:0 0 8px;color:#1B2731;} #mmtTip .mt-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:800;font-size:16px;} .mt-replay{display:block;margin:18px auto 8px;padding:10px 16px;border:1px dashed #c9a227;border-radius:99px;background:#fffbeb;color:#14532d;font-weight:800;font-size:14px;} #lgDemoBar{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#111827;color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;} #lgDemoBar b{color:#facc15;letter-spacing:1px;} #lgDemoBar a{color:#111827;background:#facc15;border-radius:99px;padding:6px 12px;font-weight:800;text-decoration:none;white-space:nowrap;} html.lg-demo .fab{bottom:calc(64px + env(safe-area-inset-bottom))!important;} .lg-demo-card{display:flex;gap:12px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;margin:0 0 12px;text-decoration:none;color:#1B2731;} .lg-demo-card b{display:block;font-size:15px;} .lg-demo-card span{font-size:12.5px;color:#64748b;} .lg-demo-card i{font-style:normal;font-size:24px;} .mmt-oc .mmt-h{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#14532d;margin:2px 0 2px;} .mmt-oc .mmt-q{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--text);} .mmt-oc .mmt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;} .mmt-oc .mmt-li .e{font-size:22px;width:28px;text-align:center;flex:none;} .mmt-oc .mmt-li b{display:block;font-size:15px;} .mmt-oc .mmt-li .t>span{font-size:12.5px;color:var(--text-muted);} .mmt-oc .mmt-li.on{border-color:#14532d;background:#e8f3ec;} .mmt-oc .lbl{margin-bottom:8px;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
   .wl-app #hdrLogo:not([data-wl]){display:none!important;}
   /* Goldback mode: gold bee logo as the front-screen background */
   html.lg-gb body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -2337,6 +2346,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 <div class="sheet-bg" id="backupSheet" hidden>
   <div class="sheet">
     <h3 id="backupTitle">Backup</h3>
+    <button type="button" id="mmtInvBtn" class="mmt-inv-btn">&#128101; Money Team invites <span>Make invite links &middot; turn people off</span></button>
     <p id="backupIntro">Your leads are saved on this phone. Export a backup at the end of each day.</p>
     <button type="button" id="exportBtn">&#8659; Export backup (CSV)</button>
     <button type="button" id="importBtn">&#8657; Import leads (CSV)</button>
@@ -6209,7 +6219,8 @@ function wlOwners(){
       "This is the team pitch. Read it before you knock and practice it out loud." ] },
     "view-map": { e: "🗺️", t: "Map", b: [
       "Every lead with an address shows as a pin.",
-      "Search an address at the top to find a street fast." ] },
+      "Search an address at the top to find a street fast.",
+      "Press and hold a house to start a new lead at that address." ] },
     "view-stats": { e: "📊", t: "Stats", b: [
       "Your appointments, outcomes and sales add up here as you tap outcomes on each lead." ] }
   };
@@ -6266,6 +6277,68 @@ function wlOwners(){
   document.addEventListener("visibilitychange", function(){ document.hidden ? hide() : showAgain(); });
   window.addEventListener("pagehide", hide); window.addEventListener("blur", hide);
   window.addEventListener("pageshow", showAgain); window.addEventListener("focus", showAgain);
+})();
+</script>
+<script>
+/* Money Team invite gate: checks the invite every time the app opens; locked if missing, wrong, used on another phone, or turned off */
+(function(){
+  if (!window.LG_MMT) return;
+  var H = document.documentElement;
+  function get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function dev(){ var d = get("mmt_dev"); if (!d){ d = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); set("mmt_dev", d); } return d; }
+  function csv(){
+    var L = []; try { L = JSON.parse(get("mmt_leads_v1") || "[]"); } catch(e){}
+    var q = function(x){ x = String(x == null ? "" : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var rows = [["Name","Phone","Address","Zip","Products","Status","Appointment date","Appointment time","Notes"]].concat(L.map(function(l){
+      return [l.homeowner_name, l.phone, l.address, l.zip, (l.interests || []).join("; "), l.status, l.appt_date, l.appt_time, l.notes]; }));
+    var blob = new Blob([rows.map(function(r){ return r.map(q).join(","); }).join("\n")], { type: "text/csv" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-leads.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function lock(kind){
+    H.classList.remove("mmt-ok");
+    var g = document.getElementById("mmtGate"); if (!g){ g = document.createElement("div"); g.id = "mmtGate"; document.body.appendChild(g); }
+    var T = {
+      none:   ["🔒", "Invite only", "This app is for The Money Making Team. Ask Art for your invite link."],
+      invalid:["🔒", "Invite not found", "That invite link doesn’t work. Ask Art for a new one."],
+      taken:  ["📱", "Invite already used", "This invite is set up on another phone. Ask Art to reset it or send you a new one."],
+      off:    ["⛔", "Access turned off", "Your access to the team app has been turned off. Your leads are still on this phone — download them below."],
+      offline:["📶", "Connect to check your invite", "Get on Wi-Fi or data and reopen the app."],
+      check:  ["⏳", "Checking your invite…", ""]
+    }[kind];
+    var hasLeads = false; try { hasLeads = JSON.parse(get("mmt_leads_v1") || "[]").length > 0; } catch(e){}
+    g.innerHTML = '<div class="mg-card"><img src="/socal-logo.png" alt="" class="mg-logo"><div class="mg-e">' + T[0] + '</div><div class="mg-t">' + T[1] + '</div><p>' + T[2] + '</p>' +
+      (kind !== "check" && kind !== "none" && hasLeads ? '<button type="button" class="mg-dl">⬇️ Download my leads</button>' : '') +
+      (kind === "offline" ? '<button type="button" class="mg-retry">Try again</button>' : '') + '</div>';
+    var dl = g.querySelector(".mg-dl"); if (dl) dl.onclick = csv;
+    var rt = g.querySelector(".mg-retry"); if (rt) rt.onclick = function(){ check(true); };
+  }
+  function unlock(){ var g = document.getElementById("mmtGate"); if (g) g.remove(); H.classList.add("mmt-ok"); }
+  function check(show){
+    var code = get("mmt_invite");
+    if (!code){ lock("none"); return; }
+    if (show) lock("check");
+    fetch("/api/mmt/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code, device: dev() }), cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d && d.ok){ set("mmt_ok_at", String(Date.now())); unlock(); } else lock((d && d.reason) || "invalid"); })
+      .catch(function(){ if (Date.now() - (+get("mmt_ok_at") || 0) < 7 * 864e5) unlock(); else lock("offline"); });
+  }
+  check(!H.classList.contains("mmt-ok"));
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) check(false); });
+})();
+</script>
+<script>
+/* SoCal app (Art's): open the Money Team invites page inside the app */
+(function(){
+  var b = document.getElementById("mmtInvBtn"); if (!b) return;
+  if (!window.LG_SOCAL){ b.remove(); return; }
+  b.onclick = function(){
+    var sh = document.getElementById("backupSheet"); if (sh) sh.hidden = true;
+    var o = document.createElement("div"); o.id = "mmtInvPanel";
+    o.innerHTML = '<div class="mip-bar"><b>👥 Money Team invites</b><button type="button">Close</button></div><iframe src="https://leadgen.goldenbeemalaj.com/mmt-invites.html" title="Money Team invites"></iframe>';
+    document.body.appendChild(o);
+    o.querySelector("button").onclick = function(){ o.remove(); };
+  };
 })();
 </script>
 </body>

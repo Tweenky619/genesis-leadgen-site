@@ -234,6 +234,47 @@ export default {
       const clean = {}; keep.forEach(k => { if (k in data) clean[k] = data[k]; });
       return J(clean);
     }
+    // Money Team invites: the app only opens with an invite Art made; Art can turn any invite off.
+    if (url.pathname === "/api/mmt/check" || url.pathname === "/api/mmt/admin") {
+      const h = cors(request.headers.get("Origin") || ""); h["Content-Type"] = "application/json"; h["Cache-Control"] = "no-store";
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+      if (request.method !== "POST") return new Response("{}", { status: 405, headers: h });
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: h });
+      let body = {}; try { body = await request.json(); } catch (e) {}
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS mmt_invites (code TEXT PRIMARY KEY, name TEXT NOT NULL, created TEXT NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, device TEXT, claimed TEXT)").run();
+      if (url.pathname === "/api/mmt/check") {
+        const code = String(body.code || "").trim().slice(0, 40), device = String(body.device || "").slice(0, 40);
+        if (!code || !device) return J({ ok: false, reason: "invalid" });
+        const row = await env.DB.prepare("SELECT name, revoked, device FROM mmt_invites WHERE code = ?1").bind(code).first();
+        if (!row) return J({ ok: false, reason: "invalid" });
+        if (row.revoked) return J({ ok: false, reason: "off" });
+        if (row.device && row.device !== device) return J({ ok: false, reason: "taken" });
+        if (!row.device) await env.DB.prepare("UPDATE mmt_invites SET device = ?1, claimed = ?2 WHERE code = ?3 AND device IS NULL").bind(device, new Date().toISOString(), code).run();
+        return J({ ok: true, name: row.name });
+      }
+      // admin: owner key checked against its SHA-256 stored in D1 (mmt_admin)
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS mmt_admin (id INTEGER PRIMARY KEY CHECK (id = 1), key_hash TEXT NOT NULL)").run();
+      const adm = await env.DB.prepare("SELECT key_hash FROM mmt_admin WHERE id = 1").first();
+      const dig = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(body.key || ""))))).map(b => b.toString(16).padStart(2, "0")).join("");
+      if (!adm || !body.key || dig.length !== adm.key_hash.length) return J({ ok: false, reason: "unauthorized" }, 401);
+      let diff = 0; for (let i = 0; i < dig.length; i++) diff |= dig.charCodeAt(i) ^ adm.key_hash.charCodeAt(i);
+      if (diff !== 0) return J({ ok: false, reason: "unauthorized" }, 401);
+      const act = String(body.action || ""), code = String(body.code || "").slice(0, 40);
+      if (act === "create") {
+        const name = String(body.name || "").replace(/[<>]/g, "").trim().slice(0, 60);
+        if (!name) return J({ ok: false, reason: "name" }, 400);
+        const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(10));
+        const nc = Array.from(r).map(x => a[x % a.length]).join("");
+        await env.DB.prepare("INSERT INTO mmt_invites (code, name, created) VALUES (?1, ?2, ?3)").bind(nc, name, new Date().toISOString()).run();
+        return J({ ok: true, code: nc });
+      }
+      if (act === "off") await env.DB.prepare("UPDATE mmt_invites SET revoked = 1 WHERE code = ?1").bind(code).run();
+      if (act === "on") await env.DB.prepare("UPDATE mmt_invites SET revoked = 0 WHERE code = ?1").bind(code).run();
+      if (act === "reset") await env.DB.prepare("UPDATE mmt_invites SET device = NULL, claimed = NULL WHERE code = ?1").bind(code).run();
+      if (act === "delete") await env.DB.prepare("DELETE FROM mmt_invites WHERE code = ?1").bind(code).run();
+      const list = (await env.DB.prepare("SELECT code, name, created, revoked, claimed FROM mmt_invites ORDER BY created DESC").all()).results || [];
+      return J({ ok: true, list });
+    }
     if (url.pathname === "/api/ping") {
       const h = cors(request.headers.get("Origin") || "");
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
