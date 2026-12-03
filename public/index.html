@@ -17,6 +17,36 @@
   // /app is Art's own program (always Goldenbee MALAJ Home Connector); /custom is the customizable copy for future companies
   window.LG_MINE = window.LG_HOST === "app" || /^\/app(\/|$)/.test(location.pathname);
   window.LG_WLP = window.LG_MINE ? "wl_" : window.LG_GB ? "gb_" : window.LG_MMT ? "mmt_" : "wc_";
+  // LeadGen demo mode (?demo=1): its own storage, fresh sample leads every time it opens; real leads are never touched
+  window.LG_DEMO = window.LG_WL && !window.LG_MINE && !window.LG_GB && !window.LG_MMT && /[?&]demo=1\b/.test(location.search);
+  if (window.LG_DEMO){
+    window.LG_WLP = "wcdemo_";
+    try {
+      if (!sessionStorage.getItem("lg_demo_seeded")){
+        Object.keys(localStorage).forEach(function(k){ if (k.indexOf("wcdemo_") === 0) localStorage.removeItem(k); });
+        var D = function(n){ var d = new Date(); d.setDate(d.getDate() + n); if (d.getDay() === 0) d.setDate(d.getDate() + 1); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+        var now = Date.now(), H = 3600000;
+        var L = function(i, fn, ln, addr, phone, prod, st, date, time, ex){
+          var o = { id: "demo" + i, first_name: fn, last_name: ln, homeowner_name: fn + " " + ln, phone: phone, address: addr, interests: prod, status: st,
+            appt_date: date || "", appt_time: time || "", created_at: now - i * 7 * H, updated_at: now, log: [{ ts: now - i * 7 * H, text: date ? "Captured at door — appointment set" : "Captured at door" }] };
+          for (var k in (ex || {})) o[k] = ex[k]; return o; };
+        var leads = [
+          L(1, "Maria", "Gomez", "118 Palm Ave", "(555) 201-4410", ["Roof"], "Confirmed", D(0), "5:00 PM"),
+          L(2, "James", "Lee", "42 Oak St", "(555) 201-4411", ["Paint/Stucco"], "Appt Set", D(0), "6:30 PM"),
+          L(3, "Rosa", "Diaz", "905 Elm Dr", "(555) 201-4412", ["Roof", "Windows"], "Confirmed", D(1), "10:00 AM", { notes: "Husband works nights. Big dog in the yard." }),
+          L(4, "Tom", "Baker", "77 Pine Ct", "(555) 201-4413", ["Windows"], "Rolled", D(1), "3:00 PM"),
+          L(5, "Ana", "Ruiz", "12 Bay Rd", "(555) 201-4414", ["Roof"], "Appt Set", D(4), "11:00 AM"),
+          L(6, "Luis", "Vega", "3 Hill St", "(555) 201-4415", ["Roof"], "New", "", "", { next_followup: D(0) }),
+          L(7, "Grace", "Kim", "560 Cedar Ln", "(555) 201-4416", ["Roof"], "Sold", D(-2), "4:00 PM", { sale_amount: 18500 }),
+          L(8, "Victor", "Ramos", "88 Sage Way", "(555) 201-4417", ["Paint/Stucco"], "Pitch & Miss", D(-3), "5:30 PM", { next_followup: D(27) })
+        ];
+        localStorage.setItem("wcdemo_config", JSON.stringify({ company: "Sunrise Home Pros", tag: "DEMO", rep: "Alex Rivera", phone: "(555) 200-1000",
+          products: ["Roof", "Paint/Stucco", "Windows"], features: { practice: true } }));
+        localStorage.setItem("wcdemo_leads_v1", JSON.stringify(leads));
+        sessionStorage.setItem("lg_demo_seeded", "1");
+      }
+    } catch(e){}
+  }
   // Home Connector icon style (Settings > Look): c = glass (default), a = lines, b = solid, d = platinum coins
   window.HC_STYLE = "c"; try { var _st = localStorage.getItem(window.LG_WLP + "icons"); if (/^[abcd]$/.test(_st || "")) window.HC_STYLE = _st; } catch(e){}
   if (window.LG_MINE) document.documentElement.className += " ic-" + window.HC_STYLE;
@@ -276,7 +306,7 @@
   .wl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .wl-row select{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px;font-size:16px;background:#fff;margin-bottom:6px;}
   .wl-app .icon-btn{background:#eef1f5;}
-  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} .mmt-oc .mmt-h{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#14532d;margin:2px 0 2px;} .mmt-oc .mmt-q{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--text);} .mmt-oc .mmt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;} .mmt-oc .mmt-li .e{font-size:22px;width:28px;text-align:center;flex:none;} .mmt-oc .mmt-li b{display:block;font-size:15px;} .mmt-oc .mmt-li .t>span{font-size:12.5px;color:var(--text-muted);} .mmt-oc .mmt-li.on{border-color:#14532d;background:#e8f3ec;} .mmt-oc .lbl{margin-bottom:8px;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
+  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} #mmtWM{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.07;background-repeat:repeat;} html.mmt-guard body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} html.mmt-guard input,html.mmt-guard textarea,html.mmt-guard select,html.mmt-guard [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;} html.mmt-guard img{-webkit-user-drag:none;pointer-events:auto;} html.mmt-hidden body>*:not(#mmtCover){filter:blur(22px)!important;} html.mmt-hidden body::before{content:"";position:fixed;inset:0;z-index:99999;background:rgba(245,244,249,.6);} #mmtTip{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:mtIn .2s ease;} @keyframes mtIn{from{opacity:0}to{opacity:1}} #mmtTip .mt-card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.25);border-top:4px solid #c9a227;margin-bottom:env(safe-area-inset-bottom);} #mmtTip .mt-e{font-size:30px;} #mmtTip .mt-t{font-size:19px;font-weight:900;color:#14532d;margin:4px 0 8px;} #mmtTip ul{margin:0 0 14px;padding-left:18px;} #mmtTip li{font-size:15px;line-height:1.4;margin:0 0 8px;color:#1B2731;} #mmtTip .mt-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:800;font-size:16px;} .mt-replay{display:block;margin:18px auto 8px;padding:10px 16px;border:1px dashed #c9a227;border-radius:99px;background:#fffbeb;color:#14532d;font-weight:800;font-size:14px;} #lgDemoBar{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#111827;color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;} #lgDemoBar b{color:#facc15;letter-spacing:1px;} #lgDemoBar a{color:#111827;background:#facc15;border-radius:99px;padding:6px 12px;font-weight:800;text-decoration:none;white-space:nowrap;} html.lg-demo .fab{bottom:calc(64px + env(safe-area-inset-bottom))!important;} .lg-demo-card{display:flex;gap:12px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;margin:0 0 12px;text-decoration:none;color:#1B2731;} .lg-demo-card b{display:block;font-size:15px;} .lg-demo-card span{font-size:12.5px;color:#64748b;} .lg-demo-card i{font-style:normal;font-size:24px;} .mmt-oc .mmt-h{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#14532d;margin:2px 0 2px;} .mmt-oc .mmt-q{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--text);} .mmt-oc .mmt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;} .mmt-oc .mmt-li .e{font-size:22px;width:28px;text-align:center;flex:none;} .mmt-oc .mmt-li b{display:block;font-size:15px;} .mmt-oc .mmt-li .t>span{font-size:12.5px;color:var(--text-muted);} .mmt-oc .mmt-li.on{border-color:#14532d;background:#e8f3ec;} .mmt-oc .lbl{margin-bottom:8px;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
   .wl-app #hdrLogo:not([data-wl]){display:none!important;}
   /* Goldback mode: gold bee logo as the front-screen background */
   html.lg-gb body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -2727,6 +2757,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var fb = document.getElementById("newBtnFab"); fb.style.display = (id === "view-form") ? "none" : ""; fb.classList.toggle("mini", id !== "view-list");
     document.body.classList.toggle("hc-on-list", id === "view-list");
     window.scrollTo(0,0);
+    try { window.dispatchEvent(new CustomEvent("lg-view", { detail: id })); } catch(e){}
   }
 
   // Phone search: type any part of a number (with or without +1, spaces, dashes) to find who's texting/calling
@@ -5592,6 +5623,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       show();
     }
     S.querySelectorAll(".hc-only").forEach(function(x){ x.style.display = "none"; });
+    if (!window.LG_MINE && !window.LG_GB && !window.LG_MMT && !window.LG_DEMO && W && !W.querySelector(".lg-demo-card")){
+      var dc = document.createElement("a"); dc.className = "lg-demo-card"; dc.href = location.pathname + "?demo=1";
+      dc.innerHTML = '<i>\ud83d\udc40</i><span><b>Demo mode</b><span>Show someone the app with sample leads. Your real leads aren\u2019t touched.</span></span>';
+      dc.onclick = function(){ try { sessionStorage.removeItem("lg_demo_seeded"); } catch(e){} };
+      W.insertBefore(dc, W.firstChild);
+    }
     if (window.LG_MMT){ [byHx(/^Company/), byHx(/^Products/)].forEach(function(c){ if (c) c.style.display = "none"; }); }
     function byHx(re){ return Array.prototype.filter.call(W.querySelectorAll(".wl-card"), function(c){ var h = c.querySelector("h3"); return h && re.test(h.textContent); })[0]; }
     paint(); wizard();
@@ -6139,6 +6176,97 @@ function wlOwners(){
       sel.onchange = function(){ try { localStorage.setItem(window.LG_WLP + "icons", this.value); } catch(e){} };
     });
   }
+</script>
+<script>
+(function(){
+  if (!window.LG_DEMO) return;
+  var b = document.createElement("div"); b.id = "lgDemoBar";
+  b.innerHTML = '<span><b>DEMO</b> \u00b7 sample leads \u2014 your real app isn\u2019t touched</span><a href="' + location.pathname + '" id="lgDemoExit">Exit demo</a>';
+  document.body.appendChild(b); document.documentElement.classList.add("lg-demo");
+  document.getElementById("lgDemoExit").onclick = function(){ try { sessionStorage.removeItem("lg_demo_seeded"); } catch(e){} };
+})();
+</script>
+<script>
+/* Money Team: first-time tips. Each screen explains itself once; "Replay the tips" in the SoCal Formula brings them back. */
+(function(){
+  if (!window.LG_MMT) return;
+  var TIPS = {
+    "view-list": { e: "👋", t: "Welcome to the team app", b: [
+      "Set an appointment at the door, then tap <b>+ New Lead</b>.",
+      "<b>Due</b> = what to do today. <b>Today</b> and <b>Tomorrow</b> = your schedule. <b>Call back</b> = appointments 3+ days out.",
+      "Top buttons: 📊 Stats · 📖 SoCal Formula · 🗺️ Map · ☁️ Backup.",
+      "Your leads stay on this phone. Tap ☁️ Backup once in a while so you never lose them." ] },
+    "view-form": { e: "📝", t: "Your first lead", b: [
+      "Read the <b>Info script</b> at the top while you fill in the sheet.",
+      "Pick the <b>Appointment</b> date and time.",
+      "Use <b>Notes</b> for anything the rep should know, then tap <b>Save</b>." ] },
+    "view-detail": { e: "✅", t: "The lead page", b: [
+      "<b>Copy flyer</b>, then <b>Open text</b>, to send the homeowner their reminder.",
+      "<b>Step 1 · Before the visit:</b> tap what the office found out (Confirmed!, No answer, Rolled…).",
+      "<b>Step 2 · After the visit:</b> tap what happened (Sold, Pitch & Miss…).",
+      "Tapped the wrong one? Tap it again to undo." ] },
+    "view-practice": { e: "📖", t: "SoCal Formula", b: [
+      "This is the team pitch. Read it before you knock and practice it out loud." ] },
+    "view-map": { e: "🗺️", t: "Map", b: [
+      "Every lead with an address shows as a pin.",
+      "Search an address at the top to find a street fast." ] },
+    "view-stats": { e: "📊", t: "Stats", b: [
+      "Your appointments, outcomes and sales add up here as you tap outcomes on each lead." ] }
+  };
+  var K = "mmt_tip_";
+  function seen(id){ try { return localStorage.getItem(K + id) === "1"; } catch(e){ return true; } }
+  function mark(id){ try { localStorage.setItem(K + id, "1"); } catch(e){} }
+  function ready(){ try { return !!(JSON.parse(localStorage.getItem("mmt_config") || "{}").rep); } catch(e){ return false; } }
+  function show(id){
+    var T = TIPS[id]; if (!T || seen(id) || !ready() || document.getElementById("mmtTip")) return;
+    var o = document.createElement("div"); o.id = "mmtTip";
+    o.innerHTML = '<div class="mt-card" role="dialog" aria-label="' + T.t + '"><div class="mt-e">' + T.e + '</div><div class="mt-t">' + T.t + '</div><ul>' +
+      T.b.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul><button type="button" class="mt-ok">Got it</button></div>';
+    document.body.appendChild(o);
+    function close(){ mark(id); o.remove(); }
+    o.querySelector(".mt-ok").onclick = close;
+    o.addEventListener("click", function(e){ if (e.target === o) close(); });
+  }
+  window.addEventListener("lg-view", function(e){ setTimeout(function(){ show(e.detail); }, 450); });
+  // first screen after setup
+  var first = setInterval(function(){ if (ready() && document.querySelector("#view-list.active")){ clearInterval(first); setTimeout(function(){ show("view-list"); }, 600); } }, 800);
+  // replay link at the bottom of the SoCal Formula
+  setInterval(function(){
+    var pv = document.getElementById("view-practice"); if (!pv || !pv.classList.contains("active") || pv.querySelector(".mt-replay")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "mt-replay"; b.textContent = "❓ Replay the tips";
+    b.onclick = function(){ Object.keys(TIPS).forEach(function(k){ try { localStorage.removeItem(K + k); } catch(e){} }); b.textContent = "✅ Tips will show again on each screen"; };
+    pv.appendChild(b);
+  }, 1000);
+})();
+</script>
+<script>
+/* Money Team: discourage screenshots and copying (a web app can't truly block them):
+   name watermark on every screen, no select/copy outside input boxes, blur when the app goes to the background */
+(function(){
+  if (!window.LG_MMT) return;
+  function cfg(){ try { return JSON.parse(localStorage.getItem("mmt_config") || "{}"); } catch(e){ return {}; } }
+  function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
+  var wm = document.createElement("div"); wm.id = "mmtWM"; wm.setAttribute("aria-hidden", "true"); document.body.appendChild(wm);
+  var last = "";
+  function paint(){
+    var c = cfg(), label = [c.rep, c.phone].filter(Boolean).join(" · ");
+    if (!label){ wm.style.display = "none"; return; }
+    if (label === last) return; last = label; wm.style.display = "";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190"><text x="150" y="105" text-anchor="middle" transform="rotate(-28 150 95)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">' + esc(label) + '</text></svg>';
+    wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  paint(); setInterval(paint, 3000);
+  document.documentElement.classList.add("mmt-guard");
+  function inField(t){ return t && t.closest && t.closest("input, textarea, select, [contenteditable]"); }
+  ["copy", "cut"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (!inField(e.target)) e.preventDefault(); }, true); });
+  document.addEventListener("contextmenu", function(e){ if (!inField(e.target)) e.preventDefault(); }, true);
+  document.addEventListener("dragstart", function(e){ if (e.target && e.target.tagName === "IMG") e.preventDefault(); }, true);
+  function hide(){ document.documentElement.classList.add("mmt-hidden"); }
+  function showAgain(){ setTimeout(function(){ document.documentElement.classList.remove("mmt-hidden"); }, 150); }
+  document.addEventListener("visibilitychange", function(){ document.hidden ? hide() : showAgain(); });
+  window.addEventListener("pagehide", hide); window.addEventListener("blur", hide);
+  window.addEventListener("pageshow", showAgain); window.addEventListener("focus", showAgain);
+})();
 </script>
 </body>
 </html>
