@@ -5020,7 +5020,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         lmMap = L.map("leadMap", { zoomControl: true });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(lmMap);
         lmMap.on("click", function(ev){
-          if(!movingId) return;
+          if(!movingId){ lmClearSearch(); return; }
           var l = leads.find(function(x){ return x.id === movingId; });
           if(l){ l.lat = +ev.latlng.lat.toFixed(6); l.lng = +ev.latlng.lng.toFixed(6); l.geo_src = "manual"; delete l.geo_fail; save(); }
           movingId = null; renderMapBar(); drawPins(false);
@@ -5073,6 +5073,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   // ---- Address search on the map ----
   var lmSearchMarker = null;
+  function lmClearSearch(){ if(lmSearchMarker){ lmSearchMarker.remove(); lmSearchMarker = null; } }
   function lmGoTo(lat, lng, label){
     if(!lmMap) return;
     document.getElementById("lmResults").hidden = true;
@@ -5084,6 +5085,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     lmMap.setView([lat, lng], 18);
     if(lmSearchMarker){ lmSearchMarker.remove(); }
     lmSearchMarker = L.circleMarker([lat, lng], { radius: 11, color: "#fff", weight: 3, fillColor: "#7c3aed", fillOpacity: 1 }).addTo(lmMap).bindPopup('<div class="lm-pop"><b>' + esc((label || "").split(",").slice(0, 2).join(",")) + '</b></div>').openPopup();
+    var sm = lmSearchMarker; setTimeout(function(){ sm.on("popupclose", function(){ lmClearSearch(); }); }, 300);   // searched pin goes away when its label closes
   }
   document.getElementById("lmSearch").addEventListener("submit", function(e){
     e.preventDefault();
@@ -5105,7 +5107,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     lmGoTo(+b.getAttribute("data-lr-lat"), +b.getAttribute("data-lr-lng"), b.getAttribute("data-lr-label"));
   });
   document.getElementById("leadMapBtn").addEventListener("click", openLeadMap);
-  document.getElementById("backFromMapBtn").addEventListener("click", function(){ showView("view-list"); renderList(); });
+  document.getElementById("backFromMapBtn").addEventListener("click", function(){ lmClearSearch(); var q = document.getElementById("lmSearchQ"); if(q) q.value = ""; showView("view-list"); renderList(); });
+  document.getElementById("lmSearchQ").addEventListener("input", function(){ if(!this.value.trim()){ lmClearSearch(); document.getElementById("lmResults").hidden = true; } });
   document.getElementById("lmBar").addEventListener("click", function(e){
     if(e.target.id === "lmGeo" && !geocoding){
       geocoding = true; renderMapBar();
