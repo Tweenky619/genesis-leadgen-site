@@ -276,7 +276,7 @@
   .wl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .wl-row select{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px;font-size:16px;background:#fff;margin-bottom:6px;}
   .wl-app .icon-btn{background:#eef1f5;}
-  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
+  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} .mmt-oc .mmt-h{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#14532d;margin:2px 0 2px;} .mmt-oc .mmt-q{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--text);} .mmt-oc .mmt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;} .mmt-oc .mmt-li .e{font-size:22px;width:28px;text-align:center;flex:none;} .mmt-oc .mmt-li b{display:block;font-size:15px;} .mmt-oc .mmt-li .t>span{font-size:12.5px;color:var(--text-muted);} .mmt-oc .mmt-li.on{border-color:#14532d;background:#e8f3ec;} .mmt-oc .lbl{margin-bottom:8px;} html.lg-mmt .lg-cf{color:#c9a227;font-size:12px;margin-right:4px;vertical-align:2px;} html.lg-mmt body:has(#view-list.active .lead-row)::after{display:none;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
   .wl-app #hdrLogo:not([data-wl]){display:none!important;}
   /* Goldback mode: gold bee logo as the front-screen background */
   html.lg-gb body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -3591,19 +3591,19 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       (log ? '<div class="fu-log">' + log + '</div>' : '') +
     '</div>';
   }
+  function mmtLi(fu, isOn, emo, title, sub){ return '<button type="button" class="mmt-li' + (isOn ? ' on' : '') + '" data-fu="' + fu + '"><span class="e">' + emo + '</span><span class="t"><b>' + title + '</b><span>' + sub + '</span></span></button>'; }
   function buildOutcome(l){
     var st = statusOf(l);
     function on(x){ return st === x ? " on" : ""; }
     var amt = l.sale_amount === undefined || l.sale_amount === "" ? "" : String(l.sale_amount);
-    return '<div class="fu-outcome"><div class="lbl">Appointment outcome</div><div class="oc-grid">' +
-      '<button type="button" class="oc' + on("No Show") + '" data-fu="noshow">\ud83d\udeaa No Show</button>' +
-      '<button type="button" class="oc' + on("Call to Cancel") + '" data-fu="ctc">\ud83d\udcf5 Call to Cancel</button>' +
-      '<button type="button" class="oc' + on("No Mr./Mrs.") + '" data-fu="nomr">\ud83d\udc64 No Mr./Mrs.</button>' +
-      '<button type="button" class="oc' + on("Pitch & Miss") + '" data-fu="miss">\u274c Pitch Miss</button>' +
-      '<button type="button" class="oc' + on("Rep Reset") + '" data-fu="represet" style="grid-column:1 / -1;">\ud83d\udd01 Rep Reset</button>' +
-      '<button type="button" class="oc sold' + on("Sold") + '" data-fu="sold">\ud83d\udcb0 Sold</button>' +
-      '</div>' +
-      '<div class="roll-form" id="rrForm" hidden>' +
+    var ocBtns = window.LG_MMT ? '<div class="mmt-h">Step 2 \u00b7 After the visit</div><div class="mmt-q">What happened?</div>' +
+      mmtLi("sold", st === "Sold", "\ud83d\udcb0", "Sold", "They signed") +
+      mmtLi("miss", st === "Pitch & Miss", "\ud83d\udc4e", "Pitch & Miss", "Rep showed them, no sale") +
+      mmtLi("represet", st === "Rep Reset", "\ud83d\udd01", "Rep Reset", "Rep rescheduled at the door") +
+      mmtLi("nomr", st === "No Mr./Mrs.", "\ud83d\udc65", "No Mr./No Mrs. (One leg)", "A decision maker was missing") +
+      mmtLi("noshow", st === "No Show", "\ud83d\udeaa", "No Show", "No one answered the door") +
+      mmtLi("ctc", st === "Call to Cancel", "\ud83d\udcde", "Call to Cancel", "They called to cancel") : null;
+    var rest = '<div class="roll-form" id="rrForm" hidden>' +
         '<div class="roll-row"><input type="date" id="rrDate"><select id="rrTime"><option value="">Pick a date first</option></select></div>' +
         '<div class="sched-hint" id="rrHint"></div>' +
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="rrcancel">Cancel</button><button type="button" class="roll-save" data-fu="rrsave">Save reset</button></div>' +
@@ -3611,6 +3611,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       (st === "Sold" ? '<div class="fu-sale"><label>Sold for</label><span class="dollar">$</span><input type="text" inputmode="decimal" id="fuAmount" placeholder="0" value="' + esc(amt) + '"></div>' + clearBox(l) : '') +
       (st === "Cancelled" ? '<div class="fu-clear"><div class="lbl">Sale cancelled</div><div class="big" style="color:#9a2f22">\u274c ' + esc(fmtMoney(l.cancelled_amount || 0)) + ' sale cancelled</div><button type="button" class="cx-btn" style="border-color:#0b6b3a;color:#0b6b3a" data-fu="uncancel">\u21a9\ufe0f Undo \u2014 it\u2019s still sold</button></div>' : '') +
       '</div>';
+    if (ocBtns) return '<div class="fu-outcome mmt-oc">' + ocBtns + rest;
+    return '<div class="fu-outcome"><div class="lbl">Appointment outcome</div><div class="oc-grid">' +
+      '<button type="button" class="oc' + on("No Show") + '" data-fu="noshow">\ud83d\udeaa No Show</button>' +
+      '<button type="button" class="oc' + on("Call to Cancel") + '" data-fu="ctc">\ud83d\udcf5 Call to Cancel</button>' +
+      '<button type="button" class="oc' + on("No Mr./Mrs.") + '" data-fu="nomr">\ud83d\udc64 No Mr./Mrs.</button>' +
+      '<button type="button" class="oc' + on("Pitch & Miss") + '" data-fu="miss">\u274c Pitch Miss</button>' +
+      '<button type="button" class="oc' + on("Rep Reset") + '" data-fu="represet" style="grid-column:1 / -1;">\ud83d\udd01 Rep Reset</button>' +
+      '<button type="button" class="oc sold' + on("Sold") + '" data-fu="sold">\ud83d\udcb0 Sold</button>' +
+      '</div>' + rest;
   }
   function clearBox(l){
     var c = clearInfo(l);
@@ -3739,6 +3748,19 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(CONFIRM_STATES.indexOf(st) === -1 && !((l.appt_date || l.appt_time) && st === "New")) return "";
     var lbl = st === "Confirmed" ? "Confirmed \u2014 good to go" : st === "Blow Out" ? "Blew out \u2014 next: " + (BO_PLAN[l.bo_stage || 0] ? BO_PLAN[l.bo_stage || 0][1].replace(/^\S+\s/, "") + " (" + BO_PLAN[l.bo_stage || 0][2] + ")" : "all tries done") : st === "Confirm NA" ? ((l.na_count || 1) >= 2 ? "No answer twice \u2014 send the reminder text" : "1st no answer \u2014 call them yourself (tap NA again if they still don\u2019t pick up)") : st === "Reset" ? "Confirm the new time" : st === "Rolled" ? "Rolled to " + [fmtIsoDate(l.appt_date), l.appt_time].filter(Boolean).join(" ") + " \u2014 confirm the new day" : st === "Rep Reset" ? "Rep reset for " + [fmtIsoDate(l.appt_date), l.appt_time].filter(Boolean).join(" ") + " \u2014 confirm it" : "How did the confirmation go?";
     function on(x){ return st === x ? " on" : ""; }
+    if (window.LG_MMT) return '<div class="fu-dispatch mmt-oc"><div class="mmt-h">Step 1 \u00b7 Before the visit</div><div class="mmt-q">Did the office reach them?</div>' +
+      (lbl !== "How did the confirmation go?" ? '<div class="lbl">' + lbl + '</div>' : '') + (st === "Blow Out" ? boPlanHtml(l) : '') + repResetTextBtn(l) +
+      mmtLi("confirmed", st === "Confirmed", "\u2705", "Confirmed!", "They confirmed the visit") +
+      mmtLi("noreach", st === "Confirm NA", "\ud83d\udcf5", "No answer", "Office couldn\u2019t reach them") +
+      mmtLi("roll", st === "Rolled", "\ud83d\udcc5", "Rolled to another day", "Confirmer or homeowner moved it") +
+      mmtLi("blowout", st === "Blow Out", "\ud83d\udca5", "Blow Out", "Don\u2019t want the visit anymore") +
+      mmtLi("badnum", st === "Bad Number", "\u260e\ufe0f", "Wrong or disconnected number", "The number doesn\u2019t work") +
+      (st === "Bad Number" ? '<div class="bad-help">Try the alt or spouse number, then knock again for the right one. Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still bad after knocking \u2014 mark dead</button>' : '') +
+      '<div class="roll-form" id="rollForm" hidden>' +
+        '<div class="roll-row"><input type="date" id="rollDate"><select id="rollTime"><option value="">Pick a date first</option></select></div>' +
+        '<div class="sched-hint" id="rollHint"></div>' +
+        '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="rollcancel">Cancel</button><button type="button" class="roll-save" data-fu="rollsave">Save new day</button></div>' +
+      '</div></div>';
     return '<div class="fu-dispatch"><div class="lbl">' + lbl + '</div>' + (st === "Blow Out" ? boPlanHtml(l) : '') + repResetTextBtn(l) + '<div class="row3">' +
       '<button type="button" class="ok' + on("Confirmed") + '" data-fu="confirmed">\u2705 Confirmed</button>' +
       '<button type="button" class="blow' + on("Blow Out") + '" data-fu="blowout">\ud83d\udca5 Blow out</button>' +
