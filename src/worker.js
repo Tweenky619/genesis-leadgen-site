@@ -1,6 +1,6 @@
 // Serves the app's static files, plus a tiny anonymous usage counter for the shared copies.
 // POST /api/ping  {app, device, event}  -> one row in D1 (no homeowner or lead details)
-const ALLOWED = ["https://socal-contractor-exchange.pages.dev", "https://genesis-leadgen.goldenbeemalajjewelry.workers.dev", "https://hc.goldenbeemalaj.com", "https://goldback.goldenbeemalaj.com"];
+const ALLOWED = ["https://socal-contractor-exchange.pages.dev", "https://genesis-leadgen.goldenbeemalajjewelry.workers.dev", "https://hc.goldenbeemalaj.com", "https://goldback.goldenbeemalaj.com", "https://leadgen.goldenbeemalaj.com"];
 const EVENTS = ["open", "lead_saved"];
 
 function cors(origin) {
@@ -294,7 +294,7 @@ export default {
       return fetch(request);
     }
     // hc.goldenbeemalaj.com = Home Connector, goldback.goldenbeemalaj.com = Goldback app
-    const hostKind = /^hc\./.test(url.hostname) ? "app" : /^goldback\./.test(url.hostname) ? "goldback" : "";
+    const hostKind = /^hc\./.test(url.hostname) ? "app" : /^goldback\./.test(url.hostname) ? "goldback" : /^leadgen\./.test(url.hostname) ? "custom" : "";
     // Goldback community app (Members, Merchants, Exchanges, Inventory, Community) has its own page
     if ((hostKind === "goldback" && (url.pathname === "/" || url.pathname === "/index.html")) || /^\/goldback\/?$/.test(url.pathname)) {
       const res = await env.ASSETS.fetch(new Request(new URL("/gb-app", url).toString(), request));
@@ -314,8 +314,8 @@ export default {
         let html = await res.text();
         const mine = kind === "app";
         html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/manifest-' + kind + (hostKind ? "-host" : "") + '.webmanifest">')
-          .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : "Lead Gen") + '">')
-          .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : "/app-icon-180.png") + '">');
+          .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : "LeadGen") + '">')
+          .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : "/goldenbee-leadgen-icon-180.png") + '">');
         const h = new Headers(res.headers); h.set("Cache-Control", "no-cache"); h.delete("content-length");
         return new Response(html, { status: res.status, headers: h });
       }

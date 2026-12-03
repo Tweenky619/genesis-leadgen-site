@@ -7,7 +7,7 @@
 <script>
   // ===== White-label mode: /app — any lead gen company sets its own name, logo, colors, products, hours =====
   // own addresses: hc.goldenbeemalaj.com = Home Connector, goldback.goldenbeemalaj.com = Goldback app (same as /app and /goldback)
-  window.LG_HOST = /^hc\./.test(location.hostname) ? "app" : /^goldback\./.test(location.hostname) ? "goldback" : "";
+  window.LG_HOST = /^hc\./.test(location.hostname) ? "app" : /^goldback\./.test(location.hostname) ? "goldback" : /^leadgen\./.test(location.hostname) ? "custom" : "";
   // the Goldback community app lives in gb-app.html; if the old page loads on the Goldback address, go there (keeps #move= hand-offs)
   if (window.LG_HOST === "goldback") location.replace("/gb-app" + location.search + location.hash);
   window.LG_WL = !!window.LG_HOST || /^\/(app|custom|goldback)(\/|$)/.test(location.pathname);
@@ -111,7 +111,7 @@
     document.documentElement.className += cls;
     document.title = window.LG_GB ? "Goldenbee MALAJ Jewelry \u2014 Goldbacks" : window.LG_MINE ? "Goldenbee MALAJ Home Connector" : cfg.company ? cfg.company + " \u2014 LeadGen" : "LeadGen \u2014 Powered by Goldenbee MALAJ";
     document.addEventListener("DOMContentLoaded", function(){
-      var m = document.querySelector('link[rel="manifest"]'); if (m) m.href = window.LG_GB ? "/manifest-goldback.webmanifest" : window.LG_MINE ? "/manifest-app.webmanifest" : "/manifest-custom.webmanifest";
+      var m = document.querySelector('link[rel="manifest"]'); if (m) m.href = window.LG_GB ? "/manifest-goldback.webmanifest" : window.LG_MINE ? "/manifest-app.webmanifest" : window.LG_HOST === "custom" ? "/manifest-custom-host.webmanifest" : "/manifest-custom.webmanifest";
       var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = window.LG_GB ? "Goldbacks" : window.LG_MINE ? "Home Connector" : cfg.company ? cfg.company.split(" ")[0] + " Leads" : "LeadGen";
       document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(function(l){ l.href = cfg.icon || cfg.logo || "/app-icon-180.png"; });
     });

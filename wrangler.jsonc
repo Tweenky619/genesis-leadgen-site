@@ -5,6 +5,7 @@
   "routes": [
     { "pattern": "hc.goldenbeemalaj.com", "custom_domain": true },
     { "pattern": "goldback.goldenbeemalaj.com", "custom_domain": true },
+    { "pattern": "leadgen.goldenbeemalaj.com", "custom_domain": true },
     { "pattern": "goldenbeemalaj.com/hc", "zone_name": "goldenbeemalaj.com" },
     { "pattern": "goldenbeemalaj.com/hc/*", "zone_name": "goldenbeemalaj.com" },
     { "pattern": "goldenbeemalaj.com/goldback", "zone_name": "goldenbeemalaj.com" },
