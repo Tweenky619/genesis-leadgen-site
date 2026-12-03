@@ -301,7 +301,7 @@ export default {
       const h = new Headers(res.headers); h.set("Cache-Control", "no-cache");
       return new Response(res.body, { status: res.status, headers: h });
     }
-    let repM = url.pathname.match(/^\/(rep|ruben|app|custom|goldback)(\/.*)?$/);
+    let repM = url.pathname.match(/^\/(rep|ruben|app|custom|goldback|mmt)(\/.*)?$/);
     if (hostKind && (url.pathname === "/" || url.pathname === "/index.html")) repM = [url.pathname, hostKind, "/"];
     if (repM) {
       const rest = repM[2] || "/";
@@ -310,13 +310,14 @@ export default {
       const res = await env.ASSETS.fetch(new Request(target.toString(), request));
       // home-screen apps: give /app and /custom their own name, icon and start page so "Add to Home Screen" doesn't open the SoCal app
       const kind = repM[1];
-      if ((kind === "app" || kind === "custom" || kind === "goldback") && (res.headers.get("content-type") || "").includes("text/html")) {
+      if ((kind === "app" || kind === "custom" || kind === "goldback" || kind === "mmt") && (res.headers.get("content-type") || "").includes("text/html")) {
         let html = await res.text();
         const mine = kind === "app";
         if (kind === "custom") html = html.replace(/<title>[^<]*<\/title>/, "<title>LeadGen \u2014 Powered by Goldenbee MALAJ</title>");
-        html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/manifest-' + kind + (hostKind ? "-host" : "") + '.webmanifest">')
-          .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : "LeadGen") + '">')
-          .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : "/goldenbee-leadgen-icon-180.png") + '">');
+        if (kind === "mmt") html = html.replace(/<title>[^<]*<\/title>/, "<title>The Money \ud83d\udcb0 Making Team</title>");
+        html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/manifest-' + kind + (hostKind && kind !== "mmt" ? "-host" : "") + '.webmanifest">')
+          .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : (kind === "mmt" ? "Money Team" : "LeadGen")) + '">')
+          .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : kind === "mmt" ? "/socal-icon-180.png" : "/goldenbee-leadgen-icon-180.png") + '">');
         const h = new Headers(res.headers); h.set("Cache-Control", "no-cache"); h.delete("content-length");
         return new Response(html, { status: res.status, headers: h });
       }

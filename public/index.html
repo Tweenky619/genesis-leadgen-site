@@ -10,12 +10,13 @@
   window.LG_HOST = /^hc\./.test(location.hostname) ? "app" : /^goldback\./.test(location.hostname) ? "goldback" : /^leadgen\./.test(location.hostname) ? "custom" : "";
   // the Goldback community app lives in gb-app.html; if the old page loads on the Goldback address, go there (keeps #move= hand-offs)
   if (window.LG_HOST === "goldback") location.replace("/gb-app" + location.search + location.hash);
-  window.LG_WL = !!window.LG_HOST || /^\/(app|custom|goldback)(\/|$)/.test(location.pathname);
+  window.LG_MMT = /^\/mmt(\/|$)/.test(location.pathname);   // The Money Making Team (SoCal Contractor Exchange) team copy of LeadGen
+  window.LG_WL = !!window.LG_HOST || window.LG_MMT || /^\/(app|custom|goldback)(\/|$)/.test(location.pathname);
   // /goldback is Goldenbee MALAJ Jewelry's Goldback lead program: its own leads, storage and branding, fully separate from Home Connector (/app)
   window.LG_GB = window.LG_HOST === "goldback" || /^\/goldback(\/|$)/.test(location.pathname);
   // /app is Art's own program (always Goldenbee MALAJ Home Connector); /custom is the customizable copy for future companies
   window.LG_MINE = window.LG_HOST === "app" || /^\/app(\/|$)/.test(location.pathname);
-  window.LG_WLP = window.LG_MINE ? "wl_" : window.LG_GB ? "gb_" : "wc_";
+  window.LG_WLP = window.LG_MINE ? "wl_" : window.LG_GB ? "gb_" : window.LG_MMT ? "mmt_" : "wc_";
   // Home Connector icon style (Settings > Look): c = glass (default), a = lines, b = solid, d = platinum coins
   window.HC_STYLE = "c"; try { var _st = localStorage.getItem(window.LG_WLP + "icons"); if (/^[abcd]$/.test(_st || "")) window.HC_STYLE = _st; } catch(e){}
   if (window.LG_MINE) document.documentElement.className += " ic-" + window.HC_STYLE;
@@ -58,6 +59,7 @@
     return solid ? '<svg viewBox="0 0 24 24" width="' + z + '" height="' + z + '" fill="currentColor" aria-hidden="true">' + HC_ICON_SOLID[n] + '</svg>'
       : '<svg viewBox="0 0 24 24" width="' + z + '" height="' + z + '" fill="none" stroke="currentColor" stroke-width="' + (window.HC_STYLE === "d" ? 2.1 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (HC_ICON[n] || "") + '</svg>'; };
   if (window.LG_GB) document.documentElement.className += " lg-gb";
+  if (window.LG_MMT) document.documentElement.className += " lg-mmt";
   if (window.LG_MINE) document.documentElement.className += " wl-mine";
   // Main address = SoCal Contractor Exchange Lead Gen again (Art is back with SoCal, Nov 20, 2026); Goldenbee MALAJ Home Connector stays at /app
   window.LG_SOCAL = !window.LG_WL && !/^\/(rep|ruben)(\/|$)/.test(location.pathname) && location.hostname !== "villapacifica-leadgen.pages.dev";
@@ -75,6 +77,14 @@
       if (c0.hours) for (var h in c0.hours) cfg.hours[h] = c0.hours[h];
       if (c0.features) for (var f in c0.features) cfg.features[f] = c0.features[f]; }
     cfg.isNew = !c0;
+    if (window.LG_MMT){   // team preset: name, products, hours and office number are set; each rep only adds their name + phone
+      cfg.company = "The Money \ud83d\udcb0 Making Team"; cfg.tag = "THE MONEY \ud83d\udcb0 MAKING TEAM"; cfg.logo = "/socal-logo.png"; cfg.icon = "/socal-icon-180.png";
+      cfg.brand = "#14532d"; cfg.accent = "#c9a227";
+      cfg.products = ["Roof", "Stucco/Paint", "Fascia/Trim", "Windows"];
+      cfg.hours = { wkStart: 10, wkEnd: 19, sat: true, satStart: 10, satEnd: 17, sun: false, sunStart: 11, sunEnd: 16 };
+      if (!c0 || !c0.features){ cfg.features.clock = false; cfg.features.practice = true; }
+      cfg.isNew = !(c0 && c0.rep);
+    }
     if (window.LG_MINE){   // Art's program: name, logo and colors are fixed
       cfg.company = "Goldenbee MALAJ Home Connector"; cfg.logo = ""; cfg.brand = WL_DEF.brand; cfg.accent = WL_DEF.accent;
       if (!cfg.rep) cfg.rep = "Art Delgado Mora";
@@ -109,10 +119,10 @@
     try{ if (localStorage.getItem(window.LG_WLP + "theme") === "dark") cls += " dark"; }catch(e){}
     if (window.LG_MINE) cls += " lg-mine";
     document.documentElement.className += cls;
-    document.title = window.LG_GB ? "Goldenbee MALAJ Jewelry \u2014 Goldbacks" : window.LG_MINE ? "Goldenbee MALAJ Home Connector" : cfg.company ? cfg.company + " \u2014 LeadGen" : "LeadGen \u2014 Powered by Goldenbee MALAJ";
+    document.title = window.LG_GB ? "Goldenbee MALAJ Jewelry \u2014 Goldbacks" : window.LG_MINE ? "Goldenbee MALAJ Home Connector" : window.LG_MMT ? "The Money \ud83d\udcb0 Making Team" : cfg.company ? cfg.company + " \u2014 LeadGen" : "LeadGen \u2014 Powered by Goldenbee MALAJ";
     document.addEventListener("DOMContentLoaded", function(){
-      var m = document.querySelector('link[rel="manifest"]'); if (m) m.href = window.LG_GB ? "/manifest-goldback.webmanifest" : window.LG_MINE ? "/manifest-app.webmanifest" : window.LG_HOST === "custom" ? "/manifest-custom-host.webmanifest" : "/manifest-custom.webmanifest";
-      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = window.LG_GB ? "Goldbacks" : window.LG_MINE ? "Home Connector" : cfg.company ? cfg.company.split(" ")[0] + " Leads" : "LeadGen";
+      var m = document.querySelector('link[rel="manifest"]'); if (m) m.href = window.LG_GB ? "/manifest-goldback.webmanifest" : window.LG_MINE ? "/manifest-app.webmanifest" : window.LG_MMT ? "/manifest-mmt.webmanifest" : window.LG_HOST === "custom" ? "/manifest-custom-host.webmanifest" : "/manifest-custom.webmanifest";
+      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = window.LG_GB ? "Goldbacks" : window.LG_MINE ? "Home Connector" : window.LG_MMT ? "Money Team" : cfg.company ? cfg.company.split(" ")[0] + " Leads" : "LeadGen";
       document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(function(l){ l.href = cfg.icon || cfg.logo || "/app-icon-180.png"; });
     });
   }
@@ -273,6 +283,10 @@
     background:linear-gradient(rgba(245,244,249,.72),rgba(245,244,249,.72)),url(/goldenbee-gb-logo.png) center 72%/min(82vw,460px) auto no-repeat,rgb(245,244,249);}
   html.lg-gb.dark body:has(#view-list.active)::before{background:linear-gradient(rgba(10,10,12,.35),rgba(10,10,12,.35)),url(/goldenbee-gb-logo.png) center 72%/min(82vw,460px) auto no-repeat,rgb(11,11,12);}
   html.lg-gb body:has(#view-list.active),html.lg-gb #app:has(#view-list.active){background:transparent;}
+  /* Money Making Team: SoCal logo faint on the front screen */
+  html.lg-mmt body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(245,244,249,.86),rgba(245,244,249,.86)),url(/socal-mark.png) center 70%/min(45vw,240px) auto no-repeat,rgb(245,244,249);}
+  html.lg-mmt body:has(#view-list.active),html.lg-mmt #app:has(#view-list.active){background:transparent;}
+  html.lg-mmt .wl-app .topbar .logo, html.lg-mmt.wl-app .topbar .logo{max-width:210px;}
   html.lg-gb #app:has(#view-list.active) header.topbar{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
   html.lg-gb.dark #app:has(#view-list.active) header.topbar{background:rgba(16,16,18,.55);}
   html.lg-gb #tabs{display:none!important;}   /* Goldback mode: no filter tabs */
@@ -5240,6 +5254,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       }
       if(!MINE && !GB){
         var rt = document.getElementById("formRepTitle"); if(rt) rt.textContent = CFG.rep ? "Rep: " + CFG.rep : (CFG.company || "");
+        var mfn = document.querySelectorAll("#infoScript .me-first"); Array.prototype.forEach.call(mfn, function(el){ el.textContent = (CFG.rep || "___").split(" ")[0]; });
+      }
+      if(!MINE && !GB && !window.LG_MMT){   // Money Making Team keeps the original info + close scripts
         var inf = document.querySelector("#infoScript .step div");   // LeadGen info script: Art's way of gathering the info
         if(inf) inf.innerHTML = '<span class="tag">Info</span>' +
           '<p>&ldquo;My name is <b class="me-first">' + esc((CFG.rep || "___").split(" ")[0]) + '</b>, what&rsquo;s yours? And how do I spell your last name?&rdquo;</p>' +
@@ -5295,6 +5312,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       if($w("wlDispatch")){ try { $w("wlDispatch").value = localStorage.getItem(WLP + "dispatch_num") || ""; } catch(e){} $w("wlDispatch").oninput = function(){ try { localStorage.setItem(WLP + "dispatch_num", this.value.trim()); } catch(e){} }; }
       if($w("wlGoal")){ try { $w("wlGoal").value = localStorage.getItem(WLP + "goal_appts") || "4"; } catch(e){} $w("wlGoal").onchange = function(){ try { localStorage.setItem(WLP + "goal_appts", this.value); } catch(e){} }; }
       $w("wlSave").onclick = function(){
+        if(window.LG_MMT && !$w("wlRep").value.trim()){ alert("Enter your name"); return; }
         var name = FIXED ? CFG.company : $w("wlCompany").value.trim(); if(!name){ alert("Enter your company name"); return; }
         var prods = $w("wlProducts").value.split(/\n/).map(function(x){ return x.trim(); }).filter(function(x){ return x && !/^other$/i.test(x); });
         if(!prods.length){ alert("Add at least one product or service"); return; }
@@ -5484,6 +5502,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       { t: "What you offer", c: [prev, byH(/^Products/)] },
       { t: "Hours & features", c: [byH(/^Appointment/), byH(/^Look/), byH(/^Features/)] }
     ];
+    if (window.LG_MMT){
+      STEPS = [{ t: "Your info", c: [byH(/^You$/)] }];
+      $("wlHdrImg").src = "/socal-icon-180.png"; $("wlHdrImg").style.borderRadius = "10px"; $("wlHdrImg").style.background = "#fff";
+      $("wlHdrName").innerHTML = 'THE MONEY \ud83d\udcb0 MAKING TEAM <span style="font-weight:600;letter-spacing:.06em;text-transform:none">\u00b7 SoCal Contractor Exchange</span>';
+      if (!$("wlPhone").value) $("wlPhone").value = "(619) 393-5297";
+    }
     var all = [prev].concat(cards), step = 0, nav = null, bar = null;
     function show(){
       all.forEach(function(el){ if (el && el.id !== "wlOwnCard") el.style.display = "none"; });
@@ -5491,7 +5515,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       bar.innerHTML = '<div class="wz-steps">' + STEPS.map(function(_, i){ return '<i class="' + (i <= step ? "on" : "") + '"></i>'; }).join("") + '</div><div class="wz-st">Step ' + (step + 1) + ' of ' + STEPS.length + ' · ' + STEPS[step].t + '</div>';
       $("wzBack").style.visibility = step ? "visible" : "hidden";
       var last = step === STEPS.length - 1; $("wzNext").hidden = last; $("wlSave").hidden = !last;
-      if (last) $("wlSave").textContent = "Finish setup"; paint(); S.scrollTop = 0;
+      if (last) $("wlSave").textContent = window.LG_MMT ? "Start" : "Finish setup"; paint(); S.scrollTop = 0;
+      if (window.LG_MMT){ $("wlTitle").textContent = "Welcome to the team"; var sb = S.querySelector(".sub"); if (sb) sb.textContent = "Add your name and phone. Your leads stay on this phone."; }
     }
     function wizard(){
       if (!CFG.isNew || nav) return;
@@ -5501,13 +5526,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       W.insertBefore(nav, $("wlSave"));
       $("wzBack").onclick = function(){ if (step) { step--; show(); } };
       $("wzNext").onclick = function(){
-        if (step === 0 && !$("wlCompany").value.trim()) { $("wlCompany").focus(); $("wlCompany").style.borderColor = "#dc2626"; return; }
+        if (step === 0 && !window.LG_MMT && !$("wlCompany").value.trim()) { $("wlCompany").focus(); $("wlCompany").style.borderColor = "#dc2626"; return; }
         if (step === 2 && !$("wlProducts").value.trim()) { $("wlProducts").focus(); return; }
         step++; show();
       };
       show();
     }
     S.querySelectorAll(".hc-only").forEach(function(x){ x.style.display = "none"; });
+    if (window.LG_MMT){ [byHx(/^Company/), byHx(/^Products/)].forEach(function(c){ if (c) c.style.display = "none"; }); }
+    function byHx(re){ return Array.prototype.filter.call(W.querySelectorAll(".wl-card"), function(c){ var h = c.querySelector("h3"); return h && re.test(h.textContent); })[0]; }
     paint(); wizard();
     $("wlGear") && $("wlGear").addEventListener("click", function(){ setTimeout(paint, 0); });
   });
@@ -5524,8 +5551,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     { k: "close", t: "3 · Post close / Setting the stage", hint: "What reps say after the homeowner picks a time: confirming info, decision makers, conflicts, and what happens at the appointment." },
     { k: "formula", t: "4 · Our formula", hint: "Your company’s own steps or rules, in your words. Anything else your reps should follow." }
   ];
+  if (window.LG_MMT) SECS = SECS.filter(function(x){ return x.k === "pitch" || x.k === "formula"; }).map(function(x, i){ return { k: x.k, t: (i + 1) + " \u00b7 " + x.t.replace(/^\d+ \u00b7 /, ""), hint: x.hint }; });
   var editing = false;
-  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ return {}; } }
+  var MMT_SEED = {
+    pitch: "OPENER (quick ask)\n\"Good morning! Beautiful home — the reason I stopped by was I noticed ___ (missing shingles / fiberglass mesh / cracked stucco / peeling trim).\"\n\"Quick question — how long have you owned the home?\" Congrats!\n\"Again, I passed by because I saw ___.\" Say whatever you see.\n\nQUESTION → EDUCATION LOOPS\n1. Point — get their eyes on the damage before you say a word.\n2. Ask — \"Have you noticed ___?\" Let them find it themselves.\n3. Show the slick — what it looks like when it gets worse.\n4. Educate — point out damage + consequence of damage (moisture → dry rot, termites, toxic mold).\n5. Bridge — what they see → what’s hidden → how it reaches them.\n\nCLOSE\n\"Here is what I’m going to do… My guys are in the area. I’m going to put you at the top of my list for a free inspection tomorrow — what time works best for you and your spouse, morning or afternoon? … 2 or 6?\"",
+    objections: "5-STEP REBUTTAL\n1. Agree / empathize\n2. Open-ended question\n3. Features & benefits\n4. Tie-down\n5. Close (two times)\n\nTHE 4 MAIN OBJECTIONS\n• Money issue\n• Spouse issue\n• Timing issue\n• Flyer / info issue\n\nWrite each objection and your rebuttal below:\n",
+    close: "1. Double-check info — name, last-name spelling, address and zip.\n\"About 5–10 minutes, one of my dispatchers is going to confirm I have the correct address and that I was very professional and informative — was I? I will highly appreciate if you shared that feedback with my dispatchers. What’s the best number to confirm, (619) or (858)?\"\n\n2. Verify spouse / decision makers — \"And how do I spell your spouse’s name?\"\n\n3. Possible conflicts — \"That you know of, for now no plans that you might’ve forgot about ___ or ___? Now for ___, as of now they don’t have anything going on around the same time? Ok, just want to make sure we don’t get in the way of any inconveniences and that we have your individual attention!\"\n\n4. Set the stage — \"Tomorrow at ___, my specialist will knock on your door. Whoever answers, please invite him in!\" Who we are, credentials, free inspection, then damages, repair and pricing.\n\n5. Reminder text — \"I’m texting you a reminder right now — did it come through?\"",
+    formula: "CORE PRODUCTS: Roof · Stucco/Paint · Fascia/Trim · Windows\nNon-core (hardscape, etc.): book through the QR code on the slick.\n\nA one-legger (missing spouse or decision maker) = No Show. Get everyone there.\nConfirmations come from the office: (619) 393-5297."
+  };
+  function load(){ try { var d = JSON.parse(localStorage.getItem(KEY) || "null"); if (!d && window.LG_MMT){ d = JSON.parse(JSON.stringify(MMT_SEED)); localStorage.setItem(KEY, JSON.stringify(d)); } return d || {}; } catch(e){ return {}; } }
   function store(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
   function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   var css = document.createElement("style");
@@ -5538,7 +5572,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function render(){
     var d = load(), body = document.getElementById("practiceBody"); if (!body) return;
     var any = SECS.some(function(s){ return (d[s.k] || "").trim(); });
-    var h = '<h2 style="margin:4px 0 10px;font-size:22px">📘 Our Playbook</h2>';
+    var h = '<h2 style="margin:4px 0 10px;font-size:22px">📘 ' + (window.LG_MMT ? 'SoCal Formula' : 'Our Playbook') + '</h2>';
     if (!any || editing) h += '<div class="pb-help"><span class="ttl">How to use the Playbook</span>This is your company’s own door formula. It starts blank. Your reps read it here before a shift and between doors.' +
       '<ol><li>Tap <b>✎ Edit</b>.</li><li>Write each part in your own words, the way you want reps to say it at the door.</li><li>Use ___ for anything the rep fills in, like their name or the time.</li><li>Tap <b>Save</b>. You can change it any time.</li></ol></div>';
     h += '<div class="pb-bar">' + (editing ? '<button type="button" id="pbSave">Save</button><button type="button" class="alt" id="pbCancel">Cancel</button>' : '<button type="button" id="pbEdit">✎ Edit</button>') + '</div>';
