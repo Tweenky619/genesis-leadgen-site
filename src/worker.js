@@ -313,6 +313,7 @@ export default {
       if ((kind === "app" || kind === "custom" || kind === "goldback") && (res.headers.get("content-type") || "").includes("text/html")) {
         let html = await res.text();
         const mine = kind === "app";
+        if (kind === "custom") html = html.replace(/<title>[^<]*<\/title>/, "<title>LeadGen \u2014 Powered by Goldenbee MALAJ</title>");
         html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/manifest-' + kind + (hostKind ? "-host" : "") + '.webmanifest">')
           .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : "LeadGen") + '">')
           .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : "/goldenbee-leadgen-icon-180.png") + '">');
