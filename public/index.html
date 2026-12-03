@@ -276,7 +276,7 @@
   .wl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .wl-row select{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px;font-size:16px;background:#fff;margin-bottom:6px;}
   .wl-app .icon-btn{background:#eef1f5;}
-  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;}
+  html:not(.wl-app) #wlGear{display:none!important;} html.wl-app #hdrLogo:not([data-wl]){visibility:hidden;} html.lg-mmt #wlGear{display:none!important;} html.lg-mmt .lg-notes{display:block!important;} html.lg-mmt .slx-row{display:flex;gap:8px;margin:12px 0 4px;} html.lg-mmt .slx-go{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:#14532d;color:#fff!important;font:800 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;}
   .wl-app #hdrLogo:not([data-wl]){display:none!important;}
   /* Goldback mode: gold bee logo as the front-screen background */
   html.lg-gb body:has(#view-list.active)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -2052,8 +2052,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           </div>
         </div>
         <div class="sched-hint" id="schedHint" style="margin:-8px 0 14px;"></div>
-        <div class="form-section-title" style="display:none">Notes</div>
-        <div class="field" style="display:none">
+        <div class="form-section-title lg-notes" style="display:none">Notes</div>
+        <div class="field lg-notes" style="display:none">
           <textarea id="f_notes" placeholder="Comments, notes, or concerns..."></textarea>
         </div>
 
@@ -3428,25 +3428,27 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function usDial(p){ var d = String(p || "").replace(/\D/g, ""); if(d.length === 10) return "+1" + d; if(d.length === 11 && d[0] === "1") return "+" + d; return digits(p); }
   // reminder flyer: copy a picture of the flyer filled in with the appointment, then open Messages to the homeowner with the text written (Art's apps only)
   function remindInfo(l){
-    var P = { "Roof": "roof", "Paint/Stucco": "paint & stucco", "Fascia/Trim Boards": "fascia & trim", "Windows": "windows" };
+    var P = { "Roof": "roof", "Paint/Stucco": "paint & stucco", "Stucco/Paint": "stucco & paint", "Fascia/Trim Boards": "fascia & trim", "Fascia/Trim": "fascia & trim", "Windows": "windows" };
     var ps = (l.interests || []).map(function(i){ return P[i] || (/^Other/.test(i) ? String(i).replace(/^Other:?\s*/, "").toLowerCase() : String(i).toLowerCase()); }).filter(Boolean);
     var dt = new Date(l.appt_date + "T12:00:00");
     return { proj: ps.length ? ps.join(" & ") : "home", box: ps.length ? ps.map(function(x){ return x.replace(/\b\w/g, function(c){ return c.toUpperCase(); }); }).join(", ") : "Exterior",
       date: dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), time: l.appt_time || "" };
   }
   function reminderHtml(l){
-    var HC = !!window.LG_MINE; if (!window.LG_SOCAL && !HC) return "";   // SoCal app: SoCal flyer; Home Connector: its own appointment card
+    var HC = !!window.LG_MINE, MMT = !!window.LG_MMT; if (!window.LG_SOCAL && !HC && !MMT) return "";   // SoCal app: SoCal flyer; Home Connector: its own appointment card
     if (!l.phone) return "";
     if (!l.appt_date) return '<div class="slx-row"><button type="button" class="slx-go" style="opacity:.5" disabled>\ud83d\udcc4 Reminder flyer \u2014 set a date &amp; time first</button></div>';
     var r = remindInfo(l), nm = (l.first_name || "").trim();
     var body = HC
       ? "Hi" + (nm ? " " + nm : "") + ", it's Art from Goldenbee MALAJ Home Connector. Great meeting you today! Here's your appointment card. See you " +
         new Date(l.appt_date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" }) + "!"
+      : MMT ? "Hi" + (nm ? " " + nm : "") + ", it's " + meFirst() + ". Great meeting you today! Your free " + r.box.toLowerCase() + " inspection is set for " + r.date + (r.time ? " at " + r.time : "") +
+        ". Our office will call you to confirm from (619) 393-5297, so please pick up. Here's our flyer with your appointment details. See you then!\n\nOffice: (619) 393-5297"
       : "Hi" + (nm ? " " + nm : "") + ", it's Art from SoCal Contractor Exchange. Great meeting you today! Your free " + r.proj + " inspection is set for " + r.date + (r.time ? " at " + r.time : "") +
         ". Jorge from our office will call you to confirm from (619) 393-5297, so please pick up. Here's our flyer with your appointment details. See you then!";
     return '<div class="slx-row" style="flex-direction:column">' +
       '<button type="button" class="slx-go" style="background:' + (HC ? '#3a0d18' : '#D9542C') + '" data-remind-copy="' + esc(l.id) + '">' + (HC ? hcIcon("card", 18) + ' Step 1 \u2014 Copy appointment card' : '\ud83d\udcc4 Step 1 \u2014 Copy flyer') + '</button>' +
-      '<a class="slx-go" style="text-align:center;text-decoration:none" data-remind="' + esc(l.id) + '" href="sms:' + esc(usDial(l.phone)) + '&body=' + encodeURIComponent(body) + '">' + (HC ? hcIcon("chat", 18) : '\ud83d\udcac') + ' Step 2 \u2014 Open text to ' + esc(nm || "homeowner") + '</a>' +
+      '<a class="slx-go" style="text-align:center;text-decoration:none" data-remind="' + esc(l.id) + '" href="sms:' + esc(usDial(l.phone)) + (MMT ? '' : '&body=' + encodeURIComponent(body)) + '">' + (HC ? hcIcon("chat", 18) : '\ud83d\udcac') + ' Step 2 \u2014 Open text to ' + esc(nm || "homeowner") + '</a>' +
       '<div style="font-size:12px;color:#64748b;text-align:center">In Messages, tap the text box \u2192 <b>Paste</b> to add the flyer, then send.</div></div>';
   }
   var REM_BOX = {"fa": [979, 848, 69], "fd": [979, 917, 69], "ft": [979, 985, 69], "fp": [979, 1054, 69], "sp": 191};
@@ -3457,12 +3459,33 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       var img = new Image(); img.onload = function(){
         var c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; var x = c.getContext("2d"); x.drawImage(img, 0, 0);
         x.fillStyle = "#1B2731"; x.textAlign = "right"; x.textBaseline = "middle";
-        [["fa", window.LG_MINE ? "Arturo Delgado Mora" : "Art"], ["fd", r.date], ["ft", r.time || "\u2014"], ["fp", r.box]].forEach(function(f){   // printed name on Home Connector literature
+        [["fa", window.LG_MINE ? "Arturo Delgado Mora" : window.LG_MMT ? meFirst() : "Art"], ["fd", r.date], ["ft", r.time || "\u2014"], ["fp", r.box]].forEach(function(f){   // printed name on Home Connector literature
           var BX = window.LG_MINE ? REM_BOX_HC : REM_BOX, b = BX[f[0]], size = window.LG_MINE ? 44 : 38, maxW = b[0] - BX.sp - 24;
           do { x.font = "800 " + size + "px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; size -= 2; } while (x.measureText(f[1]).width > maxW && size > 18);
           x.fillText(f[1], b[0], b[1] + b[2] / 2);
         });
-        c.toBlob(function(bl){ bl ? res(bl) : rej(new Error("no image")); }, "image/png");
+        if (window.LG_MMT){   // team flyer: "Our office" instead of Jorge
+          x.fillStyle = "#ffffff"; x.fillRect(96, 1128, 900, 52);
+          x.textAlign = "left"; x.textBaseline = "middle";
+          x.font = "400 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#3f4650";
+          var lead = "Our office will call to confirm from "; x.fillText(lead, 102, 1154);
+          var w0 = x.measureText(lead).width;
+          x.font = "800 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#1B2731"; x.fillText("(619) 393-5297", 102 + w0, 1154);
+          // smartphone icon in place of the old handset
+          x.fillStyle = "rgb(244,245,249)"; x.fillRect(136, 1626, 80, 78);
+          function rr(X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+          x.fillStyle = "rgb(221,81,46)"; rr(155, 1632, 40, 66, 8); x.fill();
+          x.fillStyle = "rgb(244,245,249)"; rr(159.5, 1641, 31, 46, 3); x.fill();
+          x.fillStyle = "rgb(221,81,46)"; rr(168, 1635.5, 14, 3, 1.5); x.fill();
+          x.beginPath(); x.arc(175, 1692.5, 2.6, 0, Math.PI * 2); x.fillStyle = "rgb(244,245,249)"; x.fill();
+        }
+        function done(){ c.toBlob(function(bl){ bl ? res(bl) : rej(new Error("no image")); }, "image/png"); }
+        if (window.LG_MMT){   // team flyer: real SoCal logo in place of the old double-chevron one
+          var lg = new Image(); lg.onload = function(){
+            x.fillStyle = "rgb(244,245,249)"; x.fillRect(588, 1790, 440, 98);
+            var W = 416, H = W * lg.naturalHeight / lg.naturalWidth; x.drawImage(lg, 1013 - W, 1838.5 - H / 2, W, H); done();
+          }; lg.onerror = done; lg.src = "/socal-logo.png";
+        } else done();
       }; img.onerror = rej; img.src = window.LG_MINE ? "/flyer/hc-mini-blank.jpg?v=1" : "/flyer/mini-blank.jpg?v=1";
     });
   }
@@ -3600,7 +3623,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var projTxt = pr.length ? " for your " + (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) + " project" : "";
     var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     var dateTxt = (when ? when + ", " : "") + (p.length === 3 ? dayName + ", " + MON[+p[1]-1] + " " + (+p[2]) : "");
-    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + " with " + CO_NAME + ". " +
+    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + (window.LG_MMT ? "" : " with " + CO_NAME) + ". " +
       "Just a heads-up \u2014 reaching out to reconfirm the visit our rep reset with you, you can thumbs up here or say \u201cgood to go\u201d so we know we\u2019re fine to go out " +
       dateTxt + (l.appt_time ? " at " + l.appt_time : "") + projTxt + ". " +
       "Please and Thank you!";
@@ -3614,7 +3637,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var projTxt = pr.length ? " for your " + (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) + " project" : "";
     var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     var dateTxt = (when ? when + ", " : "") + (p.length === 3 ? dayName + ", " + MON[+p[1]-1] + " " + (+p[2]) : "");
-    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + " with " + CO_NAME + ". " +
+    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + (window.LG_MMT ? "" : " with " + CO_NAME) + ". " +
       "Our office tried calling to confirm your appointment" + projTxt + (dateTxt ? " " + (when ? "" : "on ") + dateTxt : "") + (l.appt_time ? " at " + l.appt_time : "") + ". " +
       "Friendly reminder: we\u2019ll be calling from " + OFFICE_PHONE + " \u2014 please save the number and pick up when we call so we can lock in your visit. Thank you!";
   }
@@ -3623,12 +3646,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; });
     pr = pr.map(function(x){ return x.replace(/\s*\/\s*/g, " and "); });
     var proj = pr.length ? (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) : "project";
-    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + " from " + CO_NAME + ". " +
+    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + (window.LG_MMT ? "" : " from " + CO_NAME) + ". " +
       "I just wanted to say thank you for having us out \u2014 I heard you\u2019re getting your " + proj + " done. " +
       "You\u2019re going to love how the house looks! If you ever have any questions, I\u2019m just a text away. Have a great day!";
   }
   function soldTextBox(l){
-    if(statusOf(l) !== "Sold" || !l.phone) return "";
+    if(statusOf(l) !== "Sold" || !l.phone || window.LG_MMT) return "";
     return '<div class="fu-dispatch"><div class="lbl">\ud83c\udf89 Sold \u2014 send a thank-you</div>' + repResetTextBtn(l) + '</div>';
   }
   // Blow-out reach-out plan: day offsets from the blow out
@@ -3665,13 +3688,14 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; })
       .map(function(x){ return x.replace(/\s*\/\s*/g, " and "); });
     var proj = pr.length ? " for your " + (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) + " project" : "";
-    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + " with " + CO_NAME + ". " +
+    return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + (window.LG_MMT ? "" : " with " + CO_NAME) + ". " +
       "No worries at all about the visit" + proj + " \u2014 I know things come up. " +
       "Whenever you\u2019re ready, I\u2019m happy to find a time that works better for you. Just reply here. Thank you!";
   }
   function repResetTextBtn(l){
     var st = statusOf(l);
     if((st !== "Rep Reset" && st !== "Confirm NA" && st !== "Sold" && st !== "Blow Out") || !l.phone) return "";
+    if(st === "Sold" && window.LG_MMT) return "";
     if(st === "Confirm NA" && (l.na_count || 1) < 2) return "";
     if(st === "Blow Out" && (l.bo_stage || 0) !== 0) return "";
     var na = st === "Confirm NA", sold = st === "Sold", blow = st === "Blow Out";
@@ -5554,7 +5578,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     { k: "close", t: "3 · Post close / Setting the stage", hint: "What reps say after the homeowner picks a time: confirming info, decision makers, conflicts, and what happens at the appointment." },
     { k: "formula", t: "4 · Our formula", hint: "Your company’s own steps or rules, in your words. Anything else your reps should follow." }
   ];
-  if (window.LG_MMT) SECS = SECS.filter(function(x){ return x.k === "pitch" || x.k === "formula"; }).map(function(x, i){ return { k: x.k, t: (i + 1) + " \u00b7 " + x.t.replace(/^\d+ \u00b7 /, ""), hint: x.hint }; });
+  if (window.LG_MMT) SECS = SECS.filter(function(x){ return x.k === "pitch"; }).map(function(x){ return { k: x.k, t: x.t.replace(/^\d+ \u00b7 /, ""), hint: x.hint }; });
   var editing = false;
   var MMT_SEED = {
     pitch: "OPENER (quick ask)\n\"Good morning! Beautiful home — the reason I stopped by was I noticed ___ (missing shingles / fiberglass mesh / cracked stucco / peeling trim).\"\n\"Quick question — how long have you owned the home?\" Congrats!\n\"Again, I passed by because I saw ___.\" Say whatever you see.\n\nQUESTION → EDUCATION LOOPS\n1. Point — get their eyes on the damage before you say a word.\n2. Ask — \"Have you noticed ___?\" Let them find it themselves.\n3. Show the slick — what it looks like when it gets worse.\n4. Educate — point out damage + consequence of damage (moisture → dry rot, termites, toxic mold).\n5. Bridge — what they see → what’s hidden → how it reaches them.\n\nCLOSE\n\"Here is what I’m going to do… My guys are in the area. I’m going to put you at the top of my list for a free inspection tomorrow — what time works best for you and your spouse, morning or afternoon? … 2 or 6?\"",
@@ -5562,7 +5586,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     close: "1. Double-check info — name, last-name spelling, address and zip.\n\"About 5–10 minutes, one of my dispatchers is going to confirm I have the correct address and that I was very professional and informative — was I? I will highly appreciate if you shared that feedback with my dispatchers. What’s the best number to confirm, (619) or (858)?\"\n\n2. Verify spouse / decision makers — \"And how do I spell your spouse’s name?\"\n\n3. Possible conflicts — \"That you know of, for now no plans that you might’ve forgot about ___ or ___? Now for ___, as of now they don’t have anything going on around the same time? Ok, just want to make sure we don’t get in the way of any inconveniences and that we have your individual attention!\"\n\n4. Set the stage — \"Tomorrow at ___, my specialist will knock on your door. Whoever answers, please invite him in!\" Who we are, credentials, free inspection, then damages, repair and pricing.\n\n5. Reminder text — \"I’m texting you a reminder right now — did it come through?\"",
     formula: "CORE PRODUCTS: Roof · Stucco/Paint · Fascia/Trim · Windows\nNon-core (hardscape, etc.): book through the QR code on the slick.\n\nA one-legger (missing spouse or decision maker) = No Show. Get everyone there.\nConfirmations come from the office: (619) 393-5297."
   };
-  function load(){ try { var d = JSON.parse(localStorage.getItem(KEY) || "null"); if (!d && window.LG_MMT){ d = JSON.parse(JSON.stringify(MMT_SEED)); localStorage.setItem(KEY, JSON.stringify(d)); } return d || {}; } catch(e){ return {}; } }
+  function load(){ try { if (window.LG_MMT) return JSON.parse(JSON.stringify(MMT_SEED)); var d = JSON.parse(localStorage.getItem(KEY) || "null"); if (!d && window.LG_MMT){ d = JSON.parse(JSON.stringify(MMT_SEED)); localStorage.setItem(KEY, JSON.stringify(d)); } return d || {}; } catch(e){ return {}; } }
   function store(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
   function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   var css = document.createElement("style");
@@ -5576,9 +5600,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var d = load(), body = document.getElementById("practiceBody"); if (!body) return;
     var any = SECS.some(function(s){ return (d[s.k] || "").trim(); });
     var h = '<h2 style="margin:4px 0 10px;font-size:22px">📘 ' + (window.LG_MMT ? 'SoCal Formula' : 'Our Playbook') + '</h2>';
-    if (!any || editing) h += '<div class="pb-help"><span class="ttl">How to use the Playbook</span>This is your company’s own door formula. It starts blank. Your reps read it here before a shift and between doors.' +
+    if ((!any || editing) && !window.LG_MMT) h += '<div class="pb-help"><span class="ttl">How to use the Playbook</span>This is your company’s own door formula. It starts blank. Your reps read it here before a shift and between doors.' +
       '<ol><li>Tap <b>✎ Edit</b>.</li><li>Write each part in your own words, the way you want reps to say it at the door.</li><li>Use ___ for anything the rep fills in, like their name or the time.</li><li>Tap <b>Save</b>. You can change it any time.</li></ol></div>';
-    h += '<div class="pb-bar">' + (editing ? '<button type="button" id="pbSave">Save</button><button type="button" class="alt" id="pbCancel">Cancel</button>' : '<button type="button" id="pbEdit">✎ Edit</button>') + '</div>';
+    if (!window.LG_MMT) h += '<div class="pb-bar">' + (editing ? '<button type="button" id="pbSave">Save</button><button type="button" class="alt" id="pbCancel">Cancel</button>' : '<button type="button" id="pbEdit">✎ Edit</button>') + '</div>';
     SECS.forEach(function(s){
       var v = d[s.k] || "";
       h += '<div class="pb-sec"><h3>' + s.t + '</h3><div class="h">' + s.hint + '</div>' +
