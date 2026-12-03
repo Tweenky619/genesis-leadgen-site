@@ -318,7 +318,9 @@ export default {
         html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/manifest-' + kind + (hostKind && kind !== "mmt" ? "-host" : "") + '.webmanifest">')
           .replace('<meta name="apple-mobile-web-app-title" content="SoCal Leads">', '<meta name="apple-mobile-web-app-title" content="' + (kind === "goldback" ? "Goldbacks" : mine ? "Home Connector" : (kind === "mmt" ? "Money Team" : "LeadGen")) + '">')
           .replace(/<link rel="apple-touch-icon" href="[^"]*">/, '<link rel="apple-touch-icon" href="' + (kind === "goldback" ? "/goldenbee-gb-icon.png" : mine ? "/goldenbee-hc-icon-burg2.png" : kind === "mmt" ? "/socal-icon-180.png" : "/goldenbee-leadgen-icon-180.png") + '">');
+        if (kind === "mmt") html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">');
         const h = new Headers(res.headers); h.set("Cache-Control", "no-cache"); h.delete("content-length");
+        if (kind === "mmt") h.set("X-Robots-Tag", "noindex, nofollow");
         return new Response(html, { status: res.status, headers: h });
       }
       return res;
