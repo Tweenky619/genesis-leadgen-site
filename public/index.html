@@ -2564,7 +2564,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var t = todayISO();
     if(l.next_followup < t) return '<div class="due over">Overdue \u00b7 ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
     if(statusOf(l) === "Blow Out" && l.next_followup <= t && BO_PLAN[l.bo_stage || 0]) return '<div class="due today">' + BO_PLAN[l.bo_stage || 0][1] + ' today</div>';
-    if(statusOf(l) === "Rep Reset" && !l.rr_text_sent && l.next_followup <= t) return '<div class="due today">\ud83d\udcac Send reconfirm text today</div>';
+    if((statusOf(l) === "Rep Reset" || (statusOf(l) === "Rolled" && window.LG_MMT)) && !l.rr_text_sent && l.next_followup && l.next_followup <= t) return '<div class="due today">\ud83d\udcac Send reconfirm text today</div>';
     if(l.next_followup === t) return '<div class="due today">Follow up today</div>';
     return '<div class="due later">Next: ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
   }
@@ -3625,7 +3625,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     var dateTxt = (when ? when + ", " : "") + (p.length === 3 ? dayName + ", " + MON[+p[1]-1] + " " + (+p[2]) : "");
     return "Hi" + (first ? " " + first : "") + ", this is " + meFirst() + (window.LG_MMT ? "" : " with " + CO_NAME) + ". " +
-      "Just a heads-up \u2014 reaching out to reconfirm the visit our rep reset with you, you can thumbs up here or say \u201cgood to go\u201d so we know we\u2019re fine to go out " +
+      "Just a heads-up \u2014 reaching out to reconfirm " + (statusOf(l) === "Rolled" ? "your new appointment" : "the visit our rep reset with you") + ", you can thumbs up here or say \u201cgood to go\u201d so we know we\u2019re fine to go out " +
       dateTxt + (l.appt_time ? " at " + l.appt_time : "") + projTxt + ". " +
       "Please and Thank you!";
   }
@@ -3695,7 +3695,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   function repResetTextBtn(l){
     var st = statusOf(l);
-    if((st !== "Rep Reset" && st !== "Confirm NA" && st !== "Sold" && st !== "Blow Out") || !l.phone) return "";
+    if((st !== "Rep Reset" && st !== "Confirm NA" && st !== "Sold" && st !== "Blow Out" && !(st === "Rolled" && window.LG_MMT)) || !l.phone) return "";
     if(st === "Sold" && window.LG_MMT) return "";
     if(st === "Confirm NA" && (l.na_count || 1) < 2) return "";
     if(st === "Blow Out" && (l.bo_stage || 0) !== 0) return "";
@@ -3850,6 +3850,10 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       if(!nd || !nt){ document.getElementById("rollHint").textContent = "Pick the new date and time."; document.getElementById("rollHint").className = "sched-hint warn"; return; }
       var pp = nd.split("-"); l.appt_day = DAYS[new Date(+pp[0], +pp[1]-1, +pp[2]).getDay()];
       l.appt_date = nd; l.appt_time = nt; l.status = "Rolled"; l.next_followup = "";
+      if (window.LG_MMT){   // team: reconfirm text due the day before the new day
+        var rdb = new Date(+pp[0], +pp[1]-1, +pp[2] - 1); rdb.setMinutes(rdb.getMinutes() - rdb.getTimezoneOffset());
+        var rdbISO = rdb.toISOString().slice(0,10); l.next_followup = rdbISO < todayISO() ? todayISO() : rdbISO; l.rr_text_sent = false;
+      }
       addLog(l, "Rolled to " + fmtIsoDate(nd) + " " + nt);
     }
     else if(a === "blowout"){ l.status = "Blow Out"; l.bo_date = todayISO(); l.bo_stage = 0; l.next_followup = todayISO(); l.bo_text_sent = false; addLog(l, "Blow out"); }
