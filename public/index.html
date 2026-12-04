@@ -277,6 +277,9 @@
   .slot-t{flex:0 0 46px;font-weight:800;color:var(--accent);font-size:13px;line-height:1.1;padding-top:8px;text-align:right;}
   .slot-b{flex:1;min-width:0;}
   .slot-b .lead-row{margin-bottom:6px;}
+  #weekGoal{margin-top:4px;display:flex;flex-direction:column;gap:3px;max-width:240px}
+  #weekGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#weekGoal .wg-t b{color:#14212B}
+  #weekGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#weekGoal .wg-bar i{display:block;height:100%;background:#c0603a;border-radius:3px}
   .slot-n{font-size:12px;font-weight:800;color:#b45309;margin:0 0 4px 2px;}
   .slot-open{border:1.5px dashed var(--border);border-radius:12px;padding:9px 14px;color:var(--text-muted);font-size:14px;}
   button.sb-open{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);font:inherit;font-size:14px;color:var(--text-muted);cursor:pointer;text-align:left;}
@@ -1817,7 +1820,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796079417";
+  window.LG_BUILD = "1796411383";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2685,6 +2688,21 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function nextWorkLabel(){ var n = nextWorkISO(); return n === addDaysISO(1) ? "Tomorrow" : new Date(n + "T12:00").toLocaleDateString("en-US", { weekday: "long" }); }
   function timeMins(t){ var m = String(t || "").match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return 9999; var h = +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0); return h * 60 + +m[2]; }
   var BOOKED_ST = ["Appt Set","Sent to Monday","Confirmed","Reset","Rolled","Rep Reset","Confirm NA","New","Contacted","No Answer"];
+  // weekly goal: 8 confirmed leads per week (Mon-Sun), counted from when a lead was marked Confirmed / Sent to Monday
+  var WEEK_GOAL = 8;
+  function weekGoalOn(){ if (!(window.LG_SOCAL || document.documentElement.classList.contains("wl-mine"))) return false; try { return localStorage.getItem("slx_preview") === "1"; } catch(e){ return false; } }
+  function weekStartTs(){ var d = new Date(); d.setHours(0, 0, 0, 0); var dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return d.getTime(); }
+  function weekConfirmed(){
+    var ws = weekStartTs(), re = /^Status \u2192 (Confirmed|Sent to Monday)/;
+    return leads.filter(function(l){ return (l.log || []).some(function(e){ return e.ts >= ws && re.test(e.text || ""); }); }).length;
+  }
+  function weekGoalRender(){
+    var el = document.getElementById("weekGoal");
+    if (!weekGoalOn()){ if (el) el.remove(); return; }
+    if (!el){ var sub = document.getElementById("headerSubtitle"); if (!sub) return; el = document.createElement("div"); el.id = "weekGoal"; sub.parentNode.insertBefore(el, sub.nextSibling); }
+    var n = weekConfirmed(), pct = Math.min(100, Math.round(n / WEEK_GOAL * 100)), done = n >= WEEK_GOAL;
+    el.innerHTML = '<span class="wg-t">\ud83c\udfaf <b>' + n + ' / ' + WEEK_GOAL + '</b> confirmed' + (done ? ' \ud83c\udf89' : ' this week') + '</span><span class="wg-bar"><i style="width:' + pct + '%"></i></span>';
+  }
   function isConfirmedSt(st){ return st === "Confirmed" || st === "Sent to Monday"; }
   function dayBanner(tab, list){
     var chips = [];
@@ -2837,6 +2855,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 
     document.getElementById("headerSubtitle").textContent =
       leads.length + (leads.length === 1 ? " Lead" : " Leads") + " Captured";
+    weekGoalRender();
 
     if(currentTab === "slots" && !q){ container.innerHTML = slotBoardHtml(); bindLeadRows(container, false); return; }
     if(filtered.length === 0 && !q && (currentTab === "today" || isDayTab(currentTab)) && leads.length){
