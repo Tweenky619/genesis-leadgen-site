@@ -4791,7 +4791,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       (lgF("statsDoors") ? "Doors: " + doorsIn(periodRange(statPeriod, statOffset)) + "\n" : "") +
       "Leads: " + c.leads + "\nAppts set: " + c.appts + "\nConfirmed: " + c.confirmed + "\nSold: " + c.sold + (c.money ? " (" + fmtMoney(c.money) + ")" : "") + "\nPitch miss: " + c.miss;
   }
-  function lgF(k){ return WL && !MINE && !GB && !!((CFG.features || {})[k]); }
+  function lgF(k){ if (k === "mapNew" && window.LG_SOCAL) return true;   // SoCal app: press and hold on the map to start a lead
+    return WL && !MINE && !GB && !!((CFG.features || {})[k]); }
   function lgLunchMs(){ var m = 30; try { m = +localStorage.getItem(CO_PREFIX + "lunch_min") || 30; } catch(e){} return m * 60000; }
   function lgHoursEnd(iso){   // company's end-of-day for that date, in minutes after midnight
     var H = (CFG && CFG.hours) || {}, p = iso.split("-"), dow = new Date(+p[0], +p[1]-1, +p[2]).getDay();
