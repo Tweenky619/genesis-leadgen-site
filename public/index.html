@@ -2559,7 +2559,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
 
   var STATUSES = [
-    ["New","st-new"],["No Answer","st-noanswer"],["Contacted","st-contacted"],["Call Lead","st-calllead"],
+    ["New","st-new"],["No Answer","st-noanswer"],["Contacted","st-contacted"],["Call Back Lead","st-calllead"],
     ["Appt Set","st-appt"],["Sent to Monday","st-sent"],["Confirmed","st-confirmed"],["Reset","st-reset"],["Rolled","st-rolled"],["Rep Reset","st-represet"],["Confirm NA","st-noreach"],["Bad Number","st-badnum"],["Blow Out","st-blow"],["No Show","st-noshow"],["Call to Cancel","st-ctc"],["No Mr./Mrs.","st-nomr"],["Pitch & Miss","st-miss"],["Sold","st-sold"],["Cancelled","st-cancel"],["Not Interested","st-dead"],["Cold","st-dead"]
   ];
   var CLOSED = ["Sold","Cancelled"];
@@ -2613,7 +2613,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(statusOf(l) === "Blow Out" && l.next_followup <= t && BO_PLAN[l.bo_stage || 0]) return '<div class="due today">' + BO_PLAN[l.bo_stage || 0][1] + ' today</div>';
     if((statusOf(l) === "Rep Reset" || (statusOf(l) === "Rolled" && window.LG_MMT)) && !l.rr_text_sent && l.next_followup && l.next_followup <= t) return '<div class="due today">\ud83d\udcac Send reconfirm text today</div>';
     var fp = fpPlan(l); if(fp && l.next_followup <= t && fp.steps[fpStage(l)]) return '<div class="due today">' + fp.steps[fpStage(l)][1] + ' today \u00b7 ' + esc(fp.name.replace(/ plan$/, "")) + '</div>';
-    if(statusOf(l) === "Call Lead") return '<div class="due ' + (l.next_followup <= t ? 'today' : 'later') + '">\ud83d\udcde Call ' + (l.next_followup <= t ? 'today' : esc(fmtIsoDate(l.next_followup))) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>';
+    if(statusOf(l) === "Call Back Lead") return '<div class="due ' + (l.next_followup <= t ? 'today' : 'later') + '">\ud83d\udcde Call ' + (l.next_followup <= t ? 'today' : esc(fmtIsoDate(l.next_followup))) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>';
     if(l.next_followup === t) return '<div class="due today">Follow up today</div>';
     return '<div class="due later">Next: ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
   }
@@ -2650,7 +2650,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["tomorrow","\ud83c\udf05 Tomorrow", function(l){ return l.appt_date === nextWorkISO() && (window.LG_MMT ? SLOT_ST.indexOf(statusOf(l)) !== -1 : isConfirmedSt(statusOf(l))); }],
     ["callback","\ud83d\udcde Call back", function(l){ return !!window.LG_MMT && SLOT_ST.indexOf(statusOf(l)) !== -1 && !!l.appt_date && l.appt_date > addDaysISO(2); }],
     ["new","New", function(l){ return statusOf(l)==="New"; }],
-    ["calllead","\ud83d\udcde Call leads", function(l){ return !window.LG_MMT && statusOf(l)==="Call Lead"; }],
+    ["calllead","\ud83d\udcde Call back leads", function(l){ return !window.LG_MMT && statusOf(l)==="Call Back Lead"; }],
     ["slots","Slots", function(l){ return MINE && l.appt_date === slotDay && SLOT_ST.indexOf(statusOf(l)) !== -1; }],
     ["booked","Booked", function(l){ var s=statusOf(l); return s==="Appt Set"||s==="Sent to Monday"||s==="Confirmed"||s==="Reset"||s==="Rolled"||s==="Rep Reset"||s==="Confirm NA"; }],
     ["reset","🔁 Reset (No Demo)", function(l){ var s=statusOf(l); return s==="No Show"||s==="Call to Cancel"||s==="No Mr./Mrs."||s==="Blow Out"||s==="Bad Number"; }],
@@ -3658,11 +3658,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return '<div class="bo-plan"><div class="lbl">Online inquiry cadence — ' + cur + ' of ' + total + ' done</div>' + rows + action +
       '<button type="button" class="bad-dead" data-fu="gbreached" style="background:#1d6b3a;color:#fff;margin-top:8px;">💬 Reached them — stop the plan</button></div>';
   }
-  // Call Lead: took a flyer / gave a number, no appointment yet. Follow up by phone on a set day (days, months, even next year).
+  // Call Back Lead: took a flyer / gave a number, no appointment yet. Follow up by phone on a set day (days, months, even next year).
   function clTimeTxt(t){ if(!t) return ""; var p = t.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + (h < 12 ? " AM" : " PM"); }
   function callLeadHtml(l){
     if(window.LG_MMT || ["Sold","Cancelled"].indexOf(statusOf(l)) !== -1) return "";
-    var isCL = statusOf(l) === "Call Lead";
+    var isCL = statusOf(l) === "Call Back Lead";
     var form = '<div class="roll-form" id="clForm" hidden>' +
         '<div class="sched-hint">When should you call them?</div>' +
         '<div class="roll-row"><input type="date" id="clDate" value="' + esc(isCL && l.next_followup ? l.next_followup : addDaysISO(3)) + '"><input type="time" id="clTime" step="900" value="' + esc(l.cl_time || "") + '"></div>' +
@@ -3671,12 +3671,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '</div>' +
         '<div class="roll-row"><input type="text" id="clWhy" placeholder="Note (e.g. took flyer, wants roof next year)" value="' + esc(l.cl_why || "") + '" style="flex:1"></div>' +
         '<div class="sched-hint" id="clHint"></div>' +
-        '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="clcancel">Cancel</button><button type="button" class="roll-save" data-fu="clsave">' + (isCL ? 'Update call date' : 'Save call lead') + '</button></div>' +
+        '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="clcancel">Cancel</button><button type="button" class="roll-save" data-fu="clsave">' + (isCL ? 'Update call date' : 'Save call back lead') + '</button></div>' +
       '</div>';
-    return (isCL ? '<div class="bo-plan"><div class="lbl">\ud83d\udcde Call lead \u2014 call ' + esc(fmtIsoDate(l.next_followup)) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>' + (l.cl_why ? '<div class="bad-help">' + esc(l.cl_why) + '</div>' : '') +
+    return (isCL ? '<div class="bo-plan"><div class="lbl">\ud83d\udcde Call back lead \u2014 call ' + esc(fmtIsoDate(l.next_followup)) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>' + (l.cl_why ? '<div class="bad-help">' + esc(l.cl_why) + '</div>' : '') +
         '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 set the appointment</button>' +
         '<button type="button" class="bo-next" data-fu="calllead" style="margin-top:8px;">\u270f\ufe0f Change call date</button>' + form + '</div>'
-      : '<button type="button" class="bo-next" data-fu="calllead" style="margin:10px 0;">\ud83d\udcde Make it a Call Lead (no appointment yet)</button>' + form);
+      : '<button type="button" class="bo-next" data-fu="calllead" style="margin:10px 0;">\ud83d\udcde Make it a Call Back Lead (no appointment yet)</button>' + form);
   }
   function buildFollowUp(l){
     var st = statusOf(l);
@@ -4011,9 +4011,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     else if(a === "clsave"){
       var cd = document.getElementById("clDate").value, ct = document.getElementById("clTime").value, cw = document.getElementById("clWhy").value.trim();
       if(!cd){ var ch = document.getElementById("clHint"); ch.textContent = "Pick the day to call."; ch.className = "sched-hint warn"; return; }
-      var wasCL = statusOf(l) === "Call Lead";
-      l.status = "Call Lead"; l.next_followup = cd; l.cl_time = ct; l.cl_why = cw;
-      addLog(l, (wasCL ? "Call date moved to " : "Call lead \u2014 call ") + fmtIsoDate(cd) + (ct ? " " + clTimeTxt(ct) : "") + (cw ? " \u2014 " + cw : ""));
+      var wasCL = statusOf(l) === "Call Back Lead";
+      l.status = "Call Back Lead"; l.next_followup = cd; l.cl_time = ct; l.cl_why = cw;
+      addLog(l, (wasCL ? "Call date moved to " : "Call back lead \u2014 call ") + fmtIsoDate(cd) + (ct ? " " + clTimeTxt(ct) : "") + (cw ? " \u2014 " + cw : ""));
     }
     else if(a === "rrcancel"){ document.getElementById("rrForm").hidden = true; return; }
     else if(a === "rrsave"){
