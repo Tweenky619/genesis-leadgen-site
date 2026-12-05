@@ -1079,6 +1079,12 @@
   label.sole input{width:20px;height:20px;accent-color:#0b6b3a;margin:0;}
   #dmBox[hidden]{display:none;}
   .fu-dispatch .rr-copy{margin-bottom:8px;}
+  .fp-scr{margin:10px 0 8px!important}
+  .fp-s{font-size:14.5px;line-height:1.5;padding:0 0 12px}
+  .fp-tx{margin:8px 0}
+  .fp-tx textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14.5px;line-height:1.4;background:#fff;color:var(--text)}
+  .fp-tx button{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:15px}
+  .fp-tx .rr-text{display:block;text-align:center;text-decoration:none;margin-top:6px;padding:13px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:15px}
   .fu-dispatch .rr-copy textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14.5px;line-height:1.4;background:#fff;color:var(--text);resize:vertical;}
   .fu-dispatch .rr-copy button{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:15px;}
   .fu-dispatch .rr-text{display:block;text-align:center;text-decoration:none;margin-bottom:8px;padding:13px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;}
@@ -1831,7 +1837,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796514150";
+  window.LG_BUILD = "1796514317";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3924,7 +3930,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var tail = cur >= BO_PLAN.length
       ? '<div class="bad-help">All 5 tries done. If they\u2019re still not ready, mark them dead \u2014 they\u2019ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Mark dead</button>'
       : (cur === 0 ? '' : '<button type="button" class="bo-next" data-fu="bonext">\u2705 Done \u2014 ' + esc(BO_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>');
-    return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + tail +
+    return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + fpScriptHtml(l) + tail +
       '<div class="bad-help">Best times: weekdays 5\u20137 pm, Saturday 10\u2013noon. Got them? Tap <b>Rolled</b> to book the new time.</div></div>';
   }
   // Follow-up plans after an appointment outcome (Art's app; team copy keeps its own timing). Day offsets from the outcome.
@@ -3957,6 +3963,30 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     l.fp_stage = i + 1;
     l.next_followup = l.fp_stage < P.steps.length ? fpDue(l, l.fp_stage) : "";
   }
+  // Follow-up scripts on the lead page: call script (same as Telemarketing) + a ready text for each plan
+  var FPS_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function fpProj(l){
+    var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; }).map(function(x){ return x.replace(/\s*\/\s*/g, " and ").toLowerCase(); });
+    return pr.length ? (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) : "home";
+  }
+  function fpText(l){
+    var st = statusOf(l), f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim(), hi = "Hi" + (f ? " " + f : "") + ", this is " + meFirst() + " with " + CO_NAME + ". ", pj = fpProj(l);
+    if(st === "No Show") return hi + "Sorry we missed you for your free " + pj + " estimate — I know things come up. I can still get you on the schedule. Does tomorrow at 10 or 2 work better for you?";
+    if(st === "Call to Cancel") return hi + "Got your message about the " + pj + " estimate — no problem at all. Just so you know, the inspection is free and the price is good for whenever you’re ready. Would a different day work better, 10 or 2?";
+    if(st === "No Mr./Mrs.") return hi + "Thank you for having us out! Since the " + pj + " project is a decision you make together, let’s find a time you’re both home. Does 5 or 6 PM work better this week?";
+    if(st === "Pitch & Miss") return hi + "Thank you for having us out for your " + pj + " estimate. I’d like to have a manager take another look and see if we can get you a better price in writing. Does 10 or 2 work better for you?";
+    if(st === "Blow Out") return hi + "Just checking in on your free " + pj + " estimate. I can still get you on the schedule — does 10 or 2 work better for you this week?";
+    return "";
+  }
+  function fpScriptHtml(l){
+    if(!FPS_ON || window.LG_MMT || !window.TM_leadScript) return "";
+    var st = statusOf(l), q = st === "Pitch & Miss" ? "rehash" : ["No Show","Call to Cancel","No Mr./Mrs.","Blow Out"].indexOf(st) > -1 ? "blow" : null; if(!q) return "";
+    var sc = window.TM_leadScript(q, l), tx = fpText(l), showTx = tx && l.phone && !(st === "Blow Out" && (l.bo_stage || 0) === 0);
+    return '<details class="script fp-scr" open><summary>📝 ' + (q === "rehash" ? "Rehash" : "Blowout") + ' call script</summary><div class="fp-s">' + sc + '</div></details>' +
+      (showTx ? '<div class="fp-tx"><div class="lbl">💬 Text</div><textarea id="fpMsg" rows="5">' + esc(tx) + '</textarea>' +
+        '<button type="button" data-fu="fpcopy">📋 Copy text</button>' +
+        '<a class="rr-text" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(tx)) + '">💬 Open in Messages</a></div>' : '');
+  }
   function fpPlanHtml(l){
     var P = fpPlan(l); if(!P) return "";
     var cur = fpStage(l), n = P.steps.length;
@@ -3967,7 +3997,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var tail = cur >= n
       ? '<div class="bad-help">All ' + n + ' tries done. If they’re still not ready, mark them dead — they’ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">💀 Mark dead</button>'
       : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
-    return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + tail +
+    return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + tail +
       '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
   }
   // Sold: ask for referrals once the cancellation window clears (sales from the last 30 days)
@@ -4069,6 +4099,13 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       function qdone(){ b.textContent = "\u2705 Copied \u2014 paste it in the form"; setTimeout(function(){ b.textContent = "\ud83d\udccb Copy lead info to paste in the form"; }, 2500); }
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(info).then(qdone, function(){ window.prompt("Copy this:", info); }); }
       else { window.prompt("Copy this:", info); }
+      return;
+    }
+    if(a === "fpcopy"){
+      var fta = document.getElementById("fpMsg"), ftx = fta ? fta.value : fpText(l);
+      function fdone(){ b.textContent = "\u2705 Copied \u2014 paste it in your text"; addLog(l, "Follow-up text copied"); save(); setTimeout(function(){ b.textContent = "\ud83d\udccb Copy text"; }, 2500); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ftx).then(fdone, function(){ fta.select(); document.execCommand("copy"); fdone(); }); }
+      else { fta.focus(); fta.select(); document.execCommand("copy"); fdone(); }
       return;
     }
     if(a === "rrcopy"){
@@ -5702,7 +5739,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script src="playbook.js?v=11"></script>
 <script src="practice.js?v=59"></script>
-<script src="tele.js?v=33"></script>
+<script src="tele.js?v=34"></script>
 <script src="sync.js?v=7"></script>
 <script src="sunrun-mode.js?v=20"></script>
 <script src="slicks.js?v=26"></script>

@@ -10,6 +10,7 @@
   // ---------- storage ----------
   function load(k){ try{ return JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ return []; } }
   var list = load(KEY), calls = load(LOGK);
+  window.TM_leadScript = function(q, l){ try { return leadScript(q, l); } catch(e){ return ""; } };
   window.TM_busy = function(){ return view.classList.contains("active"); };
   // sync: another device's changes arrived — reload, keep the card you're on, re-render unless a form is half filled
   window.TM_reload = function(){
