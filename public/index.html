@@ -1831,7 +1831,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796514013";
+  window.LG_BUILD = "1796514150";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3897,7 +3897,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return '<div class="fu-dispatch"><div class="lbl">\ud83c\udf89 Sold \u2014 send a thank-you</div>' + repResetTextBtn(l) + '</div>';
   }
   // No door re-knocks: Art doesn't pick the areas, so follow-ups are phone/text only
-  var NOKNOCK = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var NOKNOCK = true;
   // Blow-out reach-out plan: day offsets from the blow out
   var BO_PLAN = [
     [0, "\ud83d\udcac Text", "2\u20133 hours later \u2014 short, no pressure"],
