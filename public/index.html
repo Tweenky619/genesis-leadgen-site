@@ -3660,6 +3660,26 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   // Call Back Lead: took a flyer / gave a number, no appointment yet. Follow up by phone on a set day (days, months, even next year).
   function clTimeTxt(t){ if(!t) return ""; var p = t.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + (h < 12 ? " AM" : " PM"); }
+  function clScript(l){
+    var first = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim() || "[name]";
+    var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; })
+      .map(function(x){ return x.replace(/\s*\/\s*/g, " and ").toLowerCase(); });
+    var proj = pr.length ? pr.slice(0, 2).join(" and ") : "home project";
+    var set = l.cl_set || isoOf(l.created_at || Date.now()), sp = set.split("-"), cp = (l.next_followup || todayISO()).split("-");
+    var days = Math.round((new Date(+cp[0], +cp[1]-1, +cp[2]) - new Date(+sp[0], +sp[1]-1, +sp[2])) / 864e5);
+    var month = new Date(+sp[0], +sp[1]-1, +sp[2]).toLocaleDateString("en-US", { month: "long" });
+    var close = "Is 10:00 or 2:00 better?";
+    var kind, txt;
+    if(+cp[0] > +sp[0] && days > 20 && +cp[1] === 1){ kind = "Next year";
+      txt = "Hi " + first + ", happy new year. It\u2019s Art with SoCal. Last year you said you wanted to look at the " + proj + " after the holidays. Is that still the plan? \u2026 Great. Let\u2019s get you on the schedule before spring gets busy. " + close; }
+    else if(days > 14){ kind = "1\u20133 months";
+      txt = "Hi " + first + ", it\u2019s Art with SoCal. We talked at your door back in " + month + " about your " + proj + ". You said to check back around now, so I kept my word. Is it still on your list? \u2026 Perfect. Let\u2019s get your free inspection in so you have real numbers. " + close; }
+    else { kind = "1\u20132 weeks";
+      txt = "Hi " + first + ", it\u2019s Art with SoCal. I stopped by and left you a flyer about the " + proj + ". I told you I\u2019d follow up. We\u2019re back in your area this week doing free inspections. " + close; }
+    return '<div class="bo-plan" style="margin-top:8px;"><div class="lbl">\ud83d\udcdd Script \u2014 ' + kind + '</div><div style="font-size:15px;line-height:1.45;">' + esc(txt) + '</div>' +
+      '<div class="bad-help" style="margin-top:6px;"><b>Not ready?</b> Rebuttal: agree \u2192 ask \u2192 features &amp; benefits \u2192 tie-down \u2192 close. Still no: \u201cWhen\u2019s a better time for me to check back?\u201d \u2192 Change call date.</div>' +
+      '<div class="bad-help"><b>Picked a time?</b> Info gathering \u2192 spouse \u2192 conflicts \u2192 set the stage \u2192 reminder text.</div></div>';
+  }
   function callLeadHtml(l){
     if(window.LG_MMT || ["Sold","Cancelled"].indexOf(statusOf(l)) !== -1) return "";
     var isCL = statusOf(l) === "Call Back Lead";
@@ -3674,6 +3694,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="clcancel">Cancel</button><button type="button" class="roll-save" data-fu="clsave">' + (isCL ? 'Update call date' : 'Save call back lead') + '</button></div>' +
       '</div>';
     return (isCL ? '<div class="bo-plan"><div class="lbl">\ud83d\udcde Call back lead \u2014 call ' + esc(fmtIsoDate(l.next_followup)) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>' + (l.cl_why ? '<div class="bad-help">' + esc(l.cl_why) + '</div>' : '') +
+        clScript(l) +
         '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 set the appointment</button>' +
         '<button type="button" class="bo-next" data-fu="calllead" style="margin-top:8px;">\u270f\ufe0f Change call date</button>' + form + '</div>'
       : '<button type="button" class="bo-next" data-fu="calllead" style="margin:10px 0;">\ud83d\udcde Make it a Call Back Lead (no appointment yet)</button>' + form);
@@ -4012,6 +4033,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       var cd = document.getElementById("clDate").value, ct = document.getElementById("clTime").value, cw = document.getElementById("clWhy").value.trim();
       if(!cd){ var ch = document.getElementById("clHint"); ch.textContent = "Pick the day to call."; ch.className = "sched-hint warn"; return; }
       var wasCL = statusOf(l) === "Call Back Lead";
+      if(!wasCL || !l.cl_set) l.cl_set = todayISO();
       l.status = "Call Back Lead"; l.next_followup = cd; l.cl_time = ct; l.cl_why = cw;
       addLog(l, (wasCL ? "Call date moved to " : "Call back lead \u2014 call ") + fmtIsoDate(cd) + (ct ? " " + clTimeTxt(ct) : "") + (cw ? " \u2014 " + cw : ""));
     }
