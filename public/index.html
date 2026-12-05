@@ -1831,7 +1831,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796494742";
+  window.LG_BUILD = "1796494825";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2728,7 +2728,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if (wgTapOn() && !el.wgBound){ el.wgBound = 1; el.style.cursor = "pointer"; el.title = "See confirmed"; el.addEventListener("click", function(ev){ ev.stopPropagation(); statPeriod = "week"; statOffset = 0; statDrill = { k: "confirmed", t: "\u2705 Confirmed" }; renderStats(); showView("view-stats"); window.scrollTo(0, 0); }); }
     el.innerHTML = '<span class="wg-t">\ud83c\udfaf <b>' + n + ' / ' + WEEK_GOAL + '</b> confirmed' + (done ? ' \ud83c\udf89' : ' this week') + '</span><span class="wg-bar"><i style="width:' + pct + '%"></i></span>';
   }
-  function wgTapOn(){ try { return localStorage.slx_preview === "1"; } catch(e){ return false; } }
+  function wgTapOn(){ return true; }
   function isConfirmedSt(st){ return st === "Confirmed" || st === "Sent to Monday"; }
   function dayBanner(tab, list){
     var chips = [];
