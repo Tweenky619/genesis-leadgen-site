@@ -3602,7 +3602,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function cblFlyerHtml(l){
     if(!cblFlyerOn(l)) return "";
     var nm = (l.first_name || "").trim(), r = remindInfo(l);
-    var body = "Hi" + (nm ? " " + nm : "") + ", it's Art from SoCal Contractor Exchange. Thanks for your time today! Here's our flyer for your free " + r.proj + " inspection. " +
+    var body = "Hi" + (nm ? " " + nm : "") + ", it's Art from SoCal Contractor Exchange. Thanks for your time today! We went paperless to cut down on waste, so here's our flyer for your free " + r.proj + " inspection. " +
       "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, scan the QR code on the flyer or call (619) 393-5297 to pick a time.";
     return '<div class="slx-row cbl-flyer" style="flex-direction:column;margin-top:10px">' +
       '<button type="button" class="slx-go" style="background:#D9542C" data-remind-copy="' + esc(l.id) + '">\ud83d\udcc4 Step 1 \u2014 Copy flyer</button>' +
