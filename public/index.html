@@ -1831,7 +1831,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796494825";
+  window.LG_BUILD = "1796514013";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2614,7 +2614,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var end = isoOf(d);
     return { days: days, endISO: end, cleared: todayISO() > end };
   }
-  function badLabel(l){ return statusOf(l) === "Bad Number" ? '<div class="clr cx">\ud83d\udcf5 Bad number \u2014 knock again</div>' : ""; }
+  function badLabel(l){ return statusOf(l) === "Bad Number" ? (NOKNOCK ? '<div class="clr cx">\ud83d\udcf5 Bad number \u2014 try alt number</div>' : '<div class="clr cx">\ud83d\udcf5 Bad number \u2014 knock again</div>') : ""; }
   function clearLabel(l){
     var st = statusOf(l);
     if(st === "Cancelled") return '<div class="clr cx">\u274c Sale cancelled</div>';
@@ -3896,12 +3896,14 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(statusOf(l) !== "Sold" || !l.phone || window.LG_MMT) return "";
     return '<div class="fu-dispatch"><div class="lbl">\ud83c\udf89 Sold \u2014 send a thank-you</div>' + repResetTextBtn(l) + '</div>';
   }
+  // No door re-knocks: Art doesn't pick the areas, so follow-ups are phone/text only
+  var NOKNOCK = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
   // Blow-out reach-out plan: day offsets from the blow out
   var BO_PLAN = [
     [0, "\ud83d\udcac Text", "2\u20133 hours later \u2014 short, no pressure"],
     [1, "\ud83d\udcde Call", "Next day, 5\u20137 pm"],
-    [3, "\ud83d\udeaa Knock", "In person within 2\u20133 days, when you\u2019re on the street"],
-    [14, "\ud83d\udd01 Try again", "2 weeks out \u2014 text, call or knock"],
+    NOKNOCK ? [3, "\ud83d\udcde Call", "Day 3 \u2014 call at a different time of day (Saturday 10\u2013noon or weekday 5\u20137 pm)"] : [3, "\ud83d\udeaa Knock", "In person within 2\u20133 days, when you\u2019re on the street"],
+    [14, "\ud83d\udd01 Try again", NOKNOCK ? "2 weeks out \u2014 text, then call" : "2 weeks out \u2014 text, call or knock"],
     [30, "\ud83d\udcc5 Last try", "30 days out"]
   ];
   function boStart(l){ if(l.bo_date) return l.bo_date; var e = (l.log || []).filter(function(x){ return /^Blow ?out$/i.test(x.text); })[0]; if(!e) return todayISO(); var d = new Date(e.ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
@@ -3934,7 +3936,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     "No Show": { name: "No-show plan", steps: [
       [0, "📞 Call", "Same day, 1–2 hours after the missed slot"],
       [1, "📞 Call", "Next morning"],
-      [3, "🚪 Knock", "Day 3, when you’re on the street"] ] },
+      NOKNOCK ? [3, "💬 Text, then call", "Day 3 — text first, call that evening 5–7 pm"] : [3, "🚪 Knock", "Day 3, when you’re on the street"] ] },
     "Call to Cancel": { name: "Cancel plan", steps: [
       [0, "📞 Call", "Same day — find out why, set a new time"],
       [3, "📞 Call", "Day 3"],
@@ -4034,7 +4036,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       mmtLi("roll", st === "Rolled", "\ud83d\udcc5", "Rolled to another day", "Confirmer or homeowner moved it") +
       mmtLi("blowout", st === "Blow Out", "\ud83d\udca5", "Blow Out", "Don\u2019t want the visit anymore") +
       mmtLi("badnum", st === "Bad Number", "\u260e\ufe0f", "Wrong or disconnected number", "The number doesn\u2019t work") +
-      (st === "Bad Number" ? '<div class="bad-help">Try the alt or spouse number, then knock again for the right one. Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still bad after knocking \u2014 mark dead</button>' : '') +
+      (st === "Bad Number" ? (NOKNOCK ? '<div class="bad-help">Try the alt or spouse number, or text it. Got the right one? Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still can\u2019t reach \u2014 mark dead</button>' : '<div class="bad-help">Try the alt or spouse number, then knock again for the right one. Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still bad after knocking \u2014 mark dead</button>') : '') +
       '<div class="roll-form" id="rollForm" hidden>' +
         '<div class="roll-row"><input type="date" id="rollDate"><select id="rollTime"><option value="">Pick a date first</option></select></div>' +
         '<div class="sched-hint" id="rollHint"></div>' +
@@ -4047,7 +4049,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       '</div>' +
       '<button type="button" class="roll-btn' + on("Rolled") + '" data-fu="roll">\ud83d\udcc5 Rolled to another day</button>' +
       '<button type="button" class="bad-btn' + on("Bad Number") + '" data-fu="badnum">\ud83d\udcf5 Bad number (wrong / disconnected)</button>' +
-      (st === "Bad Number" ? '<div class="bad-help">Try the alt or spouse number, then knock again for the right one. Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still bad after knocking \u2014 mark dead</button>' : '') +
+      (st === "Bad Number" ? (NOKNOCK ? '<div class="bad-help">Try the alt or spouse number, or text it. Got the right one? Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still can\u2019t reach \u2014 mark dead</button>' : '<div class="bad-help">Try the alt or spouse number, then knock again for the right one. Fix it with <b>Edit</b>.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Still bad after knocking \u2014 mark dead</button>') : '') +
       '<div class="roll-form" id="rollForm" hidden>' +
         '<div class="roll-row"><input type="date" id="rollDate"><select id="rollTime"><option value="">Pick a date first</option></select></div>' +
         '<div class="sched-hint" id="rollHint"></div>' +
