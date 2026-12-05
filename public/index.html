@@ -3602,17 +3602,45 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function cblFlyerHtml(l){
     if(!cblFlyerOn(l)) return "";
     var nm = (l.first_name || "").trim(), r = remindInfo(l);
-    var body = "Hi" + (nm ? " " + nm : "") + ", it's Art from SoCal Contractor Exchange. Thanks for your time today! We went paperless to cut down on waste, so here's our flyer for your free " + r.proj + " inspection. " +
-      "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, scan the QR code on the flyer or call (619) 393-5297 to pick a time.";
+    var body = "Hi" + (nm ? " " + nm : "") + ", it's Art with SoCal Contractors Exchange. Great meeting you today! We went paperless to cut down on waste, so here's our flyer. " +
+      "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, scan the QR code or call (619) 393-5297 to pick a time for your free inspection. Talk soon!";
     return '<div class="slx-row cbl-flyer" style="flex-direction:column;margin-top:10px">' +
-      '<button type="button" class="slx-go" style="background:#D9542C" data-remind-copy="' + esc(l.id) + '">\ud83d\udcc4 Step 1 \u2014 Copy flyer</button>' +
+      '<button type="button" class="slx-go" style="background:#D9542C" data-cbl-copy="' + esc(l.id) + '">\ud83d\udcc4 Step 1 \u2014 Copy flyer (front + back)</button>' +
       '<a class="slx-go" style="text-align:center;text-decoration:none" data-cbl-text="' + esc(l.id) + '" href="sms:' + esc(usDial(l.phone)) + '&body=' + encodeURIComponent(body) + '">\ud83d\udcac Step 2 \u2014 Text flyer to ' + esc(nm || "homeowner") + '</a>' +
       '<div style="font-size:12px;color:#64748b;text-align:center">In Messages, tap the text box \u2192 <b>Paste</b> to add the flyer, then send.</div></div>';
   }
+  // the regular SoCal flyer from the slicks (front + back), stacked into one picture so it pastes in one go
+  function cblFlyerBlob(){
+    return Promise.all(["01", "02"].map(function(n){ return new Promise(function(res, rej){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = rej; im.src = "slicks/sets/flyer/" + n + ".jpg?v=4"; }); }))
+      .then(function(ims){ return new Promise(function(res, rej){
+        var W = 1080, H = Math.round(W * ims[0].naturalHeight / ims[0].naturalWidth), gap = 24;
+        var c = document.createElement("canvas"); c.width = W; c.height = H * 2 + gap; var x = c.getContext("2d");
+        x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(ims[0], 0, 0, W, H); x.drawImage(ims[1], 0, H + gap, W, H);
+        c.toBlob(function(bl){ bl ? res(bl) : rej(new Error("no image")); }, "image/jpeg", 0.9);
+      }); });
+  }
+  document.addEventListener("click", function(e){
+    var cb = e.target.closest && e.target.closest("[data-cbl-copy]"); if (!cb) return;
+    var p = cblFlyerBlob().then(function(bl){ return new Promise(function(res){ var c = document.createElement("canvas"), im = new Image(); im.onload = function(){ c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); c.toBlob(res, "image/png"); }; im.src = URL.createObjectURL(bl); }); });
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+        navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function(){ cb.textContent = "\u2705 Flyer copied \u2014 now Step 2"; toast("Flyer copied. Tap Step 2, then Paste in Messages."); })
+          .catch(function(){ cblShare(p); });
+        return;
+      }
+    } catch(err){}
+    cblShare(p);
+  });
+  function cblShare(p){
+    p.then(function(bl){ var f = new File([bl], "SoCal-flyer.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
+      window.open(URL.createObjectURL(bl), "_blank"); toast("Press and hold the flyer \u2192 Copy, then tap Step 2.");
+    }).catch(function(){ toast("Couldn't load the flyer \u2014 try again."); });
+  }
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("[data-cbl-text]"); if (!a) return; var l = leads.find(function(x){ return x.id === a.getAttribute("data-cbl-text"); }); if (l){ l.cbl_flyer_sent = todayISO(); addLog(l, "Texted flyer (call back lead)"); save(); } });
   function remindBlob(l){
-    var r = remindInfo(l), cbl = cblFlyerOn(l);
-    if (cbl){ r.date = "Your pick"; r.time = "Your pick"; }
+    var r = remindInfo(l);
     return new Promise(function(res, rej){
       var img = new Image(); img.onload = function(){
         var c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; var x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -3622,16 +3650,6 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           do { x.font = "800 " + size + "px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; size -= 2; } while (x.measureText(f[1]).width > maxW && size > 18);
           x.fillText(f[1], b[0], b[1] + b[2] / 2);
         });
-        if (cbl){   // call back lead: no appointment yet, so say when Art will reach out
-          x.fillStyle = "#ffffff"; x.fillRect(96, 1128, 900, 52);
-          x.textAlign = "left"; x.textBaseline = "middle";
-          x.font = "400 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#3f4650";
-          var lead0 = "Art will reach out "; x.fillText(lead0, 102, 1154);
-          var w1 = x.measureText(lead0).width;
-          x.font = "800 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#1B2731"; x.fillText(cblCallDay(l), 102 + w1, 1154);
-          var w2 = x.measureText(cblCallDay(l)).width;
-          x.font = "400 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#3f4650"; x.fillText(" \u2014 or call anytime", 102 + w1 + w2, 1154);
-        }
         if (window.LG_MMT){   // team flyer: "Our office" instead of Jorge
           x.fillStyle = "#ffffff"; x.fillRect(96, 1128, 900, 52);
           x.textAlign = "left"; x.textBaseline = "middle";
