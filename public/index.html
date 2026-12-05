@@ -1837,7 +1837,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796514317";
+  window.LG_BUILD = "1796514438";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3964,7 +3964,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     l.next_followup = l.fp_stage < P.steps.length ? fpDue(l, l.fp_stage) : "";
   }
   // Follow-up scripts on the lead page: call script (same as Telemarketing) + a ready text for each plan
-  var FPS_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var FPS_ON = true;
   function fpProj(l){
     var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; }).map(function(x){ return x.replace(/\s*\/\s*/g, " and ").toLowerCase(); });
     return pr.length ? (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) : "home";
