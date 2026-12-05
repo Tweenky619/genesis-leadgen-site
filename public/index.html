@@ -821,6 +821,14 @@
   .st-noanswer{background:#fff4e0;color:#8a5a00;}
   .st-contacted{background:#e6f0fb;color:var(--accent);}
   .st-calllead{background:#fff1d6;color:#8a4b00;}
+  .cbl-top{text-transform:none;letter-spacing:normal;color:var(--text);display:flex;align-items:center;gap:10px;padding:12px 14px;margin:6px 0 12px;border:2px solid var(--border);border-radius:12px;background:var(--card);font-weight:700;font-size:15px;cursor:pointer;}
+  .cbl-top input{width:22px;height:22px;flex:0 0 22px;margin:0;}
+  .cbl-top small{display:block;font-weight:500;font-size:12.5px;opacity:.7;}
+  #leadForm.cbl-on .cbl-top{border-color:#c77a00;background:#fff7e8;}
+  .cbl-box{border:1px solid var(--border);border-radius:12px;padding:12px;margin:-4px 0 14px;background:var(--card);}
+  .cbl-q{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+  .cbl-q button{flex:1 1 30%;padding:9px 6px;border-radius:9px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-size:13px;color:var(--text);}
+  #leadForm.cbl-on .appt-sec{display:none !important;}
   .st-appt{background:var(--brand-light);color:var(--brand-dark);}
   .st-sent{background:#ece8fb;color:#4b3a8f;}
   .st-confirmed{background:#dff3e8;color:#0b6b3a;}
@@ -1416,6 +1424,7 @@ html.dark .st-new{background:#202226;color:#b1bbb7}
 html.dark .st-noanswer{background:#382a10;color:#ffca67}
 html.dark .st-contacted{background:#152231}
 html.dark .st-calllead{background:#3a2a0e;color:#ffc46b}
+html.dark #leadForm.cbl-on .cbl-top{background:#3a2a0e;}
 html.dark .st-sent{background:#1b1530;color:#644fb7}
 html.dark .st-confirmed{background:#1f3428;color:#85f2ba}
 html.dark .st-noreach{background:#341612;color:#d8442c}
@@ -1879,6 +1888,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       <div class="back-row" id="cancelFormBtn">&larr; Cancel</div>
       <form id="leadForm">
         <div class="form-section-title" id="formRepTitle">Rep: Arturo Delgado Mora</div>
+        <label class="cbl-top cbl-mine"><input type="checkbox" id="f_cbl"><span>&#128222; Call Back Lead<small>Flyer / number only &mdash; no appointment yet</small></span></label>
+        <div class="cbl-box cbl-mine" id="f_cbl_box" hidden>
+          <div class="row2">
+            <div class="field"><label>Call on</label><input type="date" id="f_cbl_date"></div>
+            <div class="field"><label>Time <span class="opt">(optional)</span></label><input type="time" id="f_cbl_time" step="900"></div>
+          </div>
+          <div class="cbl-q"><button type="button" data-cblq="7">1 week</button><button type="button" data-cblq="14">2 weeks</button><button type="button" data-cblq="30">1 month</button><button type="button" data-cblq="90">3 months</button><button type="button" data-cblq="ny">Next year</button></div>
+          <div class="field" style="margin-bottom:0"><input type="text" id="f_cbl_why" placeholder="Note (e.g. took flyer, wants roof next year)"></div>
+        </div>
         <div class="hc-only srm-bar"><button type="button" class="srm-btn" data-srmode="hc">Home Connector</button><button type="button" class="srm-btn" data-srmode="sunrun">&#9728;&#65039; Sunrun mode</button></div>
         <div class="hc-only srm-only srm-logo"><img src="/sunrun-logo.jpg" alt="Sunrun"></div>
         <details class="script hc-only srm-only" id="srOpenScript" open>
@@ -2072,7 +2090,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           </div>
         </div>
 
-        <div class="form-section-title">Appointment <span class="opt">(if booked)</span></div>
+        <div class="form-section-title appt-sec">Appointment <span class="opt">(if booked)</span></div>
         <div style="display:none">
           <select id="f_appt_day">
             <option value="">Select day</option>
@@ -2084,7 +2102,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             <option>Saturday</option>
           </select>
         </div>
-        <div class="row2">
+        <div class="row2 appt-sec">
           <div class="field">
             <label>Date</label>
             <input type="date" id="f_appt_date">
@@ -2096,7 +2114,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
             </select>
           </div>
         </div>
-        <div class="sched-hint" id="schedHint" style="margin:-8px 0 14px;"></div>
+        <div class="sched-hint appt-sec" id="schedHint" style="margin:-8px 0 14px;"></div>
         <div class="form-section-title lg-notes" style="display:none">Notes</div>
         <div class="field lg-notes" style="display:none">
           <textarea id="f_notes" placeholder="Comments, notes, or concerns..."></textarea>
@@ -2968,6 +2986,23 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       );
   }
 
+  function setCbl(on, l){
+    var f = document.getElementById("leadForm"), cb = document.getElementById("f_cbl"); if(!cb) return;
+    if(window.LG_MMT){ Array.prototype.forEach.call(document.querySelectorAll(".cbl-mine"), function(el){ el.style.display = "none"; }); return; }
+    cb.checked = !!on; document.getElementById("f_cbl_box").hidden = !on; f.classList.toggle("cbl-on", !!on);
+    if(l !== undefined){
+      document.getElementById("f_cbl_date").value = (l && l.next_followup) || "";
+      document.getElementById("f_cbl_time").value = (l && l.cl_time) || "";
+      document.getElementById("f_cbl_why").value = (l && l.cl_why) || "";
+    }
+    if(on && !document.getElementById("f_cbl_date").value) document.getElementById("f_cbl_date").value = addDaysISO(3);
+  }
+  document.getElementById("f_cbl").addEventListener("change", function(){ setCbl(this.checked); });
+  document.getElementById("f_cbl_box").addEventListener("click", function(e){
+    var b = e.target.closest("[data-cblq]"); if(!b) return;
+    var d = b.getAttribute("data-cblq");
+    document.getElementById("f_cbl_date").value = d === "ny" ? (new Date().getFullYear() + 1) + "-01-05" : addDaysISO(+d);
+  });
   function resetForm(){
     editingId = null;
     document.getElementById("leadForm").reset();
@@ -2979,6 +3014,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     setProjNotes({});
     buildTimeOptions("");
     if(window.SR) window.SR.fill(null);
+    setCbl(false, null);
     setTimeout(function(){ updateScript(); if(typeof updateInfoScript === "function"){ updateInfoScript(); } }, 0);
     Array.prototype.forEach.call(document.querySelectorAll(".interest-toggle"), function(el){
       el.classList.remove("active");
@@ -3091,6 +3127,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     buildTimeOptions(l.appt_time || "");
     setTimeout(function(){ updateScript(); if(typeof updateInfoScript === "function"){ updateInfoScript(); } }, 0);
     document.getElementById("f_notes").value = l.notes || "";
+    setCbl(statusOf(l) === "Call Back Lead", l);
     document.getElementById("saveBtn").textContent = "Save Changes";
     showView("view-form");
   }
@@ -3180,6 +3217,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 
   document.getElementById("leadForm").addEventListener("submit", function(e){
     e.preventDefault();
+    var cblOn = !window.LG_MMT && document.getElementById("f_cbl").checked;
+    if(cblOn){
+      document.getElementById("f_appt_date").value = ""; buildTimeOptions(""); document.getElementById("f_appt_day").value = "";
+      if(!document.getElementById("f_cbl_date").value) document.getElementById("f_cbl_date").value = addDaysISO(3);
+    }
     onApptDate();
     if(document.getElementById("f_appt_date").value && !document.getElementById("f_appt_time").value){
       var h = document.getElementById("schedHint"); var t = document.getElementById("f_appt_time");
@@ -3271,6 +3313,16 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         addLog(data, "Captured at door");
       }
       leads.push(data);
+    }
+    if(cblOn){
+      var cl = editingId ? leads.find(function(x){ return x.id === editingId; }) : leads[leads.length - 1];
+      if(cl){
+        var cd = document.getElementById("f_cbl_date").value, ct = document.getElementById("f_cbl_time").value, cw = document.getElementById("f_cbl_why").value.trim();
+        var was = statusOf(cl) === "Call Back Lead", changed = !was || cl.next_followup !== cd || (cl.cl_time || "") !== ct || (cl.cl_why || "") !== cw;
+        if(!was || !cl.cl_set) cl.cl_set = todayISO();
+        cl.status = "Call Back Lead"; cl.next_followup = cd; cl.cl_time = ct; cl.cl_why = cw;
+        if(changed) addLog(cl, (was ? "Call date moved to " : "Call back lead — call ") + fmtIsoDate(cd) + (ct ? " " + clTimeTxt(ct) : "") + (cw ? " — " + cw : ""));
+      }
     }
     save();
     renderList();
@@ -3697,7 +3749,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         clScript(l) +
         '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 set the appointment</button>' +
         '<button type="button" class="bo-next" data-fu="calllead" style="margin-top:8px;">\u270f\ufe0f Change call date</button>' + form + '</div>'
-      : '<button type="button" class="bo-next" data-fu="calllead" style="margin:10px 0;">\ud83d\udcde Make it a Call Back Lead (no appointment yet)</button>' + form);
+      : '');
   }
   function buildFollowUp(l){
     var st = statusOf(l);
