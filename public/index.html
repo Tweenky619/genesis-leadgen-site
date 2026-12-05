@@ -2605,14 +2605,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return c.cleared ? '<div class="clr done">\u2705 Cleared</div>' : '<div class="clr pending">\ud83d\udd52 Can cancel through ' + esc(fmtIsoDate(c.endISO)) + '</div>';
   }
   function cbTimeTxt(t){ if(!t) return ""; var p = t.split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
-  function isDue(l){ return isOpen(l) && l.next_followup && l.next_followup <= todayISO(); }
+  function isDue(l){ return (isOpen(l) && l.next_followup && l.next_followup <= todayISO()) || refDue(l); }
   function dueLabel(l){
+    if(refDue(l)) return '<div class="due today">\ud83e\udd1d Ask for referrals today</div>';
     if(!isOpen(l) || !l.next_followup) return "";
     var t = todayISO();
     if(l.next_followup < t) return '<div class="due over">Overdue \u00b7 ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
     if(statusOf(l) === "Blow Out" && l.next_followup <= t && BO_PLAN[l.bo_stage || 0]) return '<div class="due today">' + BO_PLAN[l.bo_stage || 0][1] + ' today</div>';
     if((statusOf(l) === "Rep Reset" || (statusOf(l) === "Rolled" && window.LG_MMT)) && !l.rr_text_sent && l.next_followup && l.next_followup <= t) return '<div class="due today">\ud83d\udcac Send reconfirm text today</div>';
-    if(statusOf(l) === "Pitch & Miss" && l.next_followup <= t && PM_PLAN[l.pm_stage || 0]) return '<div class="due today">\u267b\ufe0f Rehash: ' + PM_PLAN[l.pm_stage || 0][1].replace(/^\S+\s/, "") + ' today</div>';
+    var fp = fpPlan(l); if(fp && l.next_followup <= t && fp.steps[fpStage(l)]) return '<div class="due today">' + fp.steps[fpStage(l)][1] + ' today \u00b7 ' + esc(fp.name.replace(/ plan$/, "")) + '</div>';
     if(statusOf(l) === "Call Back") return '<div class="due ' + (l.next_followup === t ? 'today' : 'later') + '">\ud83d\udcde Call back ' + (l.next_followup === t ? 'today' : esc(fmtIsoDate(l.next_followup))) + (l.cb_time ? ' \u00b7 ' + esc(cbTimeTxt(l.cb_time)) : '') + '</div>';
     if(l.next_followup === t) return '<div class="due today">Follow up today</div>';
     return '<div class="due later">Next: ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
@@ -3696,7 +3697,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div class="sched-hint" id="rrHint"></div>' +
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="rrcancel">Cancel</button><button type="button" class="roll-save" data-fu="rrsave">Save reset</button></div>' +
       '</div>' +
-      (st === "Pitch & Miss" ? pmPlanHtml(l) : '') +
+      fpPlanHtml(l) +
+      refBox(l) +
       (st === "Sold" ? '<div class="fu-sale"><label>Sold for</label><span class="dollar">$</span><input type="text" inputmode="decimal" id="fuAmount" placeholder="0" value="' + esc(amt) + '"></div>' + clearBox(l) : '') +
       (st === "Cancelled" ? '<div class="fu-clear"><div class="lbl">Sale cancelled</div><div class="big" style="color:#9a2f22">\u274c ' + esc(fmtMoney(l.cancelled_amount || 0)) + ' sale cancelled</div><button type="button" class="cx-btn" style="border-color:#0b6b3a;color:#0b6b3a" data-fu="uncancel">\u21a9\ufe0f Undo \u2014 it\u2019s still sold</button></div>' : '') +
       '</div>';
@@ -3788,31 +3790,57 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + tail +
       '<div class="bad-help">Best times: weekdays 5\u20137 pm, Saturday 10\u2013noon. Got them? Tap <b>Rolled</b> to book the new time.</div></div>';
   }
-  // Pitch & Miss rehash plan: day offsets from the missed pitch
-  var PM_PLAN = [
-    [3, "\ud83d\udcde Call", "Day 3 \u2014 estimate still fresh. Find out what stopped them: price, timing, spouse or another quote"],
-    [14, "\ud83d\udcac Text, then call", "2 weeks \u2014 check in, mention any current promo"],
-    [30, "\ud83d\udcc5 Last call", "30 days \u2014 last try"]
-  ];
-  function pmStart(l){ if(l.pm_date) return l.pm_date; var e = (l.log || []).filter(function(x){ return /^Pitch miss$/i.test(x.text); })[0]; if(!e) return todayISO(); var d = new Date(e.ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
-  function pmDue(l, i){ var p = pmStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + PM_PLAN[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
-  function pmAdvance(l){
-    var i = l.pm_stage || 0; if(i >= PM_PLAN.length) return;
-    addLog(l, "Rehash step " + (i + 1) + " of " + PM_PLAN.length + " done (" + PM_PLAN[i][1].replace(/^\S+\s/, "") + ")");
-    l.pm_stage = i + 1;
-    l.next_followup = l.pm_stage < PM_PLAN.length ? pmDue(l, l.pm_stage) : "";
+  // Follow-up plans after an appointment outcome (Art's app; team copy keeps its own timing). Day offsets from the outcome.
+  var FU_PLANS = {
+    "Pitch & Miss": { name: "Rehash plan", steps: [
+      [3, "📞 Call", "Day 3 — estimate still fresh. Find out what stopped them: price, timing, spouse or another quote"],
+      [14, "💬 Text, then call", "2 weeks — check in, mention any current promo"],
+      [30, "📅 Last call", "30 days — last try"] ] },
+    "No Show": { name: "No-show plan", steps: [
+      [0, "📞 Call", "Same day, 1–2 hours after the missed slot"],
+      [1, "📞 Call", "Next morning"],
+      [3, "🚪 Knock", "Day 3, when you’re on the street"] ] },
+    "Call to Cancel": { name: "Cancel plan", steps: [
+      [0, "📞 Call", "Same day — find out why, set a new time"],
+      [3, "📞 Call", "Day 3"],
+      [14, "💬 Text, then call", "2 weeks"] ] },
+    "No Mr./Mrs.": { name: "One-leg plan", steps: [
+      [0, "📞 Call", "Same evening, 5–7 pm, when both are home — book a time they can both be there"],
+      [1, "📞 Call", "Next evening, 5–7 pm"] ] }
+  };
+  function fpPlan(l){ return window.LG_MMT ? null : FU_PLANS[statusOf(l)] || null; }
+  function fpStart(l){ return (l.fp_st === statusOf(l) && l.fp_date) ? l.fp_date : todayISO(); }
+  function fpStage(l){ return l.fp_st === statusOf(l) ? (l.fp_stage || 0) : 0; }
+  function fpDue(l, i){ var P = fpPlan(l), p = fpStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + P.steps[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
+  function fpReset(l){ var P = fpPlan(l); if(!P) return false; l.fp_st = statusOf(l); l.fp_date = todayISO(); l.fp_stage = 0; l.next_followup = fpDue(l, 0); return true; }
+  function fpAdvance(l){
+    var P = fpPlan(l); if(!P) return; var i = fpStage(l); if(i >= P.steps.length) return;
+    if(l.fp_st !== statusOf(l)){ l.fp_st = statusOf(l); l.fp_date = todayISO(); }
+    addLog(l, P.name + " step " + (i + 1) + " of " + P.steps.length + " done (" + P.steps[i][1].replace(/^\S+\s/, "") + ")");
+    l.fp_stage = i + 1;
+    l.next_followup = l.fp_stage < P.steps.length ? fpDue(l, l.fp_stage) : "";
   }
-  function pmPlanHtml(l){
-    var cur = l.pm_stage || 0;
-    var rows = PM_PLAN.map(function(st2, i){
+  function fpPlanHtml(l){
+    var P = fpPlan(l); if(!P) return "";
+    var cur = fpStage(l), n = P.steps.length;
+    var rows = P.steps.map(function(st2, i){
       var done = i < cur, now = i === cur;
-      return '<div class="bo-step' + (done ? " done" : now ? " now" : "") + '"><span class="ic">' + (done ? "\u2705" : now ? "\u27a1\ufe0f" : "\u25cb") + '</span><span class="t"><b>' + st2[1] + '</b><small>' + st2[2] + '</small></span><span class="d">' + (done ? "" : esc(fmtIsoDate(pmDue(l, i)))) + '</span></div>';
+      return '<div class="bo-step' + (done ? " done" : now ? " now" : "") + '"><span class="ic">' + (done ? "✅" : now ? "➡️" : "○") + '</span><span class="t"><b>' + st2[1] + '</b><small>' + st2[2] + '</small></span><span class="d">' + (done ? "" : esc(fmtIsoDate(fpDue(l, i)))) + '</span></div>';
     }).join("");
-    var tail = cur >= PM_PLAN.length
-      ? '<div class="bad-help">All 3 tries done. If they\u2019re still not ready, mark them dead \u2014 they\u2019ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">\ud83d\udc80 Mark dead</button>'
-      : '<button type="button" class="bo-next" data-fu="pmnext">\u2705 Done \u2014 ' + esc(PM_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
-    return '<div class="bo-plan"><div class="lbl">Rehash plan \u2014 ' + cur + ' of ' + PM_PLAN.length + ' done</div>' + rows + tail +
-      '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 book a new visit</button></div>';
+    var tail = cur >= n
+      ? '<div class="bad-help">All ' + n + ' tries done. If they’re still not ready, mark them dead — they’ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">💀 Mark dead</button>'
+      : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
+    return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + tail +
+      '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
+  }
+  // Sold: ask for referrals once the cancellation window clears (sales from the last 30 days)
+  function refDue(l){ if(window.LG_MMT || statusOf(l) !== "Sold" || l.ref_asked) return false; var c = clearInfo(l); return c.cleared && c.endISO >= addDaysISO(-30); }
+  function refBox(l){
+    if(window.LG_MMT || statusOf(l) !== "Sold") return "";
+    if(l.ref_asked) return '<div class="bad-help">🤝 Referrals asked ' + esc(fmtIsoDate(l.ref_asked)) + '</div>';
+    var c = clearInfo(l);
+    return '<div class="bo-plan"><div class="lbl">🤝 Ask for referrals</div><div class="bad-help">' + (c.cleared ? "Cancellation window cleared — ask now: “Who else do you know who’s been thinking about their home?”" : "Ask once the cancellation window clears (" + esc(fmtIsoDate(c.endISO)) + ").") + '</div>' +
+      (c.cleared ? '<button type="button" class="bo-next" data-fu="refasked">✅ Referrals asked</button>' : '') + '</div>';
   }
   function blowText(l){
     var first = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
@@ -3982,11 +4010,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       l.next_followup = dbISO < todayISO() ? todayISO() : dbISO; l.rr_text_sent = false;
       addLog(l, "Rep reset for " + fmtIsoDate(rd) + " " + rt);
     }
-    else if(a === "noshow"){ l.status = "No Show"; l.next_followup = addDaysISO(1); addLog(l, "No show"); }
-    else if(a === "ctc"){ l.status = "Call to Cancel"; l.next_followup = addDaysISO(1); addLog(l, "Called to cancel"); }
-    else if(a === "nomr"){ l.status = "No Mr./Mrs."; l.next_followup = addDaysISO(1); addLog(l, "No Mr./Mrs. \u2014 not all decision makers home"); }
-    else if(a === "miss"){ l.status = "Pitch & Miss"; l.pm_date = todayISO(); l.pm_stage = 0; addLog(l, "Pitch miss"); l.next_followup = pmDue(l, 0); }
-    else if(a === "pmnext"){ pmAdvance(l); }
+    else if(a === "noshow"){ l.status = "No Show"; if(!fpReset(l)) l.next_followup = addDaysISO(1); addLog(l, "No show"); }
+    else if(a === "ctc"){ l.status = "Call to Cancel"; if(!fpReset(l)) l.next_followup = addDaysISO(1); addLog(l, "Called to cancel"); }
+    else if(a === "nomr"){ l.status = "No Mr./Mrs."; if(!fpReset(l)) l.next_followup = addDaysISO(1); addLog(l, "No Mr./Mrs. \u2014 not all decision makers home"); }
+    else if(a === "miss"){ l.status = "Pitch & Miss"; addLog(l, "Pitch miss"); if(!fpReset(l)) l.next_followup = addDaysISO(30); }
+    else if(a === "fpnext"){ fpAdvance(l); }
+    else if(a === "refasked"){ l.ref_asked = todayISO(); addLog(l, "Asked for referrals"); }
     else if(a === "cancelsale"){
       if(!confirm("Mark this sale as cancelled?")) return;
       l.cancelled_amount = l.sale_amount; l.status = "Cancelled"; addLog(l, "Sale cancelled" + (l.sale_amount ? " (" + fmtMoney(l.sale_amount) + ")" : ""));
@@ -4030,7 +4059,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(e.target.id === "fuStatus"){
       l.status = e.target.value; addLog(l, "Status \u2192 " + l.status);
       if(!isOpen(l)) l.next_followup = "";
-      if(l.status === "Pitch & Miss"){ l.pm_date = todayISO(); l.pm_stage = 0; l.next_followup = pmDue(l, 0); }
+      fpReset(l);
       if(l.status === "Call Back" && !l.next_followup){ l.next_followup = todayISO(); l.cb_date = todayISO(); }
       if(l.status === "Cold"){ l.gb_cold_n = 0; l.next_followup = addDaysISO(GB_COLD_DAYS[0]); }
       if(l.status === "Not Interested"){ l.next_followup = addMonthsISO(todayISO(), 6); addLog(l, "Revisit " + fmtIsoDate(l.next_followup) + " (6 months)"); }
