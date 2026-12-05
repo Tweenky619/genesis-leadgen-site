@@ -3603,7 +3603,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(!cblFlyerOn(l)) return "";
     var nm = (l.first_name || "").trim(), r = remindInfo(l);
     var body = "Hi" + (nm ? " " + nm : "") + ", it's Art with SoCal Contractors Exchange. Great meeting you today! We went paperless to cut down on waste, so here's our flyer. " +
-      "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, scan the QR code or call (619) 393-5297 to pick a time for your free inspection. Talk soon!";
+      "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, call (619) 393-5297 to pick a time for your free inspection. Talk soon!";
     return '<div class="slx-row cbl-flyer" style="flex-direction:column;margin-top:10px">' +
       '<button type="button" class="slx-go" style="background:#D9542C" data-cbl-copy="' + esc(l.id) + '">\ud83d\udcc4 Step 1 \u2014 Copy flyer (front + back)</button>' +
       '<a class="slx-go" style="text-align:center;text-decoration:none" data-cbl-text="' + esc(l.id) + '" href="sms:' + esc(usDial(l.phone)) + '&body=' + encodeURIComponent(body) + '">\ud83d\udcac Step 2 \u2014 Text flyer to ' + esc(nm || "homeowner") + '</a>' +
