@@ -820,6 +820,7 @@
   .st-new{background:#eef0f3;color:#3d4642;}
   .st-noanswer{background:#fff4e0;color:#8a5a00;}
   .st-contacted{background:#e6f0fb;color:var(--accent);}
+  .st-callback{background:#fff1d6;color:#8a4b00;}
   .st-appt{background:var(--brand-light);color:var(--brand-dark);}
   .st-sent{background:#ece8fb;color:#4b3a8f;}
   .st-confirmed{background:#dff3e8;color:#0b6b3a;}
@@ -1414,6 +1415,7 @@ html.dark .tab.active{color:#171717}
 html.dark .st-new{background:#202226;color:#b1bbb7}
 html.dark .st-noanswer{background:#382a10;color:#ffca67}
 html.dark .st-contacted{background:#152231}
+html.dark .st-callback{background:#3a2a0e;color:#ffc46b}
 html.dark .st-sent{background:#1b1530;color:#644fb7}
 html.dark .st-confirmed{background:#1f3428;color:#85f2ba}
 html.dark .st-noreach{background:#341612;color:#d8442c}
@@ -2557,7 +2559,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
 
   var STATUSES = [
-    ["New","st-new"],["No Answer","st-noanswer"],["Contacted","st-contacted"],
+    ["New","st-new"],["No Answer","st-noanswer"],["Contacted","st-contacted"],["Call Back","st-callback"],
     ["Appt Set","st-appt"],["Sent to Monday","st-sent"],["Confirmed","st-confirmed"],["Reset","st-reset"],["Rolled","st-rolled"],["Rep Reset","st-represet"],["Confirm NA","st-noreach"],["Bad Number","st-badnum"],["Blow Out","st-blow"],["No Show","st-noshow"],["Call to Cancel","st-ctc"],["No Mr./Mrs.","st-nomr"],["Pitch & Miss","st-miss"],["Sold","st-sold"],["Cancelled","st-cancel"],["Not Interested","st-dead"],["Cold","st-dead"]
   ];
   var CLOSED = ["Sold","Cancelled"];
@@ -2602,6 +2604,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var c = clearInfo(l);
     return c.cleared ? '<div class="clr done">\u2705 Cleared</div>' : '<div class="clr pending">\ud83d\udd52 Can cancel through ' + esc(fmtIsoDate(c.endISO)) + '</div>';
   }
+  function cbTimeTxt(t){ if(!t) return ""; var p = t.split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
   function isDue(l){ return isOpen(l) && l.next_followup && l.next_followup <= todayISO(); }
   function dueLabel(l){
     if(!isOpen(l) || !l.next_followup) return "";
@@ -2609,6 +2612,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(l.next_followup < t) return '<div class="due over">Overdue \u00b7 ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
     if(statusOf(l) === "Blow Out" && l.next_followup <= t && BO_PLAN[l.bo_stage || 0]) return '<div class="due today">' + BO_PLAN[l.bo_stage || 0][1] + ' today</div>';
     if((statusOf(l) === "Rep Reset" || (statusOf(l) === "Rolled" && window.LG_MMT)) && !l.rr_text_sent && l.next_followup && l.next_followup <= t) return '<div class="due today">\ud83d\udcac Send reconfirm text today</div>';
+    if(statusOf(l) === "Pitch & Miss" && l.next_followup <= t && PM_PLAN[l.pm_stage || 0]) return '<div class="due today">\u267b\ufe0f Rehash: ' + PM_PLAN[l.pm_stage || 0][1].replace(/^\S+\s/, "") + ' today</div>';
+    if(statusOf(l) === "Call Back") return '<div class="due ' + (l.next_followup === t ? 'today' : 'later') + '">\ud83d\udcde Call back ' + (l.next_followup === t ? 'today' : esc(fmtIsoDate(l.next_followup))) + (l.cb_time ? ' \u00b7 ' + esc(cbTimeTxt(l.cb_time)) : '') + '</div>';
     if(l.next_followup === t) return '<div class="due today">Follow up today</div>';
     return '<div class="due later">Next: ' + esc(fmtIsoDate(l.next_followup)) + '</div>';
   }
@@ -2643,7 +2648,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["due","Due", function(l){ return isDue(l); }],
     ["today","\ud83d\udcc5 Today", function(l){ return isTodayLead(l); }],
     ["tomorrow","\ud83c\udf05 Tomorrow", function(l){ return l.appt_date === nextWorkISO() && (window.LG_MMT ? SLOT_ST.indexOf(statusOf(l)) !== -1 : isConfirmedSt(statusOf(l))); }],
-    ["callback","\ud83d\udcde Call back", function(l){ return !!window.LG_MMT && SLOT_ST.indexOf(statusOf(l)) !== -1 && !!l.appt_date && l.appt_date > addDaysISO(2); }],
+    ["callback","\ud83d\udcde Call back", function(l){ if(!window.LG_MMT) return statusOf(l) === "Call Back"; return SLOT_ST.indexOf(statusOf(l)) !== -1 && !!l.appt_date && l.appt_date > addDaysISO(2); }],
     ["new","New", function(l){ return statusOf(l)==="New"; }],
     ["slots","Slots", function(l){ return MINE && l.appt_date === slotDay && SLOT_ST.indexOf(statusOf(l)) !== -1; }],
     ["booked","Booked", function(l){ var s=statusOf(l); return s==="Appt Set"||s==="Sent to Monday"||s==="Confirmed"||s==="Reset"||s==="Rolled"||s==="Rep Reset"||s==="Confirm NA"; }],
@@ -2659,7 +2664,6 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["all","All", function(){ return true; }]
   ];
   if(!MINE){ TABS = TABS.filter(function(t){ return t[0] !== "slots"; }); }
-  if(!window.LG_MMT){ TABS = TABS.filter(function(t){ return t[0] !== "callback"; }); }
   // Saturdays: also see Monday's schedule (preview until approved: ?slxpreview=1)
   var MON_PV = false; try { MON_PV = localStorage.getItem("slx_preview") === "1"; } catch(e){}
   // (no separate Monday tab: on Saturdays the Tomorrow tab jumps to Monday since Sunday appointments aren't run)
@@ -2840,6 +2844,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var sorted = leads.slice().sort(function(a,b){
       if(currentTab === "due"){ return (a.next_followup||"").localeCompare(b.next_followup||""); }
       if(currentTab === "today" || isDayTab(currentTab)){ return timeMins(a.appt_time) - timeMins(b.appt_time); }
+      if(currentTab === "callback" && !window.LG_MMT){ return ((a.cb_date || "") + (a.cb_time || "99:99")).localeCompare((b.cb_date || "") + (b.cb_time || "99:99")); }
       if(currentTab === "callback"){ return ((a.appt_date || "") + String(1e4 + timeMins(a.appt_time))).localeCompare((b.appt_date || "") + String(1e4 + timeMins(b.appt_time))); }
       if(currentTab === "hctoday"){ var ka = isDue(a) ? "0" : (a.appt_date || "9") + String(1e4 + timeMins(a.appt_time)), kb = isDue(b) ? "0" : (b.appt_date || "9") + String(1e4 + timeMins(b.appt_time)); return ka.localeCompare(kb); }
       if(OUTCOME_TABS.indexOf(currentTab) !== -1){ return outcomeTs(b) - outcomeTs(a); }
@@ -3679,11 +3684,19 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       mmtLi("nomr", st === "No Mr./Mrs.", "\ud83d\udc65", "No Mr./No Mrs. (One leg)", "A decision maker was missing") +
       mmtLi("noshow", st === "No Show", "\ud83d\udeaa", "No Show", "No one answered the door") +
       mmtLi("ctc", st === "Call to Cancel", "\ud83d\udcde", "Call to Cancel", "They called to cancel") : null;
-    var rest = '<div class="roll-form" id="rrForm" hidden>' +
+    var rest = '<div class="roll-form" id="cbForm" hidden>' +
+        '<div class="sched-hint">When should you call them back?</div>' +
+        '<div class="roll-row"><input type="date" id="cbDate" value="' + esc(l.cb_date || todayISO()) + '"><input type="time" id="cbTime" step="900" value="' + esc(l.cb_time || "") + '"></div>' +
+        '<div class="roll-row"><input type="text" id="cbWhy" placeholder="Why? (e.g. talk to spouse first)" value="' + esc(l.cb_why || "") + '" style="flex:1"></div>' +
+        '<div class="sched-hint" id="cbHint"></div>' +
+        '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="cbcancel">Cancel</button><button type="button" class="roll-save" data-fu="cbsave">Save call back</button></div>' +
+      '</div>' +
+      '<div class="roll-form" id="rrForm" hidden>' +
         '<div class="roll-row"><input type="date" id="rrDate"><select id="rrTime"><option value="">Pick a date first</option></select></div>' +
         '<div class="sched-hint" id="rrHint"></div>' +
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="rrcancel">Cancel</button><button type="button" class="roll-save" data-fu="rrsave">Save reset</button></div>' +
       '</div>' +
+      (st === "Pitch & Miss" ? pmPlanHtml(l) : '') +
       (st === "Sold" ? '<div class="fu-sale"><label>Sold for</label><span class="dollar">$</span><input type="text" inputmode="decimal" id="fuAmount" placeholder="0" value="' + esc(amt) + '"></div>' + clearBox(l) : '') +
       (st === "Cancelled" ? '<div class="fu-clear"><div class="lbl">Sale cancelled</div><div class="big" style="color:#9a2f22">\u274c ' + esc(fmtMoney(l.cancelled_amount || 0)) + ' sale cancelled</div><button type="button" class="cx-btn" style="border-color:#0b6b3a;color:#0b6b3a" data-fu="uncancel">\u21a9\ufe0f Undo \u2014 it\u2019s still sold</button></div>' : '') +
       '</div>';
@@ -3693,7 +3706,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       '<button type="button" class="oc' + on("Call to Cancel") + '" data-fu="ctc">\ud83d\udcf5 Call to Cancel</button>' +
       '<button type="button" class="oc' + on("No Mr./Mrs.") + '" data-fu="nomr">\ud83d\udc64 No Mr./Mrs.</button>' +
       '<button type="button" class="oc' + on("Pitch & Miss") + '" data-fu="miss">\u274c Pitch Miss</button>' +
-      '<button type="button" class="oc' + on("Rep Reset") + '" data-fu="represet" style="grid-column:1 / -1;">\ud83d\udd01 Rep Reset</button>' +
+      '<button type="button" class="oc' + on("Rep Reset") + '" data-fu="represet">\ud83d\udd01 Rep Reset</button>' +
+      '<button type="button" class="oc' + on("Call Back") + '" data-fu="callback">\ud83d\udcde Call Back</button>' +
       '<button type="button" class="oc sold' + on("Sold") + '" data-fu="sold">\ud83d\udcb0 Sold</button>' +
       '</div>' + rest;
   }
@@ -3773,6 +3787,32 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       : (cur === 0 ? '' : '<button type="button" class="bo-next" data-fu="bonext">\u2705 Done \u2014 ' + esc(BO_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>');
     return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + tail +
       '<div class="bad-help">Best times: weekdays 5\u20137 pm, Saturday 10\u2013noon. Got them? Tap <b>Rolled</b> to book the new time.</div></div>';
+  }
+  // Pitch & Miss rehash plan: day offsets from the missed pitch
+  var PM_PLAN = [
+    [3, "\ud83d\udcde Call", "Day 3 \u2014 estimate still fresh. Find out what stopped them: price, timing, spouse or another quote"],
+    [14, "\ud83d\udcac Text, then call", "2 weeks \u2014 check in, mention any current promo"],
+    [30, "\ud83d\udcc5 Last call", "30 days \u2014 last try"]
+  ];
+  function pmStart(l){ if(l.pm_date) return l.pm_date; var e = (l.log || []).filter(function(x){ return /^Pitch miss$/i.test(x.text); })[0]; if(!e) return todayISO(); var d = new Date(e.ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  function pmDue(l, i){ var p = pmStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + PM_PLAN[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
+  function pmAdvance(l){
+    var i = l.pm_stage || 0; if(i >= PM_PLAN.length) return;
+    addLog(l, "Rehash step " + (i + 1) + " of " + PM_PLAN.length + " done (" + PM_PLAN[i][1].replace(/^\S+\s/, "") + ")");
+    l.pm_stage = i + 1;
+    l.next_followup = l.pm_stage < PM_PLAN.length ? pmDue(l, l.pm_stage) : "";
+  }
+  function pmPlanHtml(l){
+    var cur = l.pm_stage || 0;
+    var rows = PM_PLAN.map(function(st2, i){
+      var done = i < cur, now = i === cur;
+      return '<div class="bo-step' + (done ? " done" : now ? " now" : "") + '"><span class="ic">' + (done ? "\u2705" : now ? "\u27a1\ufe0f" : "\u25cb") + '</span><span class="t"><b>' + st2[1] + '</b><small>' + st2[2] + '</small></span><span class="d">' + (done ? "" : esc(fmtIsoDate(pmDue(l, i)))) + '</span></div>';
+    }).join("");
+    var tail = cur >= PM_PLAN.length
+      ? '<div class="bad-help">All 3 tries done. If they\u2019re still not ready, mark them dead \u2014 they\u2019ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">\ud83d\udc80 Mark dead</button>'
+      : '<button type="button" class="bo-next" data-fu="pmnext">\u2705 Done \u2014 ' + esc(PM_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
+    return '<div class="bo-plan"><div class="lbl">Rehash plan \u2014 ' + cur + ' of ' + PM_PLAN.length + ' done</div>' + rows + tail +
+      '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 book a new visit</button></div>';
   }
   function blowText(l){
     var first = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
@@ -3918,6 +3958,18 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       rf.scrollIntoView({ block: "center" }); document.getElementById("rrDate").focus();
       return;
     }
+    else if(a === "callback"){
+      var cf = document.getElementById("cbForm"); cf.hidden = false;
+      cf.scrollIntoView({ block: "center" }); document.getElementById("cbTime").focus();
+      return;
+    }
+    else if(a === "cbcancel"){ document.getElementById("cbForm").hidden = true; return; }
+    else if(a === "cbsave"){
+      var cd = document.getElementById("cbDate").value, ct = document.getElementById("cbTime").value, cw = document.getElementById("cbWhy").value.trim();
+      if(!cd){ var ch = document.getElementById("cbHint"); ch.textContent = "Pick the call-back day."; ch.className = "sched-hint warn"; return; }
+      l.status = "Call Back"; l.cb_date = cd; l.cb_time = ct; l.cb_why = cw; l.next_followup = cd;
+      addLog(l, "Call back " + fmtIsoDate(cd) + (ct ? " " + cbTimeTxt(ct) : "") + (cw ? " \u2014 " + cw : ""));
+    }
     else if(a === "rrcancel"){ document.getElementById("rrForm").hidden = true; return; }
     else if(a === "rrsave"){
       l.na_count = 0;
@@ -3933,7 +3985,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     else if(a === "noshow"){ l.status = "No Show"; l.next_followup = addDaysISO(1); addLog(l, "No show"); }
     else if(a === "ctc"){ l.status = "Call to Cancel"; l.next_followup = addDaysISO(1); addLog(l, "Called to cancel"); }
     else if(a === "nomr"){ l.status = "No Mr./Mrs."; l.next_followup = addDaysISO(1); addLog(l, "No Mr./Mrs. \u2014 not all decision makers home"); }
-    else if(a === "miss"){ l.status = "Pitch & Miss"; l.next_followup = addDaysISO(30); addLog(l, "Pitch miss"); }
+    else if(a === "miss"){ l.status = "Pitch & Miss"; l.pm_date = todayISO(); l.pm_stage = 0; addLog(l, "Pitch miss"); l.next_followup = pmDue(l, 0); }
+    else if(a === "pmnext"){ pmAdvance(l); }
     else if(a === "cancelsale"){
       if(!confirm("Mark this sale as cancelled?")) return;
       l.cancelled_amount = l.sale_amount; l.status = "Cancelled"; addLog(l, "Sale cancelled" + (l.sale_amount ? " (" + fmtMoney(l.sale_amount) + ")" : ""));
@@ -3977,6 +4030,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(e.target.id === "fuStatus"){
       l.status = e.target.value; addLog(l, "Status \u2192 " + l.status);
       if(!isOpen(l)) l.next_followup = "";
+      if(l.status === "Pitch & Miss"){ l.pm_date = todayISO(); l.pm_stage = 0; l.next_followup = pmDue(l, 0); }
+      if(l.status === "Call Back" && !l.next_followup){ l.next_followup = todayISO(); l.cb_date = todayISO(); }
       if(l.status === "Cold"){ l.gb_cold_n = 0; l.next_followup = addDaysISO(GB_COLD_DAYS[0]); }
       if(l.status === "Not Interested"){ l.next_followup = addMonthsISO(todayISO(), 6); addLog(l, "Revisit " + fmtIsoDate(l.next_followup) + " (6 months)"); }
       refreshDetail();
