@@ -3330,7 +3330,10 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var savedId = editingId || (leads.length ? leads[leads.length - 1].id : null);
     var savedLead = leads.find(function(x){ return x.id === savedId; });
     resetForm();
-    if(savedLead && (wasEditing || savedLead.appt_date || savedLead.appt_time)){
+    if(savedLead && cblFlyerOn(savedLead) && !savedLead.cbl_flyer_sent){
+      openDetail(savedId);
+      setTimeout(function(){ var box = document.querySelector("#detailCard .cbl-flyer"); if(box){ box.scrollIntoView({ block: "center" }); } }, 60);
+    } else if(savedLead && (wasEditing || savedLead.appt_date || savedLead.appt_time)){
       openDetail(savedId);
       setTimeout(function(){ var box = document.querySelector("#detailCard .fu-dispatch"); if(box){ box.scrollIntoView({ block: "center" }); } }, 60);
     } else {
@@ -3594,8 +3597,22 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   }
   var REM_BOX = {"fa": [979, 848, 69], "fd": [979, 917, 69], "ft": [979, 985, 69], "fp": [979, 1054, 69], "sp": 191};
   var REM_BOX_HC = {"fa": [946, 828, 100], "fd": [946, 928, 100], "ft": [946, 1028, 100], "fp": [946, 1128, 100], "sp": 300};   // Home Connector appointment card
+  function cblFlyerOn(l){ return !!window.LG_SOCAL && statusOf(l) === "Call Back Lead" && !l.appt_date && !!l.phone; }
+  function cblCallDay(l){ var p = (l.next_followup || todayISO()).split("-"); return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  function cblFlyerHtml(l){
+    if(!cblFlyerOn(l)) return "";
+    var nm = (l.first_name || "").trim(), r = remindInfo(l);
+    var body = "Hi" + (nm ? " " + nm : "") + ", it's Art from SoCal Contractor Exchange. Thanks for your time today! Here's our flyer for your free " + r.proj + " inspection. " +
+      "I'll reach out " + cblCallDay(l) + " like we talked about. If you're ready sooner, scan the QR code on the flyer or call (619) 393-5297 to pick a time.";
+    return '<div class="slx-row cbl-flyer" style="flex-direction:column;margin-top:10px">' +
+      '<button type="button" class="slx-go" style="background:#D9542C" data-remind-copy="' + esc(l.id) + '">\ud83d\udcc4 Step 1 \u2014 Copy flyer</button>' +
+      '<a class="slx-go" style="text-align:center;text-decoration:none" data-cbl-text="' + esc(l.id) + '" href="sms:' + esc(usDial(l.phone)) + '&body=' + encodeURIComponent(body) + '">\ud83d\udcac Step 2 \u2014 Text flyer to ' + esc(nm || "homeowner") + '</a>' +
+      '<div style="font-size:12px;color:#64748b;text-align:center">In Messages, tap the text box \u2192 <b>Paste</b> to add the flyer, then send.</div></div>';
+  }
+  document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("[data-cbl-text]"); if (!a) return; var l = leads.find(function(x){ return x.id === a.getAttribute("data-cbl-text"); }); if (l){ l.cbl_flyer_sent = todayISO(); addLog(l, "Texted flyer (call back lead)"); save(); } });
   function remindBlob(l){
-    var r = remindInfo(l);
+    var r = remindInfo(l), cbl = cblFlyerOn(l);
+    if (cbl){ r.date = "Your pick"; r.time = "Your pick"; }
     return new Promise(function(res, rej){
       var img = new Image(); img.onload = function(){
         var c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; var x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -3605,6 +3622,16 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           do { x.font = "800 " + size + "px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; size -= 2; } while (x.measureText(f[1]).width > maxW && size > 18);
           x.fillText(f[1], b[0], b[1] + b[2] / 2);
         });
+        if (cbl){   // call back lead: no appointment yet, so say when Art will reach out
+          x.fillStyle = "#ffffff"; x.fillRect(96, 1128, 900, 52);
+          x.textAlign = "left"; x.textBaseline = "middle";
+          x.font = "400 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#3f4650";
+          var lead0 = "Art will reach out "; x.fillText(lead0, 102, 1154);
+          var w1 = x.measureText(lead0).width;
+          x.font = "800 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#1B2731"; x.fillText(cblCallDay(l), 102 + w1, 1154);
+          var w2 = x.measureText(cblCallDay(l)).width;
+          x.font = "400 30px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"; x.fillStyle = "#3f4650"; x.fillText(" \u2014 or call anytime", 102 + w1 + w2, 1154);
+        }
         if (window.LG_MMT){   // team flyer: "Our office" instead of Jorge
           x.fillStyle = "#ffffff"; x.fillRect(96, 1128, 900, 52);
           x.textAlign = "left"; x.textBaseline = "middle";
@@ -3746,7 +3773,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="clcancel">Cancel</button><button type="button" class="roll-save" data-fu="clsave">' + (isCL ? 'Update call date' : 'Save call back lead') + '</button></div>' +
       '</div>';
     return (isCL ? '<div class="bo-plan"><div class="lbl">\ud83d\udcde Call back lead \u2014 call ' + esc(fmtIsoDate(l.next_followup)) + (l.cl_time ? ' \u00b7 ' + esc(clTimeTxt(l.cl_time)) : '') + '</div>' + (l.cl_why ? '<div class="bad-help">' + esc(l.cl_why) + '</div>' : '') +
-        clScript(l) +
+        cblFlyerHtml(l) + clScript(l) +
         '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">\ud83d\udcc5 Got them \u2014 set the appointment</button>' +
         '<button type="button" class="bo-next" data-fu="calllead" style="margin-top:8px;">\u270f\ufe0f Change call date</button>' + form + '</div>'
       : '');
