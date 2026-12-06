@@ -1839,7 +1839,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796515875";
+  window.LG_BUILD = "1796516029";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3990,7 +3990,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<a class="rr-text" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(tx)) + '">💬 Open in Messages</a></div>' : '');
   }
   // "They replied" — ready texts for the homeowner's answer
-  var FPR_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var FPR_ON = true;
   function fprDay(){ var d = new Date(); d.setDate(d.getDate() + 3); if(d.getDay() === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("en-US", { weekday: "long" }); }
   function fprReplies(l){
     var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim(), fn = f ? ", " + f : "", sp = (l.spouse || "").trim().split(" ")[0], two = sp ? " you and " + sp : " you", pj = fpProj(l);
