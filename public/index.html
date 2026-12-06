@@ -1082,6 +1082,8 @@
   .fp-scr{margin:10px 0 8px!important}
   .fp-s{font-size:14.5px;line-height:1.5;padding:0 0 12px}
   .fp-tx{margin:8px 0}
+  .fp-na{display:block;text-align:center;text-decoration:none;margin-top:8px;padding:12px;border-radius:10px;border:2px solid #8a5a00;background:#fff4e0;color:#8a5a00;font-weight:800;font-size:15px}
+  .fu-grid input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block}
   details.fpr{border-top:1px solid var(--border);padding:2px 0}
   details.fpr summary{padding:10px 0;font-weight:700;cursor:pointer}
   .fp-tx textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14.5px;line-height:1.4;background:#fff;color:var(--text)}
@@ -1839,7 +1841,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796516029";
+  window.LG_BUILD = "1796516550";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3818,6 +3820,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div><label>Next follow-up</label><input type="date" id="fuNext" value="' + esc(l.next_followup || "") + '"></div>' +
       '</div>' +
       callLeadHtml(l) +
+      (NAP_ON && !GB && napSt(st) ? fpPlanHtml(l) : '') +
       (GB ? gbPlanHtml(l) : '') + buildDispatch(l) + soldTextBox(l) +
       buildOutcome(l) +
       '<div class="fu-note"><input type="text" id="fuNote" placeholder="Add a note\u2026"><button type="button" data-fu="note">Add</button></div>' +
@@ -3841,7 +3844,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div class="sched-hint" id="rrHint"></div>' +
         '<div class="roll-row"><button type="button" class="roll-cancel" data-fu="rrcancel">Cancel</button><button type="button" class="roll-save" data-fu="rrsave">Save reset</button></div>' +
       '</div>' +
-      fpPlanHtml(l) +
+      (NAP_ON && napSt(st) ? '' : fpPlanHtml(l)) +
       refBox(l) +
       (st === "Sold" ? '<div class="fu-sale"><label>Sold for</label><span class="dollar">$</span><input type="text" inputmode="decimal" id="fuAmount" placeholder="0" value="' + esc(amt) + '"></div>' + clearBox(l) : '') +
       (st === "Cancelled" ? '<div class="fu-clear"><div class="lbl">Sale cancelled</div><div class="big" style="color:#9a2f22">\u274c ' + esc(fmtMoney(l.cancelled_amount || 0)) + ' sale cancelled</div><button type="button" class="cx-btn" style="border-color:#0b6b3a;color:#0b6b3a" data-fu="uncancel">\u21a9\ufe0f Undo \u2014 it\u2019s still sold</button></div>' : '') +
@@ -3953,6 +3956,20 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       [0, "📞 Call", "Same evening, 5–7 pm, when both are home — book a time they can both be there"],
       [1, "📞 Call", "Next evening, 5–7 pm"] ] }
   };
+  // Never-booked leads that didn't pick up: call/text plan
+  var NAP_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function napSt(st){ return st === "No Answer" || st === "Contacted"; }
+  if(NAP_ON){
+    FU_PLANS["No Answer"] = { name: "No-answer plan", steps: [
+      [0, "📞 Call + 💬 Text", "Today — no answer? Send the text right away"],
+      [1, "📞 Call", "Next day, different time — weekdays 5–7 pm or Saturday 10–noon"],
+      [3, "📞 Call + 💬 Text", "Day 3"],
+      [7, "📅 Last call", "1 week — last try"] ] };
+    FU_PLANS["Contacted"] = { name: "Call-back plan", steps: [
+      [0, "📞 Call", "Get them on the schedule — 10 or 2"],
+      [3, "📞 Call + 💬 Text", "Day 3"],
+      [7, "📅 Last call", "1 week — last try"] ] };
+  }
   function fpPlan(l){ return window.LG_MMT ? null : FU_PLANS[statusOf(l)] || null; }
   function fpStart(l){ return (l.fp_st === statusOf(l) && l.fp_date) ? l.fp_date : todayISO(); }
   function fpStage(l){ return l.fp_st === statusOf(l) ? (l.fp_stage || 0) : 0; }
@@ -3977,14 +3994,16 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(st === "Call to Cancel") return hi + "Got your message about the " + pj + " estimate — no problem at all. Just so you know, the inspection is free and the price is good for whenever you’re ready. Would a different day work better, 10 or 2?";
     if(st === "No Mr./Mrs.") return hi + "Thank you for having us out! Since the " + pj + " project is a decision you make together, let’s find a time you’re both home. Does 5 or 6 PM work better this week?";
     if(st === "Pitch & Miss") return hi + "Thank you for having us out for your " + pj + " estimate. I’d like to have a manager take another look and see if we can get you a better price in writing. Does 10 or 2 work better for you?";
+    if(napSt(st)) return hi + "Just tried calling about your free " + pj + " inspection. Does 10 or 2 work better for you this week?";
     if(st === "Blow Out") return hi + "Just checking in on your free " + pj + " estimate. I can still get you on the schedule — does 10 or 2 work better for you this week?";
     return "";
   }
   function fpScriptHtml(l){
     if(!FPS_ON || window.LG_MMT || !window.TM_leadScript) return "";
-    var st = statusOf(l), q = st === "Pitch & Miss" ? "rehash" : ["No Show","Call to Cancel","No Mr./Mrs.","Blow Out"].indexOf(st) > -1 ? "blow" : null; if(!q) return "";
-    var sc = window.TM_leadScript(q, l), tx = fpText(l), showTx = tx && l.phone && !(st === "Blow Out" && (l.bo_stage || 0) === 0);
-    return '<details class="script fp-scr" open><summary>📝 ' + (q === "rehash" ? "Rehash" : "Blowout") + ' call script</summary><div class="fp-s">' + sc + '</div></details>' +
+    var st = statusOf(l), q = st === "Pitch & Miss" ? "rehash" : ["No Show","Call to Cancel","No Mr./Mrs.","Blow Out"].indexOf(st) > -1 ? "blow" : (NAP_ON && napSt(st)) ? "nap" : null; if(!q) return "";
+    var f0 = esc((l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim() || "there"), met = l.created_at ? new Date(l.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    var sc = q === "nap" ? "Hi " + f0 + ", how\u2019s your day going? This is " + esc(meFirst()) + " with " + esc(CO_NAME) + " \u2014 we spoke at your door" + (met ? " on " + esc(met) : "") + " about your " + esc(fpProj(l)) + ". I\u2019m calling to get you on the schedule for your free inspection. My specialist is in your area \u2014 does " + esc(fprDay()) + " at 10 or 2 work better for you?<br><br><i>(They pick a time \u2192 double-check info, spouse, possible conflicts, set the stage.)</i>" : window.TM_leadScript(q, l), tx = fpText(l), showTx = tx && l.phone && !(st === "Blow Out" && (l.bo_stage || 0) === 0);
+    return '<details class="script fp-scr" open><summary>📝 ' + (q === "rehash" ? "Rehash" : q === "nap" ? "Call-back" : "Blowout") + ' call script</summary><div class="fp-s">' + sc + '</div></details>' +
       (showTx ? '<div class="fp-tx"><div class="lbl">💬 Text</div><textarea id="fpMsg" rows="5">' + esc(tx) + '</textarea>' +
         '<button type="button" data-fu="fpcopy">📋 Copy text</button>' +
         '<a class="rr-text" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(tx)) + '">💬 Open in Messages</a></div>' : '');
@@ -4020,7 +4039,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }).join("");
     var tail = cur >= n
       ? '<div class="bad-help">All ' + n + ' tries done. If they’re still not ready, mark them dead — they’ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">💀 Mark dead</button>'
-      : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
+      : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>' +
+        (NAP_ON && l.phone && fpText(l) ? '<a class="fp-na" data-fu="fpna" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(fpText(l))) + '">📵 No answer — next step + send text</a>' : '');
     return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
   }
@@ -4125,6 +4145,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       else { window.prompt("Copy this:", info); }
       return;
     }
+    if(a === "fpna"){ addLog(l, "No answer \u2014 text sent"); fpAdvance(l); save(); setTimeout(refreshDetail, 400); return; }
     if(a === "fprcopy"){
       var ri = b.getAttribute("data-i"), rta = document.getElementById("fprMsg" + ri), rtx = rta ? rta.value : "";
       function rdone(){ b.textContent = "\u2705 Copied \u2014 paste it in your text"; addLog(l, "Reply text copied (" + fprReplies(l)[+ri][0].replace(/^\S+\s/, "").replace(/[\u201c\u201d]/g, "") + ")"); save(); setTimeout(function(){ b.textContent = "\ud83d\udccb Copy text"; }, 2500); }
