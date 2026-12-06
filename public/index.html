@@ -1841,7 +1841,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796516550";
+  window.LG_BUILD = "1796516743";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3957,7 +3957,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       [1, "📞 Call", "Next evening, 5–7 pm"] ] }
   };
   // Never-booked leads that didn't pick up: call/text plan
-  var NAP_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var NAP_ON = true;
   function napSt(st){ return st === "No Answer" || st === "Contacted"; }
   if(NAP_ON){
     FU_PLANS["No Answer"] = { name: "No-answer plan", steps: [
