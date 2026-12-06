@@ -1082,6 +1082,8 @@
   .fp-scr{margin:10px 0 8px!important}
   .fp-s{font-size:14.5px;line-height:1.5;padding:0 0 12px}
   .fp-tx{margin:8px 0}
+  details.fpr{border-top:1px solid var(--border);padding:2px 0}
+  details.fpr summary{padding:10px 0;font-weight:700;cursor:pointer}
   .fp-tx textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14.5px;line-height:1.4;background:#fff;color:var(--text)}
   .fp-tx button{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:15px}
   .fp-tx .rr-text{display:block;text-align:center;text-decoration:none;margin-top:6px;padding:13px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:15px}
@@ -1837,7 +1839,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796514438";
+  window.LG_BUILD = "1796515875";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3930,7 +3932,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var tail = cur >= BO_PLAN.length
       ? '<div class="bad-help">All 5 tries done. If they\u2019re still not ready, mark them dead \u2014 they\u2019ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Mark dead</button>'
       : (cur === 0 ? '' : '<button type="button" class="bo-next" data-fu="bonext">\u2705 Done \u2014 ' + esc(BO_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>');
-    return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + fpScriptHtml(l) + tail +
+    return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<div class="bad-help">Best times: weekdays 5\u20137 pm, Saturday 10\u2013noon. Got them? Tap <b>Rolled</b> to book the new time.</div></div>';
   }
   // Follow-up plans after an appointment outcome (Art's app; team copy keeps its own timing). Day offsets from the outcome.
@@ -3966,7 +3968,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   // Follow-up scripts on the lead page: call script (same as Telemarketing) + a ready text for each plan
   var FPS_ON = true;
   function fpProj(l){
-    var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; }).map(function(x){ return x.replace(/\s*\/\s*/g, " and ").toLowerCase(); });
+    var pr = (l.interests || []).map(function(i){ return String(i).replace(/^Other:\s*/, ""); }).filter(function(i){ return i && i !== "Other"; }).map(function(x){ return x.replace(/\s*\/\s*/g, " and ").replace(/\s*&\s*/g, " and ").toLowerCase(); });
     return pr.length ? (pr.length > 1 ? pr.slice(0, -1).join(", ") + " and " + pr[pr.length - 1] : pr[0]) : "home";
   }
   function fpText(l){
@@ -3987,6 +3989,28 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<button type="button" data-fu="fpcopy">📋 Copy text</button>' +
         '<a class="rr-text" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(tx)) + '">💬 Open in Messages</a></div>' : '');
   }
+  // "They replied" — ready texts for the homeowner's answer
+  var FPR_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function fprDay(){ var d = new Date(); d.setDate(d.getDate() + 3); if(d.getDay() === 0) d.setDate(d.getDate() + 1); return d.toLocaleDateString("en-US", { weekday: "long" }); }
+  function fprReplies(l){
+    var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim(), fn = f ? ", " + f : "", sp = (l.spouse || "").trim().split(" ")[0], two = sp ? " you and " + sp : " you", pj = fpProj(l);
+    var nm = new Date(); nm.setMonth(nm.getMonth() + 1); var mon = nm.toLocaleDateString("en-US", { month: "long" });
+    return [
+      ["🙅 “Not interested in sitting down”", "Totally understand" + fn + " — nobody likes a long sales pitch. Can I ask, is it the time or just not wanting to be pressured? The visit is short and the specialist just shows you what he finds on the " + pj + " and gives you a price in writing that’s good for whenever you" + (sp ? " two" : "") + " are ready. No obligation, nothing to sign. Fair enough? Does " + fprDay() + " at 5 or 6 work better for" + two + "?", "Then wait for their answer — don’t double text."],
+      ["✅ Picks a time", "Perfect! [DAY] at [TIME] it is. Jorge from our office will call to confirm from " + OFFICE_PHONE + ". Thank you" + fn + " — see you then!", "Fill in the day and time, send it, then tap 📅 Got them — book a new visit."],
+      ["⏳ “Maybe later”", "Totally fair" + fn + ". Want me to check back in a few weeks? Would the first or second week of " + mon + " work better for" + two + "?", "When they pick, set Next follow-up to that week."],
+      ["❌ Says no again", "No problem at all" + fn + ". I’ll check back in a few months. If anything changes before then, just text me here. Have a great day!", "Send it, then tap 💀 Mark dead — they come back in 6 months."]
+    ];
+  }
+  function fprHtml(l){
+    if(!FPR_ON || window.LG_MMT || !l.phone) return "";
+    return '<details class="script fp-scr"><summary>💬 They replied — what to send</summary>' + fprReplies(l).map(function(r, i){
+      return '<details class="fpr"><summary>' + r[0] + '</summary><div class="fp-tx"><textarea id="fprMsg' + i + '" rows="5">' + esc(r[1]) + '</textarea>' +
+        '<button type="button" data-fu="fprcopy" data-i="' + i + '">📋 Copy text</button>' +
+        '<a class="rr-text" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(r[1])) + '">💬 Open in Messages</a>' +
+        '<div class="bad-help">' + r[2] + '</div></div></details>';
+    }).join("") + '<div class="bad-help">No reply by tomorrow evening? Do the next step in the plan.</div></details>';
+  }
   function fpPlanHtml(l){
     var P = fpPlan(l); if(!P) return "";
     var cur = fpStage(l), n = P.steps.length;
@@ -3997,7 +4021,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var tail = cur >= n
       ? '<div class="bad-help">All ' + n + ' tries done. If they’re still not ready, mark them dead — they’ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">💀 Mark dead</button>'
       : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>';
-    return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + tail +
+    return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
   }
   // Sold: ask for referrals once the cancellation window clears (sales from the last 30 days)
@@ -4099,6 +4123,13 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       function qdone(){ b.textContent = "\u2705 Copied \u2014 paste it in the form"; setTimeout(function(){ b.textContent = "\ud83d\udccb Copy lead info to paste in the form"; }, 2500); }
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(info).then(qdone, function(){ window.prompt("Copy this:", info); }); }
       else { window.prompt("Copy this:", info); }
+      return;
+    }
+    if(a === "fprcopy"){
+      var ri = b.getAttribute("data-i"), rta = document.getElementById("fprMsg" + ri), rtx = rta ? rta.value : "";
+      function rdone(){ b.textContent = "\u2705 Copied \u2014 paste it in your text"; addLog(l, "Reply text copied (" + fprReplies(l)[+ri][0].replace(/^\S+\s/, "").replace(/[\u201c\u201d]/g, "") + ")"); save(); setTimeout(function(){ b.textContent = "\ud83d\udccb Copy text"; }, 2500); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(rtx).then(rdone, function(){ rta.select(); document.execCommand("copy"); rdone(); }); }
+      else { rta.focus(); rta.select(); document.execCommand("copy"); rdone(); }
       return;
     }
     if(a === "fpcopy"){
