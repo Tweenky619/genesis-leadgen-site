@@ -277,6 +277,9 @@
   .slot-t{flex:0 0 46px;font-weight:800;color:var(--accent);font-size:13px;line-height:1.1;padding-top:8px;text-align:right;}
   .slot-b{flex:1;min-width:0;}
   .slot-b .lead-row{margin-bottom:6px;}
+  #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
+  #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
+  #dayGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#dayGoal .wg-bar i{display:block;height:100%;background:#2e7d4f;border-radius:3px}
   #weekGoal{margin-top:4px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #weekGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#weekGoal .wg-t b{color:#14212B}
   #weekGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#weekGoal .wg-bar i{display:block;height:100%;background:#c0603a;border-radius:3px}
@@ -1841,7 +1844,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796516743";
+  window.LG_BUILD = "1796712562";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2737,8 +2740,23 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var n = weekConfirmed(), pct = Math.min(100, Math.round(n / WEEK_GOAL * 100)), done = n >= WEEK_GOAL;
     if (wgTapOn() && !el.wgBound){ el.wgBound = 1; el.style.cursor = "pointer"; el.title = "See confirmed"; el.addEventListener("click", function(ev){ ev.stopPropagation(); statPeriod = "week"; statOffset = 0; statDrill = { k: "confirmed", t: "\u2705 Confirmed" }; renderStats(); showView("view-stats"); window.scrollTo(0, 0); }); }
     el.innerHTML = '<span class="wg-t">\ud83c\udfaf <b>' + n + ' / ' + WEEK_GOAL + '</b> confirmed' + (done ? ' \ud83c\udf89' : ' this week') + '</span><span class="wg-bar"><i style="width:' + pct + '%"></i></span>';
+    dayGoalRender();
   }
   function wgTapOn(){ return true; }
+  // Daily goal: 4 leads set a day (1:4 method)
+  var DAY_GOAL = 4;
+  var DG_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function dayLeads(){ var sp = statPeriod, so = statOffset; statOffset = 0; var c; try { c = computeStats("today"); } finally { statOffset = so; statPeriod = sp; } return c.leads; }
+  function dayGoalRender(){
+    var el = document.getElementById("dayGoal");
+    if (!DG_ON || !weekGoalOn()){ if (el) el.remove(); return; }
+    var wk = document.getElementById("weekGoal"); if (!wk) return;
+    if (!el){ el = document.createElement("div"); el.id = "dayGoal"; wk.parentNode.insertBefore(el, wk.nextSibling);
+      el.style.cursor = "pointer"; el.title = "See today's leads";
+      el.addEventListener("click", function(ev){ ev.stopPropagation(); statPeriod = "today"; statOffset = 0; statDrill = { k: "leads", t: "📍 Leads today" }; renderStats(); showView("view-stats"); window.scrollTo(0, 0); }); }
+    var n = dayLeads(), pct = Math.min(100, Math.round(n / DAY_GOAL * 100)), done = n >= DAY_GOAL;
+    el.innerHTML = '<span class="wg-t">📍 <b>' + n + ' / ' + DAY_GOAL + '</b> leads' + (done ? ' 🔥' : ' today') + '</span><span class="wg-bar"><i style="width:' + pct + '%"></i></span>';
+  }
   function isConfirmedSt(st){ return st === "Confirmed" || st === "Sent to Monday"; }
   function dayBanner(tab, list){
     var chips = [];
