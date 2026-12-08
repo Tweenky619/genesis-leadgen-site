@@ -277,6 +277,7 @@
   .slot-t{flex:0 0 46px;font-weight:800;color:var(--accent);font-size:13px;line-height:1.1;padding-top:8px;text-align:right;}
   .slot-b{flex:1;min-width:0;}
   .slot-b .lead-row{margin-bottom:6px;}
+  #hdrPhone{display:inline-block;margin:2px 0 2px 2px;font-size:13px;font-weight:700;color:#c0603a;text-decoration:none;letter-spacing:.2px}#hdrPhone[hidden]{display:none}
   #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
   #dayGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#dayGoal .wg-bar i{display:block;height:100%;background:#2e7d4f;border-radius:3px}
@@ -1844,7 +1845,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796712562";
+  window.LG_BUILD = "1796712796";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -1855,6 +1856,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   <header class="topbar">
     <div style="min-width:0;flex:1;margin-right:10px;">
       <img class="logo" id="hdrLogo" src="socal-logo.png" alt="SoCal Contractor Exchange">
+      <a id="hdrPhone" href="tel:+16193935297" hidden>📞 (619) 393-5297</a>
       <div class="wl-word" id="hdrWord" hidden></div>
       <div class="lg-tag" id="hdrTag">LEAD GEN</div>
       <div class="subtitle" id="headerSubtitle">Lead Tracker</div>
@@ -2741,6 +2743,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if (wgTapOn() && !el.wgBound){ el.wgBound = 1; el.style.cursor = "pointer"; el.title = "See confirmed"; el.addEventListener("click", function(ev){ ev.stopPropagation(); statPeriod = "week"; statOffset = 0; statDrill = { k: "confirmed", t: "\u2705 Confirmed" }; renderStats(); showView("view-stats"); window.scrollTo(0, 0); }); }
     el.innerHTML = '<span class="wg-t">\ud83c\udfaf <b>' + n + ' / ' + WEEK_GOAL + '</b> confirmed' + (done ? ' \ud83c\udf89' : ' this week') + '</span><span class="wg-bar"><i style="width:' + pct + '%"></i></span>';
     dayGoalRender();
+    var ph = document.getElementById("hdrPhone");
+    if (ph) ph.hidden = !(DG_ON && window.LG_SOCAL && !document.documentElement.classList.contains("wl-app"));
   }
   function wgTapOn(){ return true; }
   // Daily goal: 4 leads set a day (1:4 method)
