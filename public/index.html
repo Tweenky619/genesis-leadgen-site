@@ -1088,6 +1088,8 @@
   .fp-tx{margin:8px 0}
   .fp-na{display:block;text-align:center;text-decoration:none;margin-top:8px;padding:12px;border-radius:10px;border:2px solid #8a5a00;background:#fff4e0;color:#8a5a00;font-weight:800;font-size:15px}
   .fu-grid input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block}
+  .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ai-chips button{flex:1 1 auto;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:14px}
+  .ai-box textarea{margin-top:4px}
   details.fpr{border-top:1px solid var(--border);padding:2px 0}
   details.fpr summary{padding:10px 0;font-weight:700;cursor:pointer}
   .fp-tx textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14.5px;line-height:1.4;background:#fff;color:var(--text)}
@@ -1845,7 +1847,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796712948";
+  window.LG_BUILD = "1796927601";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3844,7 +3846,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       callLeadHtml(l) +
       (NAP_ON && !GB && napSt(st) ? fpPlanHtml(l) : '') +
       (GB ? gbPlanHtml(l) : '') + buildDispatch(l) + soldTextBox(l) +
-      buildOutcome(l) +
+      buildOutcome(l) + aiHtml(l) +
       '<div class="fu-note"><input type="text" id="fuNote" placeholder="Add a note\u2026"><button type="button" data-fu="note">Add</button></div>' +
       (log ? '<div class="fu-log">' + log + '</div>' : '') +
     '</div>';
@@ -4052,6 +4054,36 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<div class="bad-help">' + r[2] + '</div></div></details>';
     }).join("") + '<div class="bad-help">No reply by tomorrow evening? Do the next step in the plan.</div></details>';
   }
+  // Claude reply helper on the lead page: Art pastes what they texted, Claude writes his next text, Art sends it himself
+  var AI_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function aiHtml(l){
+    if(!AI_ON || window.LG_MMT || !l.phone) return "";
+    return '<details class="script fp-scr ai-box"><summary>🤖 Claude reply — write my next text</summary><div class="fp-tx">' +
+      '<div class="lbl">What did they text you? (leave empty for a follow-up)</div>' +
+      '<textarea id="aiIn" rows="3" placeholder="Paste their text here…"></textarea>' +
+      '<div class="ai-chips"><button type="button" data-fu="aigo" data-g="">✍️ Write my reply</button>' +
+      '<button type="button" data-fu="aigo" data-g="no reply yet, follow up">📵 No reply yet</button>' +
+      '<button type="button" data-fu="aigo" data-g="rebook the appointment">📅 Rebook</button></div>' +
+      '<div id="aiOut"></div></div></details>';
+  }
+  function aiBody(l, msg, goal){
+    var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
+    var hist = (l.log || []).filter(function(e){ return /text|reply/i.test(e.text || e.t || ""); }).slice(-6).map(function(e){ return "- " + (e.text || e.t || ""); }).join("\n");
+    var d = new Date();
+    return { first: f, spouse: (l.spouse || "").trim().split(" ")[0], project: fpProj(l), status: statusOf(l),
+      appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "",
+      history: hist, message: msg, goal: goal,
+      today: d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) };
+  }
+  function aiShow(l, res){
+    var o = document.getElementById("aiOut"); if(!o) return;
+    var opts = [res.text, res.alt].filter(Boolean);
+    o.innerHTML = opts.map(function(t, i){
+      return '<div class="lbl">' + (i ? "Or say it this way" : "💬 Your text") + '</div><textarea id="aiMsg' + i + '" rows="4">' + esc(t) + '</textarea>' +
+        '<button type="button" data-fu="aicopy" data-i="' + i + '">📋 Copy text</button>' +
+        '<a class="rr-text" data-fu="aisms" data-i="' + i + '" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(t)) + '">💬 Open in Messages</a>';
+    }).join("") + '<div class="bad-help">Read it over before you send. Claude never sends anything for you.</div>';
+  }
   function fpPlanHtml(l){
     var P = fpPlan(l); if(!P) return "";
     var cur = fpStage(l), n = P.steps.length;
@@ -4165,6 +4197,28 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       function qdone(){ b.textContent = "\u2705 Copied \u2014 paste it in the form"; setTimeout(function(){ b.textContent = "\ud83d\udccb Copy lead info to paste in the form"; }, 2500); }
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(info).then(qdone, function(){ window.prompt("Copy this:", info); }); }
       else { window.prompt("Copy this:", info); }
+      return;
+    }
+    if(a === "aigo"){
+      var ain = document.getElementById("aiIn"), amsg = ain ? ain.value.trim() : "", agoal = b.getAttribute("data-g") || "";
+      if(!amsg && !agoal) agoal = "no reply yet, follow up";
+      var aout = document.getElementById("aiOut"); if(aout) aout.innerHTML = '<div class="bad-help">⏳ Claude is writing…</div>';
+      fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aiBody(l, amsg, agoal)) })
+        .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+        .then(function(x){
+          if(x.ok && x.j.text){ aiShow(l, x.j); if(amsg) addLog(l, "They texted: " + amsg.slice(0, 200)); save(); return; }
+          var why = x.j && x.j.error === "not_configured" ? "Claude isn't connected yet (API key missing)." : x.j && x.j.error === "limit" ? "Daily limit reached. Try again tomorrow." : "Couldn't write a reply. Try again.";
+          if(aout) aout.innerHTML = '<div class="bad-help">⚠️ ' + why + '</div>';
+        })
+        .catch(function(){ if(aout) aout.innerHTML = '<div class="bad-help">⚠️ No connection. Try again.</div>'; });
+      return;
+    }
+    if(a === "aicopy" || a === "aisms"){
+      var ai = b.getAttribute("data-i"), ata = document.getElementById("aiMsg" + ai), atx = ata ? ata.value : "";
+      if(a === "aisms"){ b.setAttribute("href", "sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(atx)); addLog(l, "Text sent (Claude): " + atx.slice(0, 200)); save(); return; }
+      function adone(){ b.textContent = "✅ Copied — paste it in your text"; addLog(l, "Text copied (Claude): " + atx.slice(0, 200)); save(); setTimeout(function(){ b.textContent = "📋 Copy text"; }, 2500); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(atx).then(adone, function(){ ata.select(); document.execCommand("copy"); adone(); }); }
+      else { ata.focus(); ata.select(); document.execCommand("copy"); adone(); }
       return;
     }
     if(a === "fpna"){ addLog(l, "No answer \u2014 text sent"); fpAdvance(l); save(); setTimeout(refreshDetail, 400); return; }

@@ -164,6 +164,70 @@ export default {
     }
     // Sunrun mode bill scanner: reads SDG&E bill photos with Claude. Nothing is stored; only a daily count.
     // Needs the ANTHROPIC_API_KEY secret. Same-site only, capped per day so a leaked URL can't run up the bill.
+    // Claude reply helper: writes Art's next text to a homeowner (Art copies and sends it himself)
+    if (url.pathname === "/api/ai-reply") {
+      const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      if (request.method !== "POST") return J({ error: "method" }, 405);
+      const origin = request.headers.get("Origin") || "";
+      if (!/^https:\/\/(hc\.goldenbeemalaj\.com|leadgen\.goldenbeemalaj\.com|genesis-leadgen\.goldenbeemalajjewelry\.workers\.dev)$/.test(origin)) return J({ error: "origin" }, 403);
+      if (!env.ANTHROPIC_API_KEY) return J({ error: "not_configured" }, 503);
+      let b = {};
+      try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
+      const S = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").slice(0, n);
+      const their = S(b.message, 1200), goal = S(b.goal, 40);
+      if (!their && !goal) return J({ error: "empty" }, 400);
+      const day = new Date().toISOString().slice(0, 10), CAP = 300;
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_reply_count (day TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+        const row = await env.DB.prepare("SELECT n FROM ai_reply_count WHERE day = ?1").bind(day).first();
+        if (row && row.n >= CAP) return J({ error: "limit" }, 429);
+        await env.DB.prepare("INSERT INTO ai_reply_count (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day).run();
+      } catch (e) {}
+      const SYSTEM = [
+        "You write the next text message that Art sends to a homeowner. Art is a door-to-door canvasser with SoCal Contractor Exchange in San Diego County. He sets free in-home inspections and estimates for exterior projects (roof, paint/stucco, fascia/trim, windows, and other home projects).",
+        "How the appointment works: a specialist meets with ALL owners of the home in person, inspects, and gives a written price. There is never an inspection, photo report or quote without that sit-down. A dispatcher from the office calls to confirm from (619) 393-5297.",
+        "Style: sound like Art texting from his own phone. Friendly, casual, local, confident. 1 or 2 short sentences, under 300 characters. No emojis, no hashtags, no corporate words. Use the homeowner's first name when it fits. Ask only one question.",
+        "Close: when it fits, end with an assumptive choice of two specific times, like \"Does Tuesday at 10 or 2 work better?\". Appointments are Monday to Saturday only, never Sunday, between 10 AM and 7 PM. Use real upcoming days based on today's date.",
+        "Objections: 1) agree and empathize, 2) ask a short question or give one benefit (features tell, benefits sell), 3) tie down, 4) close with two times. If a spouse or co-owner is mentioned, make the time work for both of them.",
+        "If they picked a time: confirm it warmly, say a dispatcher from the office will call to confirm from (619) 393-5297, and ask that every owner of the home be there.",
+        "If they clearly say no, stop, or not interested a second time: write a short, polite, no-pressure close (for example, check back in a few months) with no question.",
+        "Never: quote prices, financing, warranties, discounts or product details unless the context below gives them; invent facts; promise a no-meeting inspection or photo report; argue; mention that you are AI.",
+        "Always respond by calling the write_text tool once: text = the best message, alt = a second, different way to say it."
+      ].join("\n");
+      const ctx = [
+        "Today: " + S(b.today, 60),
+        "Homeowner first name: " + (S(b.first, 40) || "unknown"),
+        b.spouse ? "Spouse/co-owner: " + S(b.spouse, 40) : "",
+        "Project: " + (S(b.project, 160) || "home project"),
+        "Lead status: " + (S(b.status, 40) || "unknown"),
+        b.appt ? "Original appointment: " + S(b.appt, 80) : "",
+        b.discount ? "Discount Art may mention: " + S(b.discount, 120) : "",
+        b.history ? "Recent texts (oldest first):\n" + S(b.history, 2000) : "",
+        goal ? "What Art wants: " + goal : "",
+        their ? "The homeowner just texted: \"" + their + "\"" : "The homeowner hasn't replied. Write a follow-up text."
+      ].filter(Boolean).join("\n");
+      let r;
+      try {
+        r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({
+            model: env.REPLY_MODEL || "claude-haiku-5-5", max_tokens: 400, system: SYSTEM,
+            tools: [{ name: "write_text", description: "Return the text message for Art to send.", input_schema: { type: "object", properties: { text: { type: "string" }, alt: { type: "string" } }, required: ["text"] } }],
+            tool_choice: { type: "tool", name: "write_text" },
+            messages: [{ role: "user", content: ctx }]
+          })
+        });
+      } catch (e) { return J({ error: "upstream" }, 502); }
+      if (!r.ok) {
+        let detail = ""; try { const ej = await r.json(); detail = (ej && ej.error && (ej.error.message || ej.error.type)) || ""; } catch (e) {}
+        return J({ error: "upstream", status: r.status, detail: String(detail).slice(0, 240) }, 502);
+      }
+      const out = await r.json().catch(() => null);
+      const tu = out && Array.isArray(out.content) ? out.content.find(x => x.type === "tool_use" && x.input) : null;
+      if (!tu || !tu.input.text) return J({ error: "unreadable" }, 422);
+      return J({ text: String(tu.input.text).slice(0, 600), alt: String(tu.input.alt || "").slice(0, 600) });
+    }
     if (url.pathname === "/api/bill-scan") {
       const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
       if (request.method !== "POST") return J({ error: "method" }, 405);
