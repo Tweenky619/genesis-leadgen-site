@@ -193,7 +193,7 @@ export default {
         "If they clearly say no, stop, or not interested a second time: write a short, polite, no-pressure close (for example, check back in a few months) with no question.",
         "Never: quote prices, financing, warranties, discounts or product details unless the context below gives them; invent facts; promise a no-meeting inspection or photo report; argue; mention that you are AI.",
         "Always respond by calling the write_text tool once: text = the best message, alt = a second, different way to say it."
-      ].join("\n");
+      ].concat(b.short ? ["Length: at most 2 short sentences and under 200 characters total. Skip filler like \"just wanted to check in\". Get to the two-time question fast."] : []).join("\n");
       const ctx = [
         "Today: " + S(b.today, 60),
         "Homeowner first name: " + (S(b.first, 40) || "unknown"),

@@ -1862,7 +1862,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796929211";
+  window.LG_BUILD = "1796929437";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4086,13 +4086,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       '<button type="button" data-fu="aigo" data-g="rebook the appointment">📅 Rebook</button></div>' +
       '<div id="aiOut"></div></div></details>';
   }
+  var AI_SHORT = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function aiFit(ta){ if(!ta || !AI_SHORT) return; ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
   function aiBody(l, msg, goal){
     var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
     var hist = (l.log || []).filter(function(e){ return /text|reply/i.test(e.text || e.t || ""); }).slice(-6).map(function(e){ return "- " + (e.text || e.t || ""); }).join("\n");
     var d = new Date();
     return { first: f, spouse: (l.spouse || "").trim().split(" ")[0], project: fpProj(l), status: statusOf(l),
       appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "",
-      history: hist, message: msg, goal: goal,
+      history: hist, message: msg, goal: goal, short: AI_SHORT,
       today: d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) };
   }
   function aiShow(l, res){
@@ -4103,6 +4105,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<button type="button" data-fu="aicopy" data-i="' + i + '">📋 Copy text</button>' +
         '<a class="rr-text" data-fu="aisms" data-i="' + i + '" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(t)) + '">💬 Open in Messages</a>';
     }).join("") + '<div class="bad-help">Read it over before you send. Claude never sends anything for you.</div>';
+    Array.prototype.forEach.call(o.querySelectorAll("textarea"), aiFit);
   }
   // Text queue: every follow-up lead due today, with a Claude-written text ready; Art taps Send and sends from his own phone
   var TQ_ON = AI_ON;
@@ -4154,13 +4157,14 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         .then(function(r){ return r.json(); })
         .then(function(j){
           var ta = card && card.querySelector(".tq-msg");
-          if(j && j.text && ta && !ta.dataset.edited){ ta.value = j.text; var a = card.querySelector(".tq-send"); a.setAttribute("href", tqSms(l, j.text)); if(w) w.textContent = "🤖 Written by Claude"; }
+          if(j && j.text && ta && !ta.dataset.edited){ ta.value = j.text; aiFit(ta); var a = card.querySelector(".tq-send"); a.setAttribute("href", tqSms(l, j.text)); if(w) w.textContent = "🤖 Written by Claude"; }
           else if(w) w.textContent = "Using your saved text";
         })
         .catch(function(){ if(w) w.textContent = "Using your saved text"; })
         .then(work);
     }
-    ov.addEventListener("input", function(e){ if(e.target.classList.contains("tq-msg")) e.target.dataset.edited = "1"; });
+    ov.addEventListener("input", function(e){ if(e.target.classList.contains("tq-msg")){ e.target.dataset.edited = "1"; aiFit(e.target); } });
+    Array.prototype.forEach.call(ov.querySelectorAll(".tq-msg"), aiFit);
     work(); work();
   }
   (function(){ var b = document.getElementById("tqBtn"); if(!b) return; if(TQ_ON && !window.LG_MMT) b.hidden = false; b.addEventListener("click", tqOpen); })();
