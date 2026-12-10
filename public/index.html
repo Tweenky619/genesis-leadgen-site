@@ -1099,6 +1099,8 @@
   #tq .tq-msg{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9dde2;border-radius:10px;font:inherit;font-size:15px;line-height:1.4}
   #tq .tq-w{font-size:12px;color:#6b7480;margin:4px 2px 8px}
   #tq .tq-row{display:flex;gap:8px}#tq .tq-send{flex:3;text-align:center;text-decoration:none;padding:13px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:16px}
+  #tq .tq-undo{flex:1;border:1px solid #d9dde2;background:#fff;border-radius:10px;font-weight:700;font-size:14px}
+  .fp-undo{display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #d9dde2;background:#fff;color:#4a5560;font-weight:700;font-size:14px}
   #tq .tq-skip{flex:1;border:1px solid #d9dde2;background:#fff;border-radius:10px;font-weight:700;font-size:15px}
   #tq .tq-empty{text-align:center;padding:40px 0;font-size:17px}
   .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ai-chips button{flex:1 1 auto;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:14px}
@@ -1860,7 +1862,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796928184";
+  window.LG_BUILD = "1796928287";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3973,6 +3975,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var tail = cur >= BO_PLAN.length
       ? '<div class="bad-help">All 5 tries done. If they\u2019re still not ready, mark them dead \u2014 they\u2019ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="baddead">\ud83d\udc80 Mark dead</button>'
       : (cur === 0 ? '' : '<button type="button" class="bo-next" data-fu="bonext">\u2705 Done \u2014 ' + esc(BO_PLAN[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>');
+    if(UNDO_ON && cur > 0) tail += '<button type="button" class="fp-undo" data-fu="boback">\u21a9\ufe0f Undo last step (back to step ' + cur + ')</button>';
     return '<div class="bo-plan"><div class="lbl">Reach-out plan</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<div class="bad-help">Best times: weekdays 5\u20137 pm, Saturday 10\u2013noon. Got them? Tap <b>Rolled</b> to book the new time.</div></div>';
   }
@@ -4013,6 +4016,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function fpStage(l){ return l.fp_st === statusOf(l) ? (l.fp_stage || 0) : 0; }
   function fpDue(l, i){ var P = fpPlan(l), p = fpStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + P.steps[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
   function fpReset(l){ var P = fpPlan(l); if(!P) return false; l.fp_st = statusOf(l); l.fp_date = todayISO(); l.fp_stage = 0; l.next_followup = fpDue(l, 0); return true; }
+  var UNDO_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function fpBack(l){ var P = fpPlan(l); if(!P) return; var i = fpStage(l); if(i <= 0) return; l.fp_stage = i - 1; l.next_followup = fpDue(l, l.fp_stage); addLog(l, P.name + " step " + i + " undone \u2014 back to step " + i); }
+  function boBack(l){ var i = l.bo_stage || 0; if(i <= 0) return; l.bo_stage = i - 1; l.next_followup = boDue(l, l.bo_stage); addLog(l, "Blow-out step " + i + " undone \u2014 back to step " + i); }
   function fpAdvance(l){
     var P = fpPlan(l); if(!P) return; var i = fpStage(l); if(i >= P.steps.length) return;
     if(l.fp_st !== statusOf(l)){ l.fp_st = statusOf(l); l.fp_date = todayISO(); }
@@ -4125,10 +4131,19 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       var sd = e.target.closest(".tq-send");
       if(sd){ var i = +sd.getAttribute("data-i"), l = list[i], ta = ov.querySelector('.tq-msg[data-i="' + i + '"]');
         sd.setAttribute("href", tqSms(l, ta.value)); if(sd.dataset.sent) return; sd.dataset.sent = "1";
+        sd._snap = { fp_stage: l.fp_stage, fp_st: l.fp_st, fp_date: l.fp_date, bo_stage: l.bo_stage, next_followup: l.next_followup, logN: (l.log || []).length };
         addLog(l, "Text sent (queue): " + ta.value.slice(0, 200));
         if(statusOf(l) === "Blow Out"){ if((l.bo_stage || 0) < BO_PLAN.length) boAdvance(l, "text sent"); } else if(fpPlan(l)) fpAdvance(l);
         l.updated_at = Date.now(); save();
-        sd.closest(".tq-card").classList.add("done"); sd.textContent = "\u2705 Sent \u00b7 " + (l.next_followup ? "next " + fmtIsoDate(l.next_followup) : "plan done"); }
+        sd.closest(".tq-card").classList.add("done"); sd.textContent = "\u2705 Sent \u00b7 " + (l.next_followup ? "next " + fmtIsoDate(l.next_followup) : "plan done");
+        var row = sd.closest(".tq-row"); if(row && !row.querySelector(".tq-undo")){ var u = document.createElement("button"); u.type = "button"; u.className = "tq-undo"; u.setAttribute("data-i", i); u.textContent = "\u21a9\ufe0f Undo"; row.appendChild(u); }
+        return; }
+      var un = e.target.closest(".tq-undo");
+      if(un){ var j = +un.getAttribute("data-i"), lj = list[j], a2 = ov.querySelector('.tq-send[data-i="' + j + '"]'), sn = a2 && a2._snap; if(!sn) return;
+        ["fp_stage","fp_st","fp_date","bo_stage","next_followup"].forEach(function(k){ if(sn[k] === undefined) delete lj[k]; else lj[k] = sn[k]; });
+        if(lj.log && lj.log.length > sn.logN) lj.log.splice(0, lj.log.length - sn.logN); addLog(lj, "Queue text undone \u2014 back to the step it was on");
+        lj.updated_at = Date.now(); save();
+        delete a2.dataset.sent; a2._snap = null; a2.textContent = "\ud83d\udcac Send"; a2.closest(".tq-card").classList.remove("done"); un.remove(); }
     };
     ov.oninput = function(e){ var ta = e.target.closest(".tq-msg"); if(!ta) return; var i = +ta.getAttribute("data-i"); var a = ov.querySelector('.tq-send[data-i="' + i + '"]'); if(a) a.setAttribute("href", tqSms(list[i], ta.value)); };
     var next = 0;
@@ -4160,6 +4175,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       ? '<div class="bad-help">All ' + n + ' tries done. If they’re still not ready, mark them dead — they’ll come back for a re-knock in 6 months.</div><button type="button" class="bad-dead" data-fu="dead">💀 Mark dead</button>'
       : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>' +
         (NAP_ON && l.phone && fpText(l) ? '<a class="fp-na" data-fu="fpna" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(fpText(l))) + '">📵 No answer — next step + send text</a>' : '');
+    if(UNDO_ON && cur > 0) tail += '<button type="button" class="fp-undo" data-fu="fpback">\u21a9\ufe0f Undo last step (back to step ' + cur + ')</button>';
     return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
   }
@@ -4413,6 +4429,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }
     else if(a === "blowout"){ l.status = "Blow Out"; l.bo_date = todayISO(); l.bo_stage = 0; l.next_followup = todayISO(); l.bo_text_sent = false; addLog(l, "Blow out"); }
     else if(a === "bonext"){ boAdvance(l, "done"); }
+    else if(a === "boback"){ boBack(l); }
+    else if(a === "fpback"){ fpBack(l); }
     else if(a === "gbnext"){ gbAdvance(l); }
     else if(a === "gbreached"){ l.status = "Contacted"; l.next_followup = ""; l.gb_cold_n = 0; addLog(l, "Reached \u2014 cadence stopped"); }
     else if(a === "gbcold"){ l.status = "Cold"; l.gb_cold_n = 0; l.next_followup = addDaysISO(GB_COLD_DAYS[0]); addLog(l, "Marked cold \u2014 30-day check-in " + fmtIsoDate(l.next_followup)); }
