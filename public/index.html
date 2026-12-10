@@ -1088,6 +1088,19 @@
   .fp-tx{margin:8px 0}
   .fp-na{display:block;text-align:center;text-decoration:none;margin-top:8px;padding:12px;border-radius:10px;border:2px solid #8a5a00;background:#fff4e0;color:#8a5a00;font-weight:800;font-size:15px}
   .fu-grid input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block}
+  #tq{display:none;position:fixed;inset:0;z-index:9000;background:#f4f5f6;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 40px}
+  #tq .tq-top{position:sticky;top:0;display:flex;align-items:center;gap:10px;background:#f4f5f6;padding:14px 2px 10px;font-size:18px;z-index:2}
+  #tq .tq-top span{color:#6b7480;font-size:14px;flex:1}#tq .tq-x{border:0;background:#e6e8ec;border-radius:50%;width:38px;height:38px;font-size:18px}
+  #tq .tq-help{font-size:14px;color:#4a5560;margin:0 2px 12px}
+  #tq .tq-card{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:12px;margin-bottom:12px}
+  #tq .tq-card.done{opacity:.45}#tq .tq-card.skipped .tq-send{pointer-events:none}
+  #tq .tq-h{display:flex;justify-content:space-between;gap:8px;font-size:16px}#tq .tq-st{font-size:12px;font-weight:700;background:#f3e7e1;color:#8a4a2e;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  #tq .tq-sub{font-size:13px;color:#6b7480;margin:2px 0 8px}
+  #tq .tq-msg{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9dde2;border-radius:10px;font:inherit;font-size:15px;line-height:1.4}
+  #tq .tq-w{font-size:12px;color:#6b7480;margin:4px 2px 8px}
+  #tq .tq-row{display:flex;gap:8px}#tq .tq-send{flex:3;text-align:center;text-decoration:none;padding:13px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:16px}
+  #tq .tq-skip{flex:1;border:1px solid #d9dde2;background:#fff;border-radius:10px;font-weight:700;font-size:15px}
+  #tq .tq-empty{text-align:center;padding:40px 0;font-size:17px}
   .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ai-chips button{flex:1 1 auto;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:14px}
   .ai-box textarea{margin-top:4px}
   details.fpr{border-top:1px solid var(--border);padding:2px 0}
@@ -1847,7 +1860,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796927601";
+  window.LG_BUILD = "1796927953";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -1864,6 +1877,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       <div class="subtitle" id="headerSubtitle">Lead Tracker</div>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="tqBtn" title="Text queue" hidden>&#128242;</button>
       <button class="icon-btn" id="statsBtn" title="Stats">&#128202;</button>
       <button class="icon-btn" id="practiceBtn" title="Practice">&#127919;</button>
       <button class="icon-btn" id="teleBtn" title="Telemarketing">&#128222;</button>
@@ -4084,6 +4098,54 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '<a class="rr-text" data-fu="aisms" data-i="' + i + '" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(t)) + '">💬 Open in Messages</a>';
     }).join("") + '<div class="bad-help">Read it over before you send. Claude never sends anything for you.</div>';
   }
+  // Text queue: every follow-up lead due today, with a Claude-written text ready; Art taps Send and sends from his own phone
+  var TQ_ON = AI_ON;
+  function tqLeads(){
+    return leads.filter(function(l){ return l.phone && isDue(l) && (fpPlan(l) || statusOf(l) === "Blow Out"); })
+      .sort(function(a, b){ return String(a.next_followup || "").localeCompare(String(b.next_followup || "")); }).slice(0, 30);
+  }
+  function tqFallback(l){ return fpText(l) || ("Hi " + ((l.first_name || "").trim() || "there") + ", this is " + meFirst() + " with " + CO_NAME + ". Just following up on your free " + fpProj(l) + " inspection. Does 10 or 2 work better for you this week?"); }
+  function tqSms(l, t){ return "sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(t); }
+  function tqOpen(){
+    var list = tqLeads(), ov = document.getElementById("tq");
+    if(!ov){ ov = document.createElement("div"); ov.id = "tq"; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="tq-top"><b>📲 Text queue</b><span>' + list.length + ' due</span><button type="button" class="tq-x" aria-label="Close">✕</button></div>' +
+      '<div class="tq-help">Claude wrote a text for each lead. Read it, tap <b>Send</b>, hit send in Messages, then come back for the next one.</div>' +
+      (list.length ? list.map(function(l, i){
+        var nm = esc(((l.first_name || "") + " " + (l.last_name || "")).trim() || l.homeowner_name || "Lead"), t = tqFallback(l);
+        return '<div class="tq-card" data-i="' + i + '"><div class="tq-h"><b>' + nm + '</b><span class="tq-st">' + esc(statusOf(l)) + '</span></div>' +
+          '<div class="tq-sub">' + esc(fpProj(l)) + (l.address ? ' · ' + esc(l.address) : '') + '</div>' +
+          '<textarea rows="4" class="tq-msg" data-i="' + i + '">' + esc(t) + '</textarea><div class="tq-w">⏳ Claude is writing…</div>' +
+          '<div class="tq-row"><a class="tq-send" data-i="' + i + '" href="' + esc(tqSms(l, t)) + '">💬 Send</a><button type="button" class="tq-skip" data-i="' + i + '">Skip</button></div></div>';
+      }).join("") : '<div class="tq-empty">🎉 Nothing due right now.</div>');
+    ov.style.display = "block"; document.body.style.overflow = "hidden";
+    ov.onclick = function(e){
+      if(e.target.closest(".tq-x")){ ov.style.display = "none"; document.body.style.overflow = ""; renderList(); return; }
+      var sk = e.target.closest(".tq-skip"); if(sk){ sk.closest(".tq-card").classList.add("done", "skipped"); return; }
+      var sd = e.target.closest(".tq-send");
+      if(sd){ var i = +sd.getAttribute("data-i"), l = list[i], ta = ov.querySelector('.tq-msg[data-i="' + i + '"]');
+        sd.setAttribute("href", tqSms(l, ta.value)); addLog(l, "Text sent (queue): " + ta.value.slice(0, 200)); save();
+        sd.closest(".tq-card").classList.add("done"); sd.textContent = "✅ Sent"; }
+    };
+    ov.oninput = function(e){ var ta = e.target.closest(".tq-msg"); if(!ta) return; var i = +ta.getAttribute("data-i"); var a = ov.querySelector('.tq-send[data-i="' + i + '"]'); if(a) a.setAttribute("href", tqSms(list[i], ta.value)); };
+    var next = 0;
+    function work(){
+      var i = next++; if(i >= list.length || ov.style.display === "none") return;
+      var l = list[i], card = ov.querySelector('.tq-card[data-i="' + i + '"]'), w = card && card.querySelector(".tq-w");
+      fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aiBody(l, "", "follow up on this lead based on its status")) })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var ta = card && card.querySelector(".tq-msg");
+          if(j && j.text && ta && !ta.dataset.edited){ ta.value = j.text; var a = card.querySelector(".tq-send"); a.setAttribute("href", tqSms(l, j.text)); if(w) w.textContent = "🤖 Written by Claude"; }
+          else if(w) w.textContent = "Using your saved text";
+        })
+        .catch(function(){ if(w) w.textContent = "Using your saved text"; })
+        .then(work);
+    }
+    ov.addEventListener("input", function(e){ if(e.target.classList.contains("tq-msg")) e.target.dataset.edited = "1"; });
+    work(); work();
+  }
+  (function(){ var b = document.getElementById("tqBtn"); if(!b) return; if(TQ_ON && !window.LG_MMT) b.hidden = false; b.addEventListener("click", tqOpen); })();
   function fpPlanHtml(l){
     var P = fpPlan(l); if(!P) return "";
     var cur = fpStage(l), n = P.steps.length;
