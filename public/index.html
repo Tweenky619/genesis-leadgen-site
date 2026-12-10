@@ -1860,7 +1860,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796927953";
+  window.LG_BUILD = "1796928184";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4124,8 +4124,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       var sk = e.target.closest(".tq-skip"); if(sk){ sk.closest(".tq-card").classList.add("done", "skipped"); return; }
       var sd = e.target.closest(".tq-send");
       if(sd){ var i = +sd.getAttribute("data-i"), l = list[i], ta = ov.querySelector('.tq-msg[data-i="' + i + '"]');
-        sd.setAttribute("href", tqSms(l, ta.value)); addLog(l, "Text sent (queue): " + ta.value.slice(0, 200)); save();
-        sd.closest(".tq-card").classList.add("done"); sd.textContent = "✅ Sent"; }
+        sd.setAttribute("href", tqSms(l, ta.value)); if(sd.dataset.sent) return; sd.dataset.sent = "1";
+        addLog(l, "Text sent (queue): " + ta.value.slice(0, 200));
+        if(statusOf(l) === "Blow Out"){ if((l.bo_stage || 0) < BO_PLAN.length) boAdvance(l, "text sent"); } else if(fpPlan(l)) fpAdvance(l);
+        l.updated_at = Date.now(); save();
+        sd.closest(".tq-card").classList.add("done"); sd.textContent = "\u2705 Sent \u00b7 " + (l.next_followup ? "next " + fmtIsoDate(l.next_followup) : "plan done"); }
     };
     ov.oninput = function(e){ var ta = e.target.closest(".tq-msg"); if(!ta) return; var i = +ta.getAttribute("data-i"); var a = ov.querySelector('.tq-send[data-i="' + i + '"]'); if(a) a.setAttribute("href", tqSms(list[i], ta.value)); };
     var next = 0;
