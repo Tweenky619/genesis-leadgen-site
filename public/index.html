@@ -1862,7 +1862,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1796928287";
+  window.LG_BUILD = "1796929211";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4016,7 +4016,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   function fpStage(l){ return l.fp_st === statusOf(l) ? (l.fp_stage || 0) : 0; }
   function fpDue(l, i){ var P = fpPlan(l), p = fpStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + P.steps[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
   function fpReset(l){ var P = fpPlan(l); if(!P) return false; l.fp_st = statusOf(l); l.fp_date = todayISO(); l.fp_stage = 0; l.next_followup = fpDue(l, 0); return true; }
-  var UNDO_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var UNDO_ON = true;
   function fpBack(l){ var P = fpPlan(l); if(!P) return; var i = fpStage(l); if(i <= 0) return; l.fp_stage = i - 1; l.next_followup = fpDue(l, l.fp_stage); addLog(l, P.name + " step " + i + " undone \u2014 back to step " + i); }
   function boBack(l){ var i = l.bo_stage || 0; if(i <= 0) return; l.bo_stage = i - 1; l.next_followup = boDue(l, l.bo_stage); addLog(l, "Blow-out step " + i + " undone \u2014 back to step " + i); }
   function fpAdvance(l){
@@ -4075,7 +4075,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }).join("") + '<div class="bad-help">No reply by tomorrow evening? Do the next step in the plan.</div></details>';
   }
   // Claude reply helper on the lead page: Art pastes what they texted, Claude writes his next text, Art sends it himself
-  var AI_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var AI_ON = true;
   function aiHtml(l){
     if(!AI_ON || window.LG_MMT || !l.phone) return "";
     return '<details class="script fp-scr ai-box"><summary>🤖 Claude reply — write my next text</summary><div class="fp-tx">' +
