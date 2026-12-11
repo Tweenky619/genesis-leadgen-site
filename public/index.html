@@ -301,6 +301,7 @@
   .zp{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
   .zp-r{display:grid;grid-template-columns:1.2fr .9fr .9fr .8fr .8fr 1.3fr;padding:10px 12px;border-top:1px solid #eef0f3;font-size:14px;text-align:right}
   .zp-r span:first-child{text-align:left}.zp-hd{border-top:0;font-size:11px;font-weight:800;color:#6b7480;text-transform:uppercase;letter-spacing:.4px;background:#f7f8f9}
+  .zp-sort{display:flex;gap:6px;margin:0 0 8px}.zp-sort button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:14px;color:#4a5560}.zp-sort button.on{background:#14212B;color:#fff;border-color:#14212B}
   .zp-top{background:#f4fbf6}.zp-note{font-size:12px;color:#6b7480;margin:6px 2px 14px}
   #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
@@ -1886,7 +1887,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797015713";
+  window.LG_BUILD = "1797015930";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -5492,6 +5493,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return c;
   }
   var ZIP_ON = true;
+  var ZIP_QTY = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var zipSort = "money";
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-zsort]"); if(!b) return; e.stopPropagation(); zipSort = b.getAttribute("data-zsort"); renderStats(); }, true);
   function zipHtml(c){
     var L = c.lists, rows = {};
     function r(z){ return rows[z] = rows[z] || { z: z, leads: 0, conf: 0, sits: 0, sold: 0, money: 0 }; }
@@ -5502,15 +5506,19 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     (L.sold || []).forEach(function(l){ var x = r(zz(l)); x.sold++; x.money += Number(l.sale_amount) || 0; });
     var list = Object.keys(rows).map(function(k){ return rows[k]; }).filter(function(x){ return x.z !== "No zip" || x.leads + x.conf + x.sits; });
     if(!list.length) return "";
-    list.sort(function(a, b){ return (b.money - a.money) || (b.sold - a.sold) || (b.sits - a.sits) || (b.conf - a.conf) || (b.leads - a.leads); });
-    var top = list[0], more = list.length > 10;
+    var byQ = ZIP_QTY && zipSort === "qty";
+    if(byQ) list.sort(function(a, b){ return (b.leads - a.leads) || (b.conf - a.conf) || (b.sits - a.sits) || (b.money - a.money); });
+    else list.sort(function(a, b){ return (b.money - a.money) || (b.sold - a.sold) || (b.sits - a.sits) || (b.conf - a.conf) || (b.leads - a.leads); });
+    var top = list[0], more = list.length > 10, totL = list.reduce(function(a, x){ return a + x.leads; }, 0);
     return '<div class="st-h">Where you shine · by zip</div>' +
-      '<div class="zp-best">Best zip: <b>' + esc(top.z) + '</b> · ' + (top.money ? esc(fmtMoney(top.money)) + ' sold' : top.sold ? top.sold + ' sold' : top.sits ? top.sits + ' sits' : top.conf ? top.conf + ' confirmed' : top.leads + ' leads') + '</div>' +
+      (ZIP_QTY ? '<div class="zp-sort"><button type="button" data-zsort="money"' + (byQ ? '' : ' class="on"') + '>Most $ sold</button><button type="button" data-zsort="qty"' + (byQ ? ' class="on"' : '') + '>Most leads</button></div>' : '') +
+      (byQ ? '<div class="zp-best">Most leads: <b>' + esc(top.z) + '</b> · ' + top.leads + ' lead' + (top.leads === 1 ? '' : 's') + (totL ? ' (' + Math.round(top.leads * 100 / totL) + '% of all your leads)' : '') + '</div>'
+        : '<div class="zp-best">Best zip: <b>' + esc(top.z) + '</b> · ' + (top.money ? esc(fmtMoney(top.money)) + ' sold' : top.sold ? top.sold + ' sold' : top.sits ? top.sits + ' sits' : top.conf ? top.conf + ' confirmed' : top.leads + ' leads') + '</div>') +
       '<div class="zp"><div class="zp-r zp-hd"><span>Zip</span><span>Leads</span><span>Conf.</span><span>Sits</span><span>Sold</span><span>$</span></div>' +
       list.slice(0, 10).map(function(x, i){
         return '<div class="zp-r tap' + (i === 0 ? ' zp-top' : '') + '" data-k="z:' + esc(x.z) + '" data-t="Zip ' + esc(x.z) + '"><span><b>' + esc(x.z) + '</b></span><span>' + x.leads + '</span><span>' + x.conf + '</span><span>' + x.sits + '</span><span>' + x.sold + '</span><span>' + (x.money ? esc(fmtMoney(x.money)).replace(/\.00$/, "") : "—") + '</span></div>';
       }).join("") + '</div>' +
-      '<div class="zp-note">Ranked by dollars sold, then sales, sits, confirmed, leads. Tap a zip to see its leads.' + (more ? ' Top 10 of ' + list.length + '.' : '') + '</div>';
+      '<div class="zp-note">' + (byQ ? 'Ranked by number of leads, then confirmed and sits.' : 'Ranked by dollars sold, then sales, sits, confirmed, leads.') + ' Tap a zip to see its leads.' + (more ? ' Top 10 of ' + list.length + '.' : '') + '</div>';
   }
   function pct(a, b){ return b ? Math.round(a * 100 / b) + "%" : "\u2014"; }
   function card(n, label, cls, key){ if(n === 0){ cls = ""; } return '<div class="st-card' + (cls ? " " + cls : "") + (key && n ? " tap" : "") + '"' + (key ? ' data-k="' + key + '" data-t="' + esc(label.replace(/<[^>]*>/g, "")) + '"' : '') + '><div class="n">' + n + '</div><div class="l">' + label + '</div></div>'; }
