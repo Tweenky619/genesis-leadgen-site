@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797030780";
+  window.LG_BUILD = "1797030950";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -5507,7 +5507,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }
   });
   // CD Team Lead plan (Dec 2026): $25/$30/$35 by points, 1% or 2%, no sit/monster/$100k bonuses
-  var TL_PLAN = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var TL_PLAN = true;
   function absKey(){ return CO_PREFIX + "abs_" + new Date(periodRange("week", statOffset)[0]).toISOString().slice(0,10); }
   function weekAbs(){ try { return localStorage.getItem(absKey()) === "1"; } catch(e){ return false; } }
   document.addEventListener("change", function(e){ if(e.target && e.target.id === "weekAbsInput"){ try { localStorage.setItem(absKey(), e.target.checked ? "1" : "0"); } catch(err){} renderStats(); } });
