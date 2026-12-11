@@ -175,7 +175,7 @@ export default {
       try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
       const S = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").slice(0, n);
       const their = S(b.message, 1200), goal = S(b.goal, 40);
-      if (!their && !goal && b.mode !== "qr_note") return J({ error: "empty" }, 400);
+      if (!their && !goal && b.mode !== "qr_note" && b.mode !== "rep_note") return J({ error: "empty" }, 400);
       const day = new Date().toISOString().slice(0, 10), CAP = 300;
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_reply_count (day TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
@@ -183,6 +183,32 @@ export default {
         if (row && row.n >= CAP) return J({ error: "limit" }, 429);
         await env.DB.prepare("INSERT INTO ai_reply_count (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day).run();
       } catch (e) {}
+      if (b.mode === "rep_note") {
+        const RSYS = [
+          "Write the lead notes Art adds for SoCal Contractor Exchange's office and the sales rep who will run the appointment. Art is the canvasser who met the homeowner at the door.",
+          "Format: 2 to 4 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\").",
+          "Cover, when the context has it: the project and the damage or concern; why they want it done (motivation); who the decision makers are and that both will be there; anything the rep should know (special pricing eligibility such as military, veteran, first responder or educator; pets; gate; best way in; timing).",
+          "Use only facts from the context. Never invent damage, measurements, prices, budgets or timelines. Skip anything not given.",
+          "Respond by calling the write_text tool once: text = the notes, alt = an even shorter 1 to 2 line version."
+        ].join("\n");
+        const rctx = [
+          "Homeowner: " + (S(b.first, 40) || "unknown"), b.spouse ? "Spouse/co-owner: " + S(b.spouse, 40) : "",
+          "Projects: " + (S(b.project, 200) || "unknown"), b.details ? "Project details: " + S(b.details, 800) : "",
+          b.notes ? "Art's notes so far: " + S(b.notes, 800) : "", b.appt ? "Appointment: " + S(b.appt, 80) : "", b.status ? "Lead status: " + S(b.status, 40) : ""
+        ].filter(Boolean).join("\n");
+        let rr;
+        try {
+          rr = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+            body: JSON.stringify({ model: env.REPLY_MODEL || "claude-haiku-5-5", max_tokens: 400, system: RSYS,
+              tools: [{ name: "write_text", description: "Return the notes.", input_schema: { type: "object", properties: { text: { type: "string" }, alt: { type: "string" } }, required: ["text"] } }],
+              tool_choice: { type: "tool", name: "write_text" }, messages: [{ role: "user", content: rctx }] }) });
+        } catch (e) { return J({ error: "upstream" }, 502); }
+        if (!rr.ok) return J({ error: "upstream", status: rr.status }, 502);
+        const ro = await rr.json().catch(() => null);
+        const rt = ro && Array.isArray(ro.content) ? ro.content.find(x => x.type === "tool_use" && x.input) : null;
+        if (!rt || !rt.input.text) return J({ error: "unreadable" }, 422);
+        return J({ text: String(rt.input.text).slice(0, 1200), alt: String(rt.input.alt || "").slice(0, 800) });
+      }
       if (b.mode === "qr_note") {
         const proj = S(b.project, 200), det = S(b.details, 600), notes = S(b.notes, 600), disc = S(b.discount, 80) || "Holiday discount", spouse = S(b.spouse, 40);
         const QSYS = [
