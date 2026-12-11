@@ -175,7 +175,7 @@ export default {
       try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
       const S = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").slice(0, n);
       const their = S(b.message, 1200), goal = S(b.goal, 40);
-      if (!their && !goal) return J({ error: "empty" }, 400);
+      if (!their && !goal && b.mode !== "qr_note") return J({ error: "empty" }, 400);
       const day = new Date().toISOString().slice(0, 10), CAP = 300;
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_reply_count (day TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
@@ -183,6 +183,30 @@ export default {
         if (row && row.n >= CAP) return J({ error: "limit" }, 429);
         await env.DB.prepare("INSERT INTO ai_reply_count (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day).run();
       } catch (e) {}
+      if (b.mode === "qr_note") {
+        const proj = S(b.project, 200), det = S(b.details, 600), notes = S(b.notes, 600), disc = S(b.discount, 80) || "Holiday discount", spouse = S(b.spouse, 40);
+        const QSYS = [
+          "Write what a homeowner types into box 6 of a home-improvement booking form: \"Tell us a little about your project!\". Write in the homeowner's own first-person voice, plain and natural, like a real person filling a form on their phone.",
+          "Use only facts from the context: the project, what they said about it, who in the household cares about it, military or veteran status if mentioned. Never invent damage, sizes, prices or timelines.",
+          "Always end with one sentence saying Art told them scanning the QR code would lock in the " + disc + ".",
+          "text = 2 to 3 sentences. alt = a shorter 1 to 2 sentence version. No emojis, no names of the company, no phone numbers.",
+          "Respond by calling the write_text tool once."
+        ].join("\n");
+        const who = S(b.writer, 20) === "spouse" ? "The person filling out the form is the spouse" + (spouse ? " (" + spouse + ")" : "") + " of the homeowner on the lead. If the details say the wife or husband raised the concern, that is the person writing, so write it as their own concern (\"I've noticed...\", \"I want...\")." : "The person filling out the form is the homeowner on the lead.";
+        const qctx = [who, "Project: " + (proj || "home project"), det ? "What they said about it: " + det : "", notes ? "Art's notes: " + notes : "", spouse ? "Spouse: " + spouse : ""].filter(Boolean).join("\n");
+        let qr;
+        try {
+          qr = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+            body: JSON.stringify({ model: env.REPLY_MODEL || "claude-haiku-5-5", max_tokens: 400, system: QSYS,
+              tools: [{ name: "write_text", description: "Return the form text.", input_schema: { type: "object", properties: { text: { type: "string" }, alt: { type: "string" } }, required: ["text"] } }],
+              tool_choice: { type: "tool", name: "write_text" }, messages: [{ role: "user", content: qctx }] }) });
+        } catch (e) { return J({ error: "upstream" }, 502); }
+        if (!qr.ok) return J({ error: "upstream", status: qr.status }, 502);
+        const qo = await qr.json().catch(() => null);
+        const qt = qo && Array.isArray(qo.content) ? qo.content.find(x => x.type === "tool_use" && x.input) : null;
+        if (!qt || !qt.input.text) return J({ error: "unreadable" }, 422);
+        return J({ text: String(qt.input.text).slice(0, 1200), alt: String(qt.input.alt || "").slice(0, 800) });
+      }
       const SYSTEM = [
         "You write the next text message that Art sends to a homeowner. Art is a door-to-door canvasser with SoCal Contractor Exchange in San Diego County. He sets free in-home inspections and estimates for exterior projects (roof, paint/stucco, fascia/trim, windows, and other home projects).",
         "How the appointment works: a specialist meets with ALL owners of the home in person, inspects, and gives a written price. There is never an inspection, photo report or quote without that sit-down. A dispatcher from the office calls to confirm from (619) 393-5297.",

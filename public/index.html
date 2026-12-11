@@ -1128,6 +1128,8 @@
   .fp-undo{display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #d9dde2;background:#fff;color:#4a5560;font-weight:700;font-size:14px}
   #tq .tq-skip{flex:1;border:1px solid #d9dde2;background:#fff;border-radius:10px;font-weight:700;font-size:15px}
   #tq .tq-empty{text-align:center;padding:40px 0;font-size:17px}
+  .qn-row{display:flex;gap:8px}.qn-row .qn-go{flex:1}
+  .qn-go,.qn-copy{display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:2px solid #1d4f8a;background:#fff;color:#1d4f8a;font-weight:800;font-size:15px}
   .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ai-chips button{flex:1 1 auto;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:800;font-size:14px}
   .ai-box textarea{margin-top:4px}
   details.fpr{border-top:1px solid var(--border);padding:2px 0}
@@ -1887,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797016053";
+  window.LG_BUILD = "1797021937";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3267,6 +3269,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       ((l.interests || []).some(function(i){ return /^Other/.test(i); }) ?
         '<div class="qr-box"><div class="lbl">Non-core project \u2014 book it on the QR form</div>' +
         '<a class="qr-link" href="' + QR_FORM_URL + '" target="_blank" rel="noopener">\ud83d\udcf2 Open QR booking form</a>' +
+        (QN_ON ? '<div class="lbl" style="margin-top:10px">\u270d\ufe0f Write their project note (box 6) \u2014 who is filling it out?</div><div class="qn-row"><button type="button" class="qn-go" data-fu="qrnote" data-w="owner">' + esc(((l.first_name || "").trim()) || "Homeowner") + '</button><button type="button" class="qn-go" data-fu="qrnote" data-w="spouse">' + esc(((l.spouse || "").trim().split(" ")[0]) || "Spouse") + ' (spouse)</button></div><div id="qnOut"></div>' : '') +
         '</div>' : '') +
       (window.SLX ? SLX.forLead(l) : '') +
       reminderHtml(l) +
@@ -4136,6 +4139,12 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var AI_SHORT = true;
   var AI_WARM = true;
   function aiFit(ta){ if(!ta || !AI_SHORT) return; ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+  var QN_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function qnBody(l){
+    var oth = (l.interests || []).filter(function(i){ return /^Other/.test(i); }).map(function(i){ return i.replace(/^Other:\s*/, ""); });
+    var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return (k === "Other" ? (oth[0] || "Other") : k) + ": " + pn[k]; }).join(" | ");
+    return { mode: "qr_note", project: oth.join(", ") || fpProj(l), details: det, notes: l.notes || "", spouse: (l.spouse || "").trim().split(" ")[0], discount: "Holiday discount" };
+  }
   function aiBody(l, msg, goal){
     var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
     var hist = (l.log || []).filter(function(e){ return /text|reply/i.test(e.text || e.t || ""); }).slice(-6).map(function(e){ return "- " + (e.text || e.t || ""); }).join("\n");
@@ -4330,6 +4339,29 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       function qdone(){ b.textContent = "\u2705 Copied \u2014 paste it in the form"; setTimeout(function(){ b.textContent = "\ud83d\udccb Copy lead info to paste in the form"; }, 2500); }
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(info).then(qdone, function(){ window.prompt("Copy this:", info); }); }
       else { window.prompt("Copy this:", info); }
+      return;
+    }
+    if(a === "qrnote"){
+      var qo = document.getElementById("qnOut"); if(qo) qo.innerHTML = '<div class="bad-help">⏳ Claude is writing…</div>';
+      fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign(qnBody(l), { writer: b.getAttribute("data-w") || "owner" })) })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(!qo) return;
+          if(!j || !j.text){ qo.innerHTML = '<div class="bad-help">⚠️ Couldn’t write it. Try again.</div>'; return; }
+          qo.innerHTML = [j.text, j.alt].filter(Boolean).map(function(t, i){
+            return '<div class="lbl" style="margin-top:10px">' + (i ? "Shorter" : "Their note") + '</div><textarea id="qnMsg' + i + '" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:15px">' + esc(t) + '</textarea>' +
+              '<button type="button" class="qn-copy" data-fu="qncopy" data-i="' + i + '">📋 Copy</button>';
+          }).join("");
+          Array.prototype.forEach.call(qo.querySelectorAll("textarea"), aiFit);
+        })
+        .catch(function(){ if(qo) qo.innerHTML = '<div class="bad-help">⚠️ No connection. Try again.</div>'; });
+      return;
+    }
+    if(a === "qncopy"){
+      var qta = document.getElementById("qnMsg" + b.getAttribute("data-i")), qtx = qta ? qta.value : "";
+      function qdone(){ b.textContent = "✅ Copied — paste it in box 6"; setTimeout(function(){ b.textContent = "📋 Copy"; }, 2500); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(qtx).then(qdone, function(){ qta.select(); document.execCommand("copy"); qdone(); }); }
+      else { qta.focus(); qta.select(); document.execCommand("copy"); qdone(); }
       return;
     }
     if(a === "aigo"){
