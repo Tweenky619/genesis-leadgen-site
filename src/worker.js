@@ -360,7 +360,11 @@ export default {
       return J(clean);
     }
     // Money Team invites: the app only opens with an invite Art made; Art can turn any invite off.
-    if (url.pathname === "/api/mmt/check" || url.pathname === "/api/mmt/admin") {
+    // The Money Making Team copy was discontinued and deleted (Dec 2026)
+    if (url.pathname === "/mmt" || url.pathname.startsWith("/mmt/") || url.pathname.startsWith("/api/mmt/") || url.pathname === "/mmt-invites.html" || url.pathname === "/manifest-mmt.webmanifest") {
+      return new Response('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discontinued</title></head><body style="font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;padding:24px;text-align:center;color:#14212B"><div><h1 style="font-size:22px">This app has been discontinued</h1><p style="color:#5b6670">It is no longer available.</p></div></body></html>', { status: 410, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+    if (false && (url.pathname === "/api/mmt/check" || url.pathname === "/api/mmt/admin")) {
       const h = cors(request.headers.get("Origin") || ""); h["Content-Type"] = "application/json"; h["Cache-Control"] = "no-store";
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
       if (request.method !== "POST") return new Response("{}", { status: 405, headers: h });
