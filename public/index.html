@@ -1886,7 +1886,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797015563";
+  window.LG_BUILD = "1797015713";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -5491,7 +5491,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     ["leads","confirmed","miss","sold"].forEach(function(key){ (L[key] || []).forEach(function(l){ var z = String(l.zip || "").trim().slice(0, 5) || "No zip"; var zk = "z:" + z; L[zk] = L[zk] || []; if(L[zk].indexOf(l) < 0) L[zk].push(l); }); });
     return c;
   }
-  var ZIP_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var ZIP_ON = true;
   function zipHtml(c){
     var L = c.lists, rows = {};
     function r(z){ return rows[z] = rows[z] || { z: z, leads: 0, conf: 0, sits: 0, sold: 0, money: 0 }; }
