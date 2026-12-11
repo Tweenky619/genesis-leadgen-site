@@ -185,8 +185,9 @@ export default {
       } catch (e) {}
       if (b.mode === "rep_note") {
         const RSYS = [
-          "Write the lead notes Art adds for SoCal Contractor Exchange's office and the sales rep who will run the appointment. Art is the canvasser who met the homeowner at the door.",
-          "Format: 2 to 4 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\").",
+          "Write the lead notes Art adds for SoCal Contractor Exchange's office and the sales rep who will run the appointment. Art is the canvasser who met the homeowner at the door. His notes are what he saw plus what the homeowner told him.",
+          "If photos are attached, add one or two lines on the damage they clearly show (for example: cracked stucco near the garage, peeling paint and bare wood on the fascia, curling shingles) and how concerning it looks: Minor (cosmetic), Moderate (worth fixing soon), or Concerning (wide cracks, rot, exposed or bare wood, missing pieces, water stains). Start that line with the level, like \"Photos (Concerning): ...\". Describe only what is clearly visible; never guess at hidden damage, causes or costs.",
+          "Format: 2 to 5 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\").",
           "Cover, when the context has it: the project and the damage or concern; why they want it done (motivation); who the decision makers are and that both will be there; anything the rep should know (special pricing eligibility such as military, veteran, first responder or educator; pets; gate; best way in; timing).",
           "Use only facts from the context. Never invent damage, measurements, prices, budgets or timelines. Skip anything not given.",
           "Respond by calling the write_text tool once: text = the notes, alt = an even shorter 1 to 2 line version."
@@ -194,14 +195,18 @@ export default {
         const rctx = [
           "Homeowner: " + (S(b.first, 40) || "unknown"), b.spouse ? "Spouse/co-owner: " + S(b.spouse, 40) : "",
           "Projects: " + (S(b.project, 200) || "unknown"), b.details ? "Project details: " + S(b.details, 800) : "",
-          b.notes ? "Art's notes so far: " + S(b.notes, 800) : "", b.appt ? "Appointment: " + S(b.appt, 80) : "", b.status ? "Lead status: " + S(b.status, 40) : ""
+          b.notes ? "Art's notes (what he saw and what the homeowner told him): " + S(b.notes, 800) : "", b.appt ? "Appointment: " + S(b.appt, 80) : "", b.status ? "Lead status: " + S(b.status, 40) : ""
         ].filter(Boolean).join("\n");
         let rr;
         try {
           rr = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
             body: JSON.stringify({ model: env.REPLY_MODEL || "claude-haiku-5-5", max_tokens: 400, system: RSYS,
               tools: [{ name: "write_text", description: "Return the notes.", input_schema: { type: "object", properties: { text: { type: "string" }, alt: { type: "string" } }, required: ["text"] } }],
-              tool_choice: { type: "tool", name: "write_text" }, messages: [{ role: "user", content: rctx }] }) });
+              tool_choice: { type: "tool", name: "write_text" }, messages: [{ role: "user", content: (function(){
+                const imgs = Array.isArray(b.images) ? b.images.slice(0, 4).map(x => String(x || "").replace(/^data:image\/\w+;base64,/, "")).filter(x => x.length > 100 && x.length < 900000) : [];
+                if (!imgs.length) return rctx;
+                return imgs.map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } })).concat([{ type: "text", text: rctx + "\nPhotos attached: " + imgs.length }]);
+              })() }] }) });
         } catch (e) { return J({ error: "upstream" }, 502); }
         if (!rr.ok) return J({ error: "upstream", status: rr.status }, 502);
         const ro = await rr.json().catch(() => null);

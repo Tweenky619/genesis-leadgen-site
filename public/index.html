@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797022604";
+  window.LG_BUILD = "1797022855";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4148,6 +4148,18 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     return { mode: "rep_note", first: (l.first_name || "").trim(), spouse: (l.spouse || "").trim(), project: (l.interests || []).map(function(i){ return i.replace(/^Other:\s*/, ""); }).join(", "),
       details: det, notes: l.notes || "", status: statusOf(l), appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "" };
   }
+  function rnImages(l){
+    return photosFor(l.id).then(function(list){
+      return Promise.all((list || []).slice(-4).map(function(p){
+        return new Promise(function(res){
+          if(!p || !p.blob){ res(""); return; }
+          var u = URL.createObjectURL(p.blob), im = new Image();
+          im.onload = function(){ try { var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.72)); } catch(e){ res(""); } };
+          im.onerror = function(){ URL.revokeObjectURL(u); res(""); }; im.src = u;
+        });
+      }));
+    }).then(function(a){ return a.filter(Boolean); }).catch(function(){ return []; });
+  }
   function qnBody(l){
     var oth = (l.interests || []).filter(function(i){ return /^Other/.test(i); }).map(function(i){ return i.replace(/^Other:\s*/, ""); });
     var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return (k === "Other" ? (oth[0] || "Other") : k) + ": " + pn[k]; }).join(" | ");
@@ -4367,7 +4379,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     }
     if(a === "repnote"){
       var ro = document.getElementById("rnOut"); if(ro) ro.innerHTML = '<div class="bad-help">⏳ Claude is writing…</div>';
-      fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rnBody(l)) })
+      rnImages(l).then(function(imgs){ var bd = rnBody(l); bd.images = imgs; if(ro && imgs.length) ro.innerHTML = '<div class="bad-help">\u23f3 Claude is looking at ' + imgs.length + ' photo' + (imgs.length === 1 ? '' : 's') + ' and writing\u2026</div>'; return fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bd) }); })
         .then(function(r){ return r.json(); })
         .then(function(j){
           if(!ro) return;
