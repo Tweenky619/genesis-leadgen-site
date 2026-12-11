@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797023102";
+  window.LG_BUILD = "1797030780";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -5506,7 +5506,36 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       renderStats();
     }
   });
+  // CD Team Lead plan (Dec 2026): $25/$30/$35 by points, 1% or 2%, no sit/monster/$100k bonuses
+  var TL_PLAN = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function absKey(){ return CO_PREFIX + "abs_" + new Date(periodRange("week", statOffset)[0]).toISOString().slice(0,10); }
+  function weekAbs(){ try { return localStorage.getItem(absKey()) === "1"; } catch(e){ return false; } }
+  document.addEventListener("change", function(e){ if(e.target && e.target.id === "weekAbsInput"){ try { localStorage.setItem(absKey(), e.target.checked ? "1" : "0"); } catch(err){} renderStats(); } });
+  function pointsHtmlTL(c){
+    var cx = c.cxl || 0, sits = c.sold + cx + c.miss, pts = c.miss + (c.sold + cx) * 2, abs = weekAbs(), tier, rate, pct;
+    if(pts >= 8){ tier = "8+ points"; rate = 35; pct = 2; } else if(pts >= 4){ tier = "4\u20137 points"; rate = 30; pct = 2; } else { tier = "0\u20133 points"; rate = 25; pct = 1; }
+    var earned = rate; if(abs && rate > 25){ rate = 25; }
+    var comm = Math.round(c.money * pct / 100);
+    var pay = "$" + rate + "/hr + " + pct + "% of sales (" + fmtMoney(comm) + ")" + (abs && earned > 25 ? " \u00b7 dropped from $" + earned + " (absence/send-home)" : "");
+    var next = pts < 4 ? (4 - pts) + " more point" + (4 - pts === 1 ? "" : "s") + " to $30/hr + 2%" : pts < 8 ? (8 - pts) + " more to $35/hr + 2%" : "";
+    var hrs = weekHours(), reg = Math.min(hrs, 40), ot = Math.max(0, hrs - 40), base = Math.round(reg * rate + ot * rate * 1.5), total = base + comm;
+    var gw = gasTotal(periodRange("week", statOffset));
+    function line(icon, label, amt, sub){ return '<div class="pay-line' + (amt ? '' : ' zero') + '"><span>' + icon + ' ' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + esc(fmtMoney(amt)) + '</b></div>'; }
+    return '<div class="st-h">Pay points \u00b7 CD Team Lead plan \u00b7 resets weekly</div><div class="st-pts tap" data-k="sold,cxl,miss" data-t="Sits">' +
+      '<div class="row"><div class="big">' + pts + ' <span>pts</span></div><div class="tier">' + esc(tier) + '</div></div>' +
+      '<div class="pay">' + esc(pay) + '</div>' +
+      '<div class="est">Est. week: <b>' + esc(fmtMoney(total)) + '</b>' + (gw ? ' <span>\u00b7 after gas ' + esc(money2(total - gw)) + '</span>' : '') + '</div>' +
+      '<div class="pay-lines">' +
+        line("\ud83e\ude99", "Base pay", base, reg + ' hrs \u00d7 $' + rate + (ot ? ' + ' + ot + ' OT hrs \u00d7 $' + (rate * 1.5).toFixed(2).replace(/\.00$/, "") : '')) +
+        line("\ud83d\udc8e", "Commission", comm, pct + "% of net \u00b7 an advance until installed and paid") +
+      '</div>' +
+      '<div class="hrs">Hours worked this week <input type="number" inputmode="decimal" step="0.5" min="0" max="80" id="weekHoursInput" value="' + hrs + '"></div>' +
+      '<label class="hrs" style="gap:10px"><span>Unexcused absence or send-home this week</span><input type="checkbox" id="weekAbsInput"' + (abs ? ' checked' : '') + ' style="width:22px;height:22px"></label>' +
+      '<div class="sub">' + sits + ' sit' + (sits === 1 ? "" : "s") + ' (' + c.miss + ' miss \u00d7 1, ' + (c.sold + cx) + ' sold \u00d7 2' + (cx ? ', incl. ' + cx + ' cancelled' : '') + ')' + (next ? ' \u00b7 ' + esc(next) : '') + '</div>' +
+      '<div class="sub">$25 floor. $30 and $35 need zero unexcused absences and no send-homes. Rehash sales pay 0.5%. Recruiting bonus: $250 per sale on a recruit\u2019s first 10.</div></div>';
+  }
   function pointsHtml(c){
+    if(TL_PLAN) return pointsHtmlTL(c);
     var cx = c.cxl || 0, sits = c.sold + cx + c.miss, pts = c.miss + (c.sold + cx) * 2, tier, pay, rate = 0, comm = 0;
     var sitBonus = 50 * Math.max(0, sits - 3), monster = 0;
     if(pts >= 10){ tier = "10+ points"; rate = 35; comm = Math.round(c.money * 0.02); monster = 500; pay = "$35/hr + 2% + $500 Monster bonus"; }
