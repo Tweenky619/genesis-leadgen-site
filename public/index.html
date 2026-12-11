@@ -285,6 +285,17 @@
   html.hdr2:not(.wl-app) header.topbar .header-actions{flex:1 1 100%;display:flex;justify-content:space-between;gap:6px;margin:0}
   html.hdr2:not(.wl-app) header.topbar .header-actions .icon-btn{flex:1 1 0;width:auto;max-width:48px;height:40px;font-size:20px}
   html.hdr2:not(.wl-app) #hdrLogo{width:230px}
+  html.hdr3:not(.wl-app) header.topbar .header-actions{display:none!important}
+  html.hdr3.hm-open:not(.wl-app) header.topbar .header-actions{display:flex!important;flex-direction:column;position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:10px 18px calc(24px + env(safe-area-inset-bottom));z-index:60;gap:0;margin:0}
+  html.hdr3.hm-open:not(.wl-app) header.topbar .header-actions::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d9dde2;margin:0 auto 8px}
+  html.hdr3.hm-open:not(.wl-app) header.topbar .header-actions .icon-btn{display:flex;width:100%!important;max-width:none!important;height:auto!important;min-height:54px;flex:0 0 auto!important;justify-content:flex-start;align-items:center;background:transparent!important;border-radius:0;border-bottom:1px solid #eef0f3;padding:0 4px!important;font-size:0!important;color:transparent}
+  html.hdr3.hm-open:not(.wl-app) header.topbar .header-actions .icon-btn::after{content:attr(title);font-size:17px;font-weight:700;color:#14212B;text-align:left}
+  html.hdr3.hm-open:not(.wl-app) header.topbar .header-actions .icon-btn[hidden]{display:none!important}
+  #hmShade{display:none}
+  html.hdr3.hm-open #hmShade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
+  #hmBtn{display:none}
+  html.hdr3:not(.wl-app) #hmBtn{display:flex;position:absolute;top:calc(16px + var(--safe-top));right:16px;width:46px;height:46px;border-radius:12px;border:0;background:#eef1f5;color:#14212B;font-size:24px;align-items:center;justify-content:center;z-index:2}
+  html.hdr3.hm-open #hmBtn{background:#14212B;color:#fff}
   html.hdr2:not(.wl-app) #hdrPhone{display:block;margin:4px 0 0 2px}
   #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
@@ -1870,7 +1881,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797011464";
+  window.LG_BUILD = "1797015135";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2779,6 +2790,18 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var lg = document.getElementById("hdrLogo"); if(!lg || !HC_ON) return;
     var H2 = true;
     if(H2) document.documentElement.classList.add("hdr2");
+    var H3 = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+    if(H3 && !document.documentElement.classList.contains("wl-app")){
+      document.documentElement.classList.add("hdr3");
+      var tb = document.querySelector("header.topbar"), mb = document.createElement("button");
+      mb.type = "button"; mb.id = "hmBtn"; mb.setAttribute("aria-label", "Menu"); mb.textContent = "☰"; tb.appendChild(mb);
+      var sh = document.createElement("div"); sh.id = "hmShade"; document.body.appendChild(sh);
+      var acts = { tqBtn: "Text queue", statsBtn: "Stats", practiceBtn: "Practice", teleBtn: "Calls", slicksBtn: "Slicks", leadMapBtn: "Map", arenaBtn: "Arena", backupBtn: "Backup / Import", newBtnTop: "New lead" };
+      Object.keys(acts).forEach(function(id){ var b = document.getElementById(id); if(b) b.title = acts[id]; });
+      mb.addEventListener("click", function(ev){ ev.stopPropagation(); var o = document.documentElement.classList.toggle("hm-open"); mb.textContent = o ? "✕" : "☰"; });
+      document.querySelector(".header-actions").addEventListener("click", function(e){ if(e.target.closest(".icon-btn")) setTimeout(function(){ document.documentElement.classList.remove("hm-open"); mb.textContent = "☰"; }, 0); });
+      document.addEventListener("click", function(e){ if(document.documentElement.classList.contains("hm-open") && !e.target.closest("header.topbar")){ document.documentElement.classList.remove("hm-open"); mb.textContent = "☰"; } });
+    }
     try { var hv = localStorage.hdr_counts_hidden; if(hv === "1" || (H2 && hv !== "0")) document.documentElement.classList.add("hc-hide"); } catch(e){}
     lg.style.cursor = "pointer"; lg.title = "Show or hide your counts";
     lg.addEventListener("click", function(ev){ ev.stopPropagation(); var on = document.documentElement.classList.toggle("hc-hide"); try { localStorage.hdr_counts_hidden = on ? "1" : "0"; } catch(e){} });
