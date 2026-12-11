@@ -280,6 +280,12 @@
   html:not(.wl-app) #hdrLogo{width:240px;max-width:100%;height:auto}
   #hdrPhone{display:inline-block;white-space:nowrap;margin:2px 0 2px 2px;font-size:19px;font-weight:700;color:#c0603a;text-decoration:none;letter-spacing:.2px}#hdrPhone[hidden]{display:none}
   html.hc-hide #headerSubtitle,html.hc-hide #weekGoal,html.hc-hide #dayGoal{display:none!important}
+  html.hdr2:not(.wl-app) header.topbar{flex-wrap:wrap;align-items:flex-start;row-gap:10px}
+  html.hdr2:not(.wl-app) header.topbar > div:first-child{flex:1 1 100%!important;margin-right:0!important}
+  html.hdr2:not(.wl-app) header.topbar .header-actions{flex:1 1 100%;display:flex;justify-content:space-between;gap:6px;margin:0}
+  html.hdr2:not(.wl-app) header.topbar .header-actions .icon-btn{flex:1 1 0;width:auto;max-width:48px;height:40px;font-size:20px}
+  html.hdr2:not(.wl-app) #hdrLogo{width:230px}
+  html.hdr2:not(.wl-app) #hdrPhone{display:block;margin:4px 0 0 2px}
   #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
   #dayGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#dayGoal .wg-bar i{display:block;height:100%;background:#2e7d4f;border-radius:3px}
@@ -1864,7 +1870,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797011149";
+  window.LG_BUILD = "1797011356";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2771,7 +2777,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var HC_ON = true;
   (function(){
     var lg = document.getElementById("hdrLogo"); if(!lg || !HC_ON) return;
-    try { if(localStorage.hdr_counts_hidden === "1") document.documentElement.classList.add("hc-hide"); } catch(e){}
+    var H2 = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+    if(H2) document.documentElement.classList.add("hdr2");
+    try { var hv = localStorage.hdr_counts_hidden; if(hv === "1" || (H2 && hv !== "0")) document.documentElement.classList.add("hc-hide"); } catch(e){}
     lg.style.cursor = "pointer"; lg.title = "Show or hide your counts";
     lg.addEventListener("click", function(ev){ ev.stopPropagation(); var on = document.documentElement.classList.toggle("hc-hide"); try { localStorage.hdr_counts_hidden = on ? "1" : "0"; } catch(e){} });
   })();
