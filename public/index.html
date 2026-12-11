@@ -1881,7 +1881,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797015135";
+  window.LG_BUILD = "1797015240";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -2790,7 +2790,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var lg = document.getElementById("hdrLogo"); if(!lg || !HC_ON) return;
     var H2 = true;
     if(H2) document.documentElement.classList.add("hdr2");
-    var H3 = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+    var H3 = true;
     if(H3 && !document.documentElement.classList.contains("wl-app")){
       document.documentElement.classList.add("hdr3");
       var tb = document.querySelector("header.topbar"), mb = document.createElement("button");
