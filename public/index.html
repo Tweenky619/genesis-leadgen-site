@@ -297,6 +297,11 @@
   html.hdr3:not(.wl-app) #hmBtn{display:flex;position:absolute;top:calc(16px + var(--safe-top));right:16px;width:46px;height:46px;border-radius:12px;border:0;background:#eef1f5;color:#14212B;font-size:24px;align-items:center;justify-content:center;z-index:2}
   html.hdr3.hm-open #hmBtn{background:#14212B;color:#fff}
   html.hdr2:not(.wl-app) #hdrPhone{display:block;margin:4px 0 0 2px}
+  .zp-best{background:#e8f3ec;color:#0b4d2a;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 8px}
+  .zp{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .zp-r{display:grid;grid-template-columns:1.2fr .9fr .9fr .8fr .8fr 1.3fr;padding:10px 12px;border-top:1px solid #eef0f3;font-size:14px;text-align:right}
+  .zp-r span:first-child{text-align:left}.zp-hd{border-top:0;font-size:11px;font-weight:800;color:#6b7480;text-transform:uppercase;letter-spacing:.4px;background:#f7f8f9}
+  .zp-top{background:#f4fbf6}.zp-note{font-size:12px;color:#6b7480;margin:6px 2px 14px}
   #dayGoal{margin-top:6px;display:flex;flex-direction:column;gap:3px;max-width:240px}
   #dayGoal .wg-t{font-size:12.5px;color:#4a5560;white-space:nowrap}#dayGoal .wg-t b{color:#14212B}
   #dayGoal .wg-bar{height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}#dayGoal .wg-bar i{display:block;height:100%;background:#2e7d4f;border-radius:3px}
@@ -1881,7 +1886,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797015240";
+  window.LG_BUILD = "1797015563";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -5482,7 +5487,30 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       // Cancelled sales still earn pay points (not commission)
       if(statusOf(l) === "Cancelled" && inR(saleDate(l, ev))){ c.cxl = (c.cxl || 0) + 1; c.cxlMoney = (c.cxlMoney || 0) + (Number(l.cancelled_amount || l.sale_amount) || 0); add("cxl", l); }
     });
+    // Per-zip lists, so a zip row in Stats can open its leads
+    ["leads","confirmed","miss","sold"].forEach(function(key){ (L[key] || []).forEach(function(l){ var z = String(l.zip || "").trim().slice(0, 5) || "No zip"; var zk = "z:" + z; L[zk] = L[zk] || []; if(L[zk].indexOf(l) < 0) L[zk].push(l); }); });
     return c;
+  }
+  var ZIP_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function zipHtml(c){
+    var L = c.lists, rows = {};
+    function r(z){ return rows[z] = rows[z] || { z: z, leads: 0, conf: 0, sits: 0, sold: 0, money: 0 }; }
+    function zz(l){ return String(l.zip || "").trim().slice(0, 5) || "No zip"; }
+    (L.leads || []).forEach(function(l){ r(zz(l)).leads++; });
+    (L.confirmed || []).forEach(function(l){ r(zz(l)).conf++; });
+    var sat = {}; (L.miss || []).concat(L.sold || []).forEach(function(l){ var z = zz(l); if(!sat[z + l.id]){ sat[z + l.id] = 1; r(z).sits++; } });
+    (L.sold || []).forEach(function(l){ var x = r(zz(l)); x.sold++; x.money += Number(l.sale_amount) || 0; });
+    var list = Object.keys(rows).map(function(k){ return rows[k]; }).filter(function(x){ return x.z !== "No zip" || x.leads + x.conf + x.sits; });
+    if(!list.length) return "";
+    list.sort(function(a, b){ return (b.money - a.money) || (b.sold - a.sold) || (b.sits - a.sits) || (b.conf - a.conf) || (b.leads - a.leads); });
+    var top = list[0], more = list.length > 10;
+    return '<div class="st-h">Where you shine · by zip</div>' +
+      '<div class="zp-best">Best zip: <b>' + esc(top.z) + '</b> · ' + (top.money ? esc(fmtMoney(top.money)) + ' sold' : top.sold ? top.sold + ' sold' : top.sits ? top.sits + ' sits' : top.conf ? top.conf + ' confirmed' : top.leads + ' leads') + '</div>' +
+      '<div class="zp"><div class="zp-r zp-hd"><span>Zip</span><span>Leads</span><span>Conf.</span><span>Sits</span><span>Sold</span><span>$</span></div>' +
+      list.slice(0, 10).map(function(x, i){
+        return '<div class="zp-r tap' + (i === 0 ? ' zp-top' : '') + '" data-k="z:' + esc(x.z) + '" data-t="Zip ' + esc(x.z) + '"><span><b>' + esc(x.z) + '</b></span><span>' + x.leads + '</span><span>' + x.conf + '</span><span>' + x.sits + '</span><span>' + x.sold + '</span><span>' + (x.money ? esc(fmtMoney(x.money)).replace(/\.00$/, "") : "—") + '</span></div>';
+      }).join("") + '</div>' +
+      '<div class="zp-note">Ranked by dollars sold, then sales, sits, confirmed, leads. Tap a zip to see its leads.' + (more ? ' Top 10 of ' + list.length + '.' : '') + '</div>';
   }
   function pct(a, b){ return b ? Math.round(a * 100 / b) + "%" : "\u2014"; }
   function card(n, label, cls, key){ if(n === 0){ cls = ""; } return '<div class="st-card' + (cls ? " " + cls : "") + (key && n ? " tap" : "") + '"' + (key ? ' data-k="' + key + '" data-t="' + esc(label.replace(/<[^>]*>/g, "")) + '"' : '') + '><div class="n">' + n + '</div><div class="l">' + label + '</div></div>'; }
@@ -5547,6 +5575,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       document.getElementById("statDrillBack").addEventListener("click", function(){ statDrill = null; renderStats(); window.scrollTo(0, 0); });
       return;
     }
+    if(ZIP_ON && !window.LG_MMT) html += zipHtml(c);
     body.innerHTML = html;
     var shb = document.getElementById("lgShareStats"); if(shb) shb.onclick = function(){ var txt = lgStatsText(c); if(navigator.share){ navigator.share({ text: txt }).catch(function(){}); } else { location.href = "sms:?&body=" + encodeURIComponent(txt); } };
   }
