@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797221417";
+  window.LG_BUILD = "1797221575";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4064,7 +4064,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       [7, "📅 Last call", "1 week — last try"] ] };
   }
   // Previous customer (install lead set during their current job) who pitch-missed: relationship plan
-  var PC_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var PC_ON = true;
   var PC_PLAN = { name: "Previous-customer plan", steps: [
     [1, "💬 Thank-you text", "Day 1 — thank them, ask how the current work is going"],
     [5, "🏠 Install done check-in", "When their install is done — make sure they're happy, then bring up the next project"],
