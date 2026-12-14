@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797031780";
+  window.LG_BUILD = "1797221417";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4063,7 +4063,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       [3, "📞 Call + 💬 Text", "Day 3"],
       [7, "📅 Last call", "1 week — last try"] ] };
   }
-  function fpPlan(l){ return window.LG_MMT ? null : FU_PLANS[statusOf(l)] || null; }
+  // Previous customer (install lead set during their current job) who pitch-missed: relationship plan
+  var PC_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var PC_PLAN = { name: "Previous-customer plan", steps: [
+    [1, "💬 Thank-you text", "Day 1 — thank them, ask how the current work is going"],
+    [5, "🏠 Install done check-in", "When their install is done — make sure they're happy, then bring up the next project"],
+    [7, "💬 Check-in", "Day 7 — any questions on the new estimate? Offer the specialist again when everyone's home"],
+    [30, "🤝 Last check-in + referrals", "Day 30 — last try, ask for neighbor referrals either way"] ] };
+  function isPC(l){ return PC_ON && !!l.prev_customer && statusOf(l) === "Pitch & Miss"; }
+  function fpPlan(l){ return window.LG_MMT ? null : isPC(l) ? PC_PLAN : FU_PLANS[statusOf(l)] || null; }
   function fpStart(l){ return (l.fp_st === statusOf(l) && l.fp_date) ? l.fp_date : todayISO(); }
   function fpStage(l){ return l.fp_st === statusOf(l) ? (l.fp_stage || 0) : 0; }
   function fpDue(l, i){ var P = fpPlan(l), p = fpStart(l).split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + P.steps[i][0]); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); var iso = d.toISOString().slice(0,10); return iso < todayISO() ? todayISO() : iso; }
@@ -4090,6 +4098,15 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     if(st === "Call to Cancel") return hi + "Got your message about the " + pj + " estimate — no problem at all. Just so you know, the inspection is free and the price is good for whenever you’re ready. Would a different day work better, 10 or 2?";
     if(st === "No Mr./Mrs.") return hi + "Thank you for having us out! Since the " + pj + " project is a decision you make together, let’s find a time you’re both home. Does 5 or 6 PM work better this week?";
     if(st === "Pitch & Miss") return hi + "Thank you for having us out for your " + pj + " estimate. I’d like to have a manager take another look and see if we can get you a better price in writing. Does 10 or 2 work better for you?";
+    if(isPC(l)){
+      var nm = f || "there", fam = (l.spouse || "").trim().split(" ")[0], i = fpStage(l);
+      return [
+        "Hi " + nm + ", it's " + meFirst() + ". Thank you for having us out again, it's always good to see you" + (fam ? " and " + fam : "") + ". How's everything looking with the work so far?",
+        "Hi " + nm + ", how does the finished work look? Whenever you're ready to talk about the next project, just text me. Your estimate stays on file.",
+        "Hi " + nm + ", just checking in. Any questions on the estimate for the next project? Happy to have the specialist swing by again when everyone's home.",
+        "Hi " + nm + ", hope you're all enjoying the finished work! If you know any neighbors thinking about a project, I'd love to help them too."
+      ][Math.min(i, 3)];
+    }
     if(napSt(st)) return hi + "Just tried calling about your free " + pj + " inspection. Does 10 or 2 work better for you this week?";
     if(st === "Blow Out") return hi + "Just checking in on your free " + pj + " estimate. I can still get you on the schedule — does 10 or 2 work better for you this week?";
     return "";
@@ -4169,7 +4186,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
     var f = (l.first_name || (l.homeowner_name || "").split(" ")[0] || "").trim();
     var hist = (l.log || []).filter(function(e){ return /text|reply/i.test(e.text || e.t || ""); }).slice(-6).map(function(e){ return "- " + (e.text || e.t || ""); }).join("\n");
     var d = new Date();
-    return { first: f, spouse: (l.spouse || "").trim().split(" ")[0], project: fpProj(l), status: statusOf(l),
+    return { first: f, spouse: (l.spouse || "").trim().split(" ")[0], project: fpProj(l), status: statusOf(l) + (isPC(l) ? " (previous customer: install lead Art set while we were doing their current job; warm, thank-you and check-in tone, ask how the current work turned out)" : ""),
       appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "",
       history: hist, message: msg, goal: goal, short: AI_SHORT, warm: AI_WARM,
       today: d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) };
@@ -4257,6 +4274,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       : '<button type="button" class="bo-next" data-fu="fpnext">✅ Done — ' + esc(P.steps[cur][1].replace(/^\S+\s/, "")) + ', move to next step</button>' +
         (NAP_ON && l.phone && fpText(l) ? '<a class="fp-na" data-fu="fpna" href="' + esc("sms:" + usDial(l.phone) + "?&body=" + encodeURIComponent(fpText(l))) + '">📵 No answer — next step + send text</a>' : '');
     if(UNDO_ON && cur > 0) tail += '<button type="button" class="fp-undo" data-fu="fpback">\u21a9\ufe0f Undo last step (back to step ' + cur + ')</button>';
+    if(PC_ON && statusOf(l) === "Pitch & Miss") tail += '<button type="button" class="fp-undo" data-fu="pctoggle">' + (l.prev_customer ? '\u2b50 Previous customer \u2014 tap to use the regular rehash plan' : '\u2b50 Previous customer? Tap to use the previous-customer plan') + '</button>';
     return '<div class="bo-plan"><div class="lbl">' + P.name + ' — ' + cur + ' of ' + n + ' done</div>' + rows + fpScriptHtml(l) + fprHtml(l) + tail +
       '<button type="button" class="bad-dead" data-fu="booked" style="background:#1d6b3a;color:#fff;margin-top:8px;">📅 Got them — book a new visit</button></div>';
   }
@@ -4428,6 +4446,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       else { ata.focus(); ata.select(); document.execCommand("copy"); adone(); }
       return;
     }
+    if(a === "pctoggle"){ l.prev_customer = !l.prev_customer; fpReset(l); addLog(l, l.prev_customer ? "Marked previous customer \u2014 previous-customer plan" : "Back to the regular rehash plan"); l.updated_at = Date.now(); save(); refreshDetail(); return; }
     if(a === "fpna"){ addLog(l, "No answer \u2014 text sent"); fpAdvance(l); save(); setTimeout(refreshDetail, 400); return; }
     if(a === "fprcopy"){
       var ri = b.getAttribute("data-i"), rta = document.getElementById("fprMsg" + ri), rtx = rta ? rta.value : "";
