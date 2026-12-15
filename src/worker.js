@@ -196,7 +196,8 @@ export default {
           ]),
           ...(b.winv2 ? ["Windows are different: the company installs high-performance double-pane Anlin windows, so for window photos do NOT look for broken glass. Instead note what makes them good candidates for an upgrade, only if clearly visible: single-pane glass, old aluminum or metal frames, oxidized, faded or chalky frames, fogging or condensation between panes (failed seals), worn or missing weatherstripping and gaps, bent or missing screens, old sliders, large sun-facing glass that heats the home. "] : []),
           ...(b.winv2 && !b.human4 ? [" Write that line as \"Windows (good fit for an Anlin upgrade): ...\" instead of a damage level."] : []),
-          ...(b.winv2 && b.human4 ? ["For windows, never use a label or a colon like \"Windows (good fit for Anlin):\". Just say it in the sentence, e.g. \"9 window units, old single pane aluminum, perfect for Anlin\". Say Anlin once."] : []),
+          ...(b.winv2 && b.hp ? ["IMPORTANT: Do not write the word Anlin anywhere in the note. Call the upgrade High Performance instead, e.g. \"9 window units, old single pane aluminum, perfect for High Performance\". Say it once."] : []),
+          ...(b.winv2 && b.human4 && !b.hp ? ["For windows, never use a label or a colon like \"Windows (good fit for Anlin):\". Just say it in the sentence, e.g. \"9 window units, old single pane aluminum, perfect for Anlin\". Say Anlin once."] : []),
           ...(b.winv2 ? ["Mention one homeowner benefit when it fits (cooler home, lower energy bills, less outside noise)."] : []),
           ...(b.human ? [
             "VOICE: Write like a real canvasser jotting notes on his phone right after leaving the door. Casual shorthand, like texting a coworker. Short fragments are fine. Use everyday words and the homeowner's own words when given. Abbreviations like HO, appt, w/, bc, approx are fine.",
