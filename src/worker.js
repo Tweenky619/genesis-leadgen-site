@@ -201,6 +201,7 @@ export default {
               "Say each fact once. Do not repeat the same detail (like single pane) twice.",
               "Use the person's address only if there is a conflict to flag; the rep already has it.",
               "OPENING: Start with who Art spoke to and why, using the first homeowner name, e.g. \"Spoke to Julie about her windows, they're old and the house gets hot.\" or \"Spoke to Mike, wants the cracked driveway redone before the holidays.\" Do not mention the spouse or co-owner at all (the rep already has them), unless the spouse said something that matters for the project.",
+              "Only talk about the person Art spoke to. Do not mention any other person (spouse, kids, family, neighbors, tenants) unless Art's notes or additional notes mention them.",
               "Do NOT write that the homeowners or decision makers will be home or present, and do not repeat the appointment date or time; the rep already has it."
             ] : [])
           ] : ["Format: 2 to 5 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\")."]),
@@ -211,7 +212,7 @@ export default {
         const rctx = [
           "Homeowner: " + (S(b.first, 40) || "unknown"), b.spouse ? "Spouse/co-owner: " + S(b.spouse, 40) : "",
           "Projects: " + (S(b.project, 200) || "unknown"), b.details ? "Project details: " + S(b.details, 800) : "",
-          b.notes ? "Art's notes (what he saw and what the homeowner told him): " + S(b.notes, 800) : "", b.appt ? "Appointment: " + S(b.appt, 80) : "", b.status ? "Lead status: " + S(b.status, 40) : ""
+          b.notes ? "Art's notes (what he saw and what the homeowner told him): " + S(b.notes, 800) : "", b.extra ? "Art's additional notes: " + S(b.extra, 800) : "", b.appt ? "Appointment: " + S(b.appt, 80) : "", b.status ? "Lead status: " + S(b.status, 40) : ""
         ].filter(Boolean).join("\n");
         let rr;
         try {

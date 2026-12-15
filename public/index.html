@@ -1407,6 +1407,7 @@
   html.socal-main .pg-say{margin-top:8px;background:#fff8f5;border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;}
   html.wl-app:not(.wl-mine) #teleBtn,html.wl-app:not(.wl-mine) #slicksBtn{display:none!important;}
   html.socal-main #hdrTag, html.socal-main .co-pick, html.socal-main #coBanner, html.socal-main #arenaBtn, html.socal-main #arenaBell{display:none!important;}
+.rn-extra{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;font-size:16px;resize:vertical;background:#fff}
 </style>
 <style id="darkTheme">
   html.dark{--bg:#121316;--card:#1b1c20;--border:#30323a;--text:#ececef;--text-muted:#a3a6ae;--brand-light:#26282e;--danger:#ff6b5e;color-scheme:dark;}
@@ -1889,7 +1890,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797300305";
+  window.LG_BUILD = "1797300486";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3272,7 +3273,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         (QN_ON ? '<div class="lbl" style="margin-top:10px">\u270d\ufe0f Write their project note (box 6) \u2014 who is filling it out?</div><div class="qn-row"><button type="button" class="qn-go" data-fu="qrnote" data-w="owner">' + esc(((l.first_name || "").trim()) || "Homeowner") + '</button><button type="button" class="qn-go" data-fu="qrnote" data-w="spouse">' + esc(((l.spouse || "").trim().split(" ")[0]) || "Spouse") + ' (spouse)</button></div><div id="qnOut"></div>' : '') +
         '</div>' : '') +
       (RN_ON && !window.LG_MMT && (l.interests || []).some(function(i){ return !/^Other/.test(i); }) ?
-        '<div class="qr-box rn-box"><div class="lbl">Lead notes for the rep</div><button type="button" class="qn-go" data-fu="repnote">\u270d\ufe0f Write lead notes</button><div id="rnOut"></div></div>' : '') +
+        '<div class="qr-box rn-box"><div class="lbl">Lead notes for the rep</div>' + (HN2_ON ? '<textarea id="rnExtra" class="rn-extra" rows="3" placeholder="Additional notes \u2014 what they told you, anything the rep should know">' + esc(l.rn_extra || "") + '</textarea>' : '') + '<button type="button" class="qn-go" data-fu="repnote">\u270d\ufe0f Write lead notes</button><div id="rnOut"></div></div>' : '') +
       (window.SLX ? SLX.forLead(l) : '') +
       reminderHtml(l) +
       buildQuickActions(l) +
@@ -4165,8 +4166,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var HN2_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
   function rnBody(l){
     var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return k + ": " + pn[k]; }).join(" | ");
-    return { mode: "rep_note", winv2: WIN2_ON, human: HN_ON, human2: HN2_ON, first: (l.first_name || "").trim(), spouse: (l.spouse || "").trim(), project: (l.interests || []).map(function(i){ return i.replace(/^Other:\s*/, ""); }).join(", "),
-      details: det, notes: l.notes || "", status: statusOf(l), appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "" };
+    return { mode: "rep_note", winv2: WIN2_ON, human: HN_ON, human2: HN2_ON, first: (l.first_name || "").trim(), spouse: HN2_ON ? "" : (l.spouse || "").trim(), project: (l.interests || []).map(function(i){ return i.replace(/^Other:\s*/, ""); }).join(", "),
+      details: det, notes: l.notes || "", extra: HN2_ON ? (l.rn_extra || "") : "", status: statusOf(l), appt: l.appt_date ? (l.appt_date + (l.appt_time ? " " + l.appt_time : "")) : "" };
   }
   function rnImages(l){
     return photosFor(l.id).then(function(list){
@@ -4418,6 +4419,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       return;
     }
     if(a === "repnote"){
+      var rxe = document.getElementById("rnExtra"); if(rxe && HN2_ON){ var rxv = rxe.value.trim(); if(rxv !== (l.rn_extra || "")){ l.rn_extra = rxv; l.updated_at = Date.now(); save(); } }
       var ro = document.getElementById("rnOut"); if(ro) ro.innerHTML = '<div class="bad-help">⏳ Claude is writing…</div>';
       rnImages(l).then(function(imgs){ var bd = rnBody(l); bd.images = imgs; if(ro && imgs.length) ro.innerHTML = '<div class="bad-help">\u23f3 Claude is looking at ' + imgs.length + ' photo' + (imgs.length === 1 ? '' : 's') + ' and writing\u2026</div>'; return fetch("/api/ai-reply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bd) }); })
         .then(function(r){ return r.json(); })
