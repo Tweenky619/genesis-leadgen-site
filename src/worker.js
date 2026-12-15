@@ -193,7 +193,14 @@ export default {
             "Do NOT sound like a report or AI: no labels like \"Motivation:\", \"Decision makers:\", \"Photos (Concerning):\" or \"Windows (good fit for an Anlin upgrade):\". No words like \"notably\", \"additionally\", \"expressed interest\", \"indicated\", \"ensure\", \"significant\". No perfect grammar needed.",
             "Work the photo observations in naturally, e.g. \"cracks by the garage are pretty wide, def worth fixing soon\", \"windows are old single pane aluminum, good fit for Anlin, said the house gets hot\". Still keep the seriousness clear in plain words (minor / should fix soon / bad).",
             "Example of the tone: \"Maria, wife Rosa. Stucco cracking on the front by the garage, been getting worse past year. Want it fixed before selling in a couple years. Both home for the appt. Husband is a vet. Small dog, side gate.\"",
-            "Format: 2 to 5 short lines, plain text, no emojis."
+            "Format: 2 to 5 short lines, plain text, no emojis.",
+            ...(b.human2 ? [
+              "STRICT: Never write the phrase \"good fit for an Anlin upgrade\" or any label ending in a colon. Say it plainly in the sentence, e.g. \"old single pane aluminum, perfect for Anlin\".",
+              "Never mention what is missing or not given (no \"no pets or gate info\", \"no special pricing flags\", \"photos don't show cracks\"). Only write what is there.",
+              "Never refer to Art, \"Art's note\", \"the sheet\", \"street view\", \"photos show\" or the source of a fact. Art is the one writing, so just state it. If two details conflict (like two house numbers), write it short: \"double check house # 3984 vs 3985\".",
+              "Say each fact once. Do not repeat the same detail (like single pane) twice.",
+              "Use the person's address only if there is a conflict to flag; the rep already has it."
+            ] : [])
           ] : ["Format: 2 to 5 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\")."]),
           "Cover, when the context has it: the project and the damage or concern; why they want it done (motivation); who the decision makers are and that both will be there; anything the rep should know (special pricing eligibility such as military, veteran, first responder or educator; pets; gate; best way in; timing).",
           "Use only facts from the context. Never invent damage, measurements, prices, budgets or timelines. Skip anything not given.",
