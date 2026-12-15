@@ -192,7 +192,7 @@ export default {
             "VOICE: Write like a real canvasser jotting notes on his phone right after leaving the door. Casual shorthand, like texting a coworker. Short fragments are fine. Use everyday words and the homeowner's own words when given. Abbreviations like HO, appt, w/, bc, approx are fine.",
             "Do NOT sound like a report or AI: no labels like \"Motivation:\", \"Decision makers:\", \"Photos (Concerning):\" or \"Windows (good fit for an Anlin upgrade):\". No words like \"notably\", \"additionally\", \"expressed interest\", \"indicated\", \"ensure\", \"significant\". No perfect grammar needed.",
             "Work the photo observations in naturally, e.g. \"cracks by the garage are pretty wide, def worth fixing soon\", \"windows are old single pane aluminum, good fit for Anlin, said the house gets hot\". Still keep the seriousness clear in plain words (minor / should fix soon / bad).",
-            "Example of the tone: \"Spoke to Maria, wife is Rosa. Stucco cracking on the front by the garage, been getting worse past year. Want it fixed before selling in a couple years. Husband is a vet. Small dog, side gate.\"",
+            "Example of the tone: \"Spoke to Maria. Stucco cracking on the front by the garage, been getting worse past year. Want it fixed before selling in a couple years. Husband is a vet. Small dog, side gate.\"",
             "Format: 2 to 5 short lines, plain text, no emojis.",
             ...(b.human2 ? [
               "STRICT: Never write the phrase \"good fit for an Anlin upgrade\" or any label ending in a colon. Say it plainly in the sentence, e.g. \"old single pane aluminum, perfect for Anlin\".",
@@ -200,7 +200,7 @@ export default {
               "Never refer to Art, \"Art's note\", \"the sheet\", \"street view\", \"photos show\" or the source of a fact. Art is the one writing, so just state it. If two details conflict (like two house numbers), write it short: \"double check house # 3984 vs 3985\".",
               "Say each fact once. Do not repeat the same detail (like single pane) twice.",
               "Use the person's address only if there is a conflict to flag; the rep already has it.",
-              "OPENING: Start with who Art spoke to and why, using the first homeowner name, e.g. \"Spoke to Julie about her windows, they're old and the house gets hot.\" or \"Spoke to Mike, wants the cracked driveway redone before the holidays.\" Mention the spouse only by name if given (\"husband Thomas\").",
+              "OPENING: Start with who Art spoke to and why, using the first homeowner name, e.g. \"Spoke to Julie about her windows, they're old and the house gets hot.\" or \"Spoke to Mike, wants the cracked driveway redone before the holidays.\" Do not mention the spouse or co-owner at all (the rep already has them), unless the spouse said something that matters for the project.",
               "Do NOT write that the homeowners or decision makers will be home or present, and do not repeat the appointment date or time; the rep already has it."
             ] : [])
           ] : ["Format: 2 to 5 short lines, plain text, no emojis, no headers. Third person (\"Homeowner noticed...\", \"Wife wants...\")."]),
