@@ -1407,6 +1407,9 @@
   html.socal-main .pg-say{margin-top:8px;background:#fff8f5;border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;}
   html.wl-app:not(.wl-mine) #teleBtn,html.wl-app:not(.wl-mine) #slicksBtn{display:none!important;}
   html.socal-main #hdrTag, html.socal-main .co-pick, html.socal-main #coBanner, html.socal-main #arenaBtn, html.socal-main #arenaBell{display:none!important;}
+.nc-copy{position:absolute;top:8px;right:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);color:var(--text-muted);cursor:pointer;padding:0}
+.nc-copy.ok{color:#1a7f37;border-color:#1a7f37}
+.nc-copy.ok::after,.nc-copy.fail::after{content:attr(data-msg);position:absolute;right:42px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;background:#1b1c20;color:#fff;padding:4px 8px;border-radius:6px}
 .rn-extra{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;font-size:16px;resize:vertical;background:#fff}
 </style>
 <style id="darkTheme">
@@ -1890,7 +1893,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797364510";
+  window.LG_BUILD = "1797368093";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3309,7 +3312,8 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         item("Scheduled", apptBits + ((l.appt_date || l.appt_day) && !l.appt_time ? " \u2014 time not set (tap Edit to add)" : ""), true)) +
       (l.project_notes && Object.keys(l.project_notes).length ? '<div class="form-section-title">Project details</div><div class="detail-grid">' +
         Object.keys(l.project_notes).map(function(k){ return item(k === "Other" ? ((l.interests || []).filter(function(i){ return /^Other:/.test(i); })[0] || "Other") : k, l.project_notes[k], true); }).join("") + '</div>' : '') +
-      (l.notes ? '<div class="detail-note">' +
+      (l.notes ? '<div class="detail-note"' + (NC_ON ? ' style="position:relative"' : '') + '>' +
+        (NC_ON ? '<button type="button" class="nc-copy" data-fu="notecopy" aria-label="Copy notes" title="Copy notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>' : '') +
         '<div class="label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-muted);margin-bottom:4px;">Notes</div>' +
         '<div class="value">' + esc(l.notes) + '</div>' +
       '</div>' : '') +
@@ -4165,6 +4169,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var HN_ON = true;
   var HN2_ON = true;
   var HN3_ON = true;
+  var NC_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
   function rnBody(l){
     var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return k + ": " + pn[k]; }).join(" | ");
     return { mode: "rep_note", winv2: WIN2_ON, human: HN_ON, human2: HN2_ON, human3: HN3_ON, first: (l.first_name || "").trim(), spouse: HN2_ON ? "" : (l.spouse || "").trim(), project: (l.interests || []).map(function(i){ return i.replace(/^Other:\s*/, ""); }).join(", "),
@@ -4434,6 +4439,10 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           Array.prototype.forEach.call(ro.querySelectorAll("textarea"), aiFit);
         })
         .catch(function(){ if(ro) ro.innerHTML = '<div class="bad-help">⚠️ No connection. Try again.</div>'; });
+      return;
+    }
+    if(a === "notecopy"){
+      lgCopy(l.notes || "").then(function(ok){ b.classList.add(ok ? "ok" : "fail"); b.setAttribute("data-msg", ok ? "Copied" : "Hold the text to copy"); setTimeout(function(){ b.classList.remove("ok", "fail"); }, 1800); });
       return;
     }
     if(a === "rnsave"){
