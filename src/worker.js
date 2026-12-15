@@ -197,9 +197,9 @@ export default {
             ...(b.human2 ? [
               "STRICT: Never write the phrase \"good fit for an Anlin upgrade\" or any label ending in a colon. Say it plainly in the sentence, e.g. \"old single pane aluminum, perfect for Anlin\".",
               "Never mention what is missing or not given (no \"no pets or gate info\", \"no special pricing flags\", \"photos don't show cracks\"). Only write what is there.",
-              "Never refer to Art, \"Art's note\", \"the sheet\", \"street view\", \"photos show\" or the source of a fact. Art is the one writing, so just state it. If two details conflict (like two house numbers), write it short: \"double check house # 3984 vs 3985\".",
+              "Never refer to Art, \"Art's note\", \"the sheet\", \"street view\", \"photos show\" or the source of a fact. Art is the one writing, so just state it.",
               "Say each fact once. Do not repeat the same detail (like single pane) twice.",
-              "Use the person's address only if there is a conflict to flag; the rep already has it.",
+              "Never mention the address or house number at all, even if two numbers differ; the rep already has it.",
               "OPENING: Start with who Art spoke to and why, using the first homeowner name, e.g. \"Spoke to Julie about her windows, they're old and the house gets hot.\" or \"Spoke to Mike, wants the cracked driveway redone before the holidays.\" Do not mention the spouse or co-owner at all (the rep already has them), unless the spouse said something that matters for the project.",
               "Only talk about the person Art spoke to. Do not mention any other person (spouse, kids, family, neighbors, tenants) unless Art's notes or additional notes mention them.",
               "Do NOT write that the homeowners or decision makers will be home or present, and do not repeat the appointment date or time; the rep already has it."
