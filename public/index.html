@@ -1889,7 +1889,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797221575";
+  window.LG_BUILD = "1797297069";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -4177,6 +4177,25 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       }));
     }).then(function(a){ return a.filter(Boolean); }).catch(function(){ return []; });
   }
+  // Copy that works in the iPhone home-screen app; falls back to selecting the text
+  var CP2_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  function lgCopy(txt){
+    return new Promise(function(res){
+      function legacy(){
+        var t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+        document.body.appendChild(t); t.focus(); t.setSelectionRange(0, txt.length);
+        var ok = false; try { ok = document.execCommand("copy"); } catch(e){} document.body.removeChild(t); res(ok);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){ navigator.clipboard.writeText(txt).then(function(){ res(true); }, legacy); } else legacy();
+    });
+  }
+  function lgCopyBtn(b, ta, txt, okLabel, idleLabel){
+    lgCopy(txt).then(function(ok){
+      if(ok){ b.textContent = okLabel; setTimeout(function(){ b.textContent = idleLabel; }, 2500); }
+      else if(ta){ ta.focus(); ta.setSelectionRange(0, ta.value.length); b.textContent = "Press and hold the text → Copy"; }
+    });
+  }
+  function shareBtnHtml(id){ return navigator.share ? '<button type="button" class="qn-copy" data-fu="lgshare" data-t="' + id + '">📤 Share / Copy</button>' : ''; }
   function qnBody(l){
     var oth = (l.interests || []).filter(function(i){ return /^Other/.test(i); }).map(function(i){ return i.replace(/^Other:\s*/, ""); });
     var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return (k === "Other" ? (oth[0] || "Other") : k) + ": " + pn[k]; }).join(" | ");
@@ -4388,7 +4407,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           if(!j || !j.text){ qo.innerHTML = '<div class="bad-help">⚠️ Couldn’t write it. Try again.</div>'; return; }
           qo.innerHTML = [j.text, j.alt].filter(Boolean).map(function(t, i){
             return '<div class="lbl" style="margin-top:10px">' + (i ? "Shorter" : "Their note") + '</div><textarea id="qnMsg' + i + '" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:15px">' + esc(t) + '</textarea>' +
-              '<button type="button" class="qn-copy" data-fu="qncopy" data-i="' + i + '">📋 Copy</button>';
+              '<button type="button" class="qn-copy" data-fu="qncopy" data-i="' + i + '">📋 Copy</button>' + (CP2_ON ? shareBtnHtml("qnMsg" + i) : '');
           }).join("");
           Array.prototype.forEach.call(qo.querySelectorAll("textarea"), aiFit);
         })
@@ -4404,7 +4423,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           if(!j || !j.text){ ro.innerHTML = '<div class="bad-help">⚠️ Couldn’t write it. Try again.</div>'; return; }
           ro.innerHTML = [j.text, j.alt].filter(Boolean).map(function(t, i){
             return '<div class="lbl" style="margin-top:10px">' + (i ? "Shorter" : "Notes") + '</div><textarea id="qnMsg' + (10 + i) + '" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:15px">' + esc(t) + '</textarea>' +
-              '<div class="qn-row"><button type="button" class="qn-copy" data-fu="qncopy" data-i="' + (10 + i) + '">📋 Copy</button><button type="button" class="qn-copy" data-fu="rnsave" data-i="' + (10 + i) + '">💾 Save to notes</button></div>';
+              '<div class="qn-row"><button type="button" class="qn-copy" data-fu="qncopy" data-i="' + (10 + i) + '">📋 Copy</button><button type="button" class="qn-copy" data-fu="rnsave" data-i="' + (10 + i) + '">💾 Save to notes</button></div>' + (CP2_ON ? shareBtnHtml("qnMsg" + (10 + i)) : '');
           }).join("");
           Array.prototype.forEach.call(ro.querySelectorAll("textarea"), aiFit);
         })
@@ -4417,6 +4436,9 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
       b.textContent = "✅ Saved"; setTimeout(refreshDetail, 700);
       return;
     }
+    if(a === "lgshare"){ var sta = document.getElementById(b.getAttribute("data-t")); if(sta && navigator.share) navigator.share({ text: sta.value }).catch(function(){}); return; }
+    if(a === "qncopy" && CP2_ON){ var cta = document.getElementById("qnMsg" + b.getAttribute("data-i")); if(cta) lgCopyBtn(b, cta, cta.value, "\u2705 Copied \u2014 now paste it", "\ud83d\udccb Copy"); return; }
+    if(a === "aicopy" && CP2_ON){ var cta2 = document.getElementById("aiMsg" + b.getAttribute("data-i")); if(cta2){ addLog(l, "Text copied (Claude): " + cta2.value.slice(0, 200)); save(); lgCopyBtn(b, cta2, cta2.value, "\u2705 Copied \u2014 paste it in your text", "\ud83d\udccb Copy text"); } return; }
     if(a === "qncopy"){
       var qta = document.getElementById("qnMsg" + b.getAttribute("data-i")), qtx = qta ? qta.value : "";
       function qdone(){ b.textContent = "✅ Copied — paste it in box 6"; setTimeout(function(){ b.textContent = "📋 Copy"; }, 2500); }
