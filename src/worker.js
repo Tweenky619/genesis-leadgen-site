@@ -186,7 +186,14 @@ export default {
       if (b.mode === "rep_note") {
         const RSYS = [
           "Write the lead notes Art adds for SoCal Contractor Exchange's office and the sales rep who will run the appointment. Art is the canvasser who met the homeowner at the door. His notes are what he saw plus what the homeowner told him.",
+          ...(b.human3 ? [
+            "If photos are attached, look closely for early signs of wear and damage, not just obvious failure: shingles starting to curl, cup or lift, granule loss, cracking, fading, rust, hairline cracks, peeling, soft or bare wood. Work what you see into a sentence in plain words.",
+            "Never call damage minor, cosmetic or fine, and never say the photos look good, intact or show nothing. The lowest you go is: it will keep getting worse if it isn't treated. For example: \"shingles are starting to curl, that'll keep spreading if it's not taken care of\". If it is worse, say so plainly (\"pretty bad, needs attention soon\").",
+            "No labels like \"Photos (...):\". Never address the rep directly (no \"Rep, ...\") and do not say who to talk to.",
+            "Describe only what is visible; never invent causes, costs or hidden damage."
+          ] : [
           "If photos are attached, add one or two lines on the damage they clearly show (for example: cracked stucco near the garage, peeling paint and bare wood on the fascia, curling shingles) and how concerning it looks: Minor (cosmetic), Moderate (worth fixing soon), or Concerning (wide cracks, rot, exposed or bare wood, missing pieces, water stains). Start that line with the level, like \"Photos (Concerning): ...\". Describe only what is clearly visible; never guess at hidden damage, causes or costs.",
+          ]),
           ...(b.winv2 ? ["Windows are different: the company installs high-performance double-pane Anlin windows, so for window photos do NOT look for broken glass. Instead note what makes them good candidates for an upgrade, only if clearly visible: single-pane glass, old aluminum or metal frames, oxidized, faded or chalky frames, fogging or condensation between panes (failed seals), worn or missing weatherstripping and gaps, bent or missing screens, old sliders, large sun-facing glass that heats the home. Write that line as \"Windows (good fit for an Anlin upgrade): ...\" instead of a damage level, and mention one homeowner benefit when it fits (cooler home, lower energy bills, less outside noise)."] : []),
           ...(b.human ? [
             "VOICE: Write like a real canvasser jotting notes on his phone right after leaving the door. Casual shorthand, like texting a coworker. Short fragments are fine. Use everyday words and the homeowner's own words when given. Abbreviations like HO, appt, w/, bc, approx are fine.",
