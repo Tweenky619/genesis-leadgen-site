@@ -1407,6 +1407,14 @@
   html.socal-main .pg-say{margin-top:8px;background:#fff8f5;border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;}
   html.wl-app:not(.wl-mine) #teleBtn,html.wl-app:not(.wl-mine) #slicksBtn{display:none!important;}
   html.socal-main #hdrTag, html.socal-main .co-pick, html.socal-main #coBanner, html.socal-main #arenaBtn, html.socal-main #arenaBell{display:none!important;}
+.mf-help{font-size:13px;color:var(--text-muted);margin:2px 0 8px}
+.mf-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+.mf-txt{flex:1;min-width:0}.mf-n{font-size:12px;font-weight:700;color:var(--text-muted)}.mf-h{font-weight:500}
+.mf-v{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-miss .mf-v{color:var(--danger,#c0392b);font-style:italic}
+.mf-copy{flex:none;min-width:76px;height:38px;border:1px solid var(--brand,#1b2a41);border-radius:10px;background:var(--card,#fff);color:var(--brand,#1b2a41);font:inherit;font-weight:700;font-size:14px}
+.mf-copy.done{border-color:#1a7f37;color:#1a7f37}
+.mf-pick{flex:none;min-width:76px;text-align:center;font-size:13px;color:var(--text-muted)}
 .nc-copy{position:absolute;top:8px;right:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);color:var(--text-muted);cursor:pointer;padding:0}
 .nc-copy.ok{color:#1a7f37;border-color:#1a7f37}
 .nc-copy.ok::after,.nc-copy.fail::after{content:attr(data-msg);position:absolute;right:42px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;background:#1b1c20;color:#fff;padding:4px 8px;border-radius:6px}
@@ -1893,7 +1901,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
 </script>
 <script>
   // self-update: if a newer version is deployed, reload once to get it (fixes home-screen apps stuck on an old copy)
-  window.LG_BUILD = "1797368324";
+  window.LG_BUILD = "1797374059";
   (function(){ function chk(){ try { fetch("/version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.v && j.v !== window.LG_BUILD){ var k = "lg_reloaded_" + j.v; if (!sessionStorage.getItem(k)){ sessionStorage.setItem(k, "1"); location.reload(); } } }).catch(function(){}); } catch(e){} }
     chk(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) chk(); }); })();
 </script>
@@ -3277,6 +3285,7 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
         '</div>' : '') +
       (RN_ON && !window.LG_MMT && (l.interests || []).some(function(i){ return !/^Other/.test(i); }) ?
         '<div class="qr-box rn-box"><div class="lbl">Lead notes for the rep</div>' + (HN2_ON ? '<textarea id="rnExtra" class="rn-extra" rows="3" placeholder="Additional notes \u2014 what they told you, anything the rep should know">' + esc(l.rn_extra || "") + '</textarea>' : '') + '<button type="button" class="qn-go" data-fu="repnote">\u270d\ufe0f Write lead notes</button><div id="rnOut"></div></div>' : '') +
+      (MF_ON ? mfHtml(l) : '') +
       (window.SLX ? SLX.forLead(l) : '') +
       reminderHtml(l) +
       buildQuickActions(l) +
@@ -4170,6 +4179,36 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
   var HN2_ON = true;
   var HN3_ON = true;
   var NC_ON = true;
+  var MF_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
+  var MF_PROD = [[/roof/i,"Roof"],[/window/i,"Windows"],[/stucco|paint/i,"Stucco"],[/eave|fascia/i,"Eaves/Fascia"],[/paver|concrete/i,"Pavers"],[/turf/i,"Turf"]];
+  function mfFields(l){
+    var last = (l.last_name || "").trim(), first = (l.first_name || "").trim(), sp = (l.spouse || "").trim().split(" ")[0];
+    var name = (last && first ? last + ", " + first : (first || last)) + (sp ? " & " + sp : "");
+    var addr = [(l.address || "").trim(), (l.zip || "").trim()].filter(Boolean).join(", ");
+    var ph = String(l.phone || "").replace(/\D/g, ""); if(ph.length === 11 && ph[0] === "1") ph = ph.slice(1);
+    var prods = []; (l.interests || []).forEach(function(i){ MF_PROD.forEach(function(m){ if(m[0].test(i) && prods.indexOf(m[1]) < 0) prods.push(m[1]); }); });
+    var dt = "";
+    if(l.appt_date){ var d = l.appt_date.split("-"); dt = (+d[1]) + "/" + (+d[2]); var tm = String(l.appt_time || "").match(/(\d+):(\d+)\s*(AM|PM)/i); if(tm) dt += " @ " + (+tm[1]) + ":" + tm[2] + tm[3].toLowerCase(); }
+    return [
+      { n: "1. Office", v: "San Diego", pick: true },
+      { n: "3. Customer Name", v: name },
+      { n: "4. Address", v: addr, hint: "Paste, then pick it from the list" },
+      { n: "5. Phone Number", v: ph },
+      { n: "6. Products", v: prods.join(", "), pick: true, hint: "Tap these in the list" },
+      { n: "7. Date/Time", v: dt },
+      { n: "8. Appointment Notes", v: (l.notes || "").trim() }
+    ];
+  }
+  function mfHtml(l){
+    var f = mfFields(l), step = +(l._mf_step || 0);
+    return '<div class="qr-box mf-box"><div class="lbl">Monday form</div>' +
+      '<div class="mf-help">Tap a field to copy it, switch to the monday form, and paste.</div>' +
+      f.map(function(x, i){
+        var miss = !x.v;
+        return '<div class="mf-row' + (miss ? ' mf-miss' : '') + '"><div class="mf-txt"><div class="mf-n">' + esc(x.n) + (x.hint ? ' <span class="mf-h">· ' + esc(x.hint) + '</span>' : '') + '</div><div class="mf-v">' + (miss ? 'Missing — add it to the lead' : esc(x.v)) + '</div></div>' +
+          (x.pick || miss ? '<span class="mf-pick">' + (miss ? '' : 'Pick') + '</span>' : '<button type="button" class="mf-copy" data-fu="mfcopy" data-k="' + i + '">Copy</button>') + '</div>';
+      }).join("") + '</div>';
+  }
   var HN4_ON = (function(){ try { return localStorage.slx_preview === "1" || /slxpreview=1/.test(location.search); } catch(e){ return false; } })();
   function rnBody(l){
     var pn = l.project_notes || {}, det = Object.keys(pn).map(function(k){ return k + ": " + pn[k]; }).join(" | ");
@@ -4440,6 +4479,11 @@ html.lg-mine:not(.dark).socal-main .pg-links a{background:#e5e4e2}
           Array.prototype.forEach.call(ro.querySelectorAll("textarea"), aiFit);
         })
         .catch(function(){ if(ro) ro.innerHTML = '<div class="bad-help">⚠️ No connection. Try again.</div>'; });
+      return;
+    }
+    if(a === "mfcopy"){
+      var mf = mfFields(l)[+b.getAttribute("data-k")]; if(!mf || !mf.v) return;
+      lgCopy(mf.v).then(function(ok){ b.textContent = ok ? "\u2705 Copied" : "Hold to copy"; b.classList.toggle("done", ok); setTimeout(function(){ b.textContent = "Copy"; }, 2500); });
       return;
     }
     if(a === "notecopy"){
